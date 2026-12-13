@@ -7,7 +7,7 @@ const AND = window.NexoraAndroid || null;   // Android bridge (APK only)
 if (AND) document.documentElement.classList.add('android');
 
 // ------------------------------------------------------------ brand assets
-const ICONS = {home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',tools:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',files:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',prefs:'M3 7h11M18 7h3M16 4v6M3 17h3M10 17h11M8 14v6',back:'M15 5l-7 7 7 7',upload:'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',download:'M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8a1.5 1.5 0 1 0 0.01 0',check:'M5 12.5l4.5 4.5L19 7.5',share:'M12 3v12M8 7l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',rotate:'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',sort:'M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3',reverse:'M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3',chevron:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0.01 0M20 20l-4-4',merge:'M6 4v4c0 3 6 3 6 6v6M18 4v4c0 3-6 3-6 6M9 17l3 3 3-3',split:'M12 20v-6c0-3-6-3-6-6V4M12 14c0-3 6-3 6-6V4M9 7L6 4 3 7M21 7l-3-3-3 3',doc:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',extract:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3v5h5M15 17h7M19 14l3 3-3 3',order:'M9 6h11M9 12h11M9 18h11M4 6h0.01M4 12h0.01M4 18h0.01',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',text:'M5 5h14M12 5v14M9 19h6',info:'M12 3a9 9 0 1 0 0.01 0M12 11v5M12 8h0.01',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',resize:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',compress:'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',swap:'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7'};
+const ICONS = {home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',tools:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',files:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',prefs:'M3 7h11M18 7h3M16 4v6M3 17h3M10 17h11M8 14v6',back:'M15 5l-7 7 7 7',upload:'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',download:'M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8a1.5 1.5 0 1 0 0.01 0',check:'M5 12.5l4.5 4.5L19 7.5',share:'M12 3v12M8 7l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',rotate:'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',sort:'M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3',reverse:'M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3',chevron:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0.01 0M20 20l-4-4',merge:'M6 4v4c0 3 6 3 6 6v6M18 4v4c0 3-6 3-6 6M9 17l3 3 3-3',split:'M12 20v-6c0-3-6-3-6-6V4M12 14c0-3 6-3 6-6V4M9 7L6 4 3 7M21 7l-3-3-3 3',doc:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',extract:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3v5h5M15 17h7M19 14l3 3-3 3',order:'M9 6h11M9 12h11M9 18h11M4 6h0.01M4 12h0.01M4 18h0.01',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',text:'M5 5h14M12 5v14M9 19h6',info:'M12 3a9 9 0 1 0 0.01 0M12 11v5M12 8h0.01',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',resize:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',compress:'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',swap:'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',zip:'M6 3h9l4 4v14H6zM11 3v2M11 7v2M11 11v2M10 15h2v3h-2z',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',json:'M8 4c-2 0-2 2-2 4s-2 4-2 4 2 0 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 0-2 4 0 4-2 4',code:'M8 7l-5 5 5 5M16 7l5 5-5 5'};
 const LOGO = [['M20 30 L36 20 L80 70 L64 80 Z',20,25,80,75,'#4A5059','#C0C6CE'],['M20 84 L20 30 L36 20 L36 74 Z',28,20,28,84,'#F4F6F8','#8A929C'],['M64 80 L64 26 L80 16 L80 70 Z',72,16,72,80,'#8A929C','#F4F6F8']];
 const ic = (n, st) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${st ? ` style="${st}"` : ''}><path d="${ICONS[n]}"/></svg>`;
 function paintIcons(root) {
@@ -25,6 +25,8 @@ const recall = k => { try { return localStorage.getItem('nx_' + k); } catch (e) 
 const base = n => n.replace(/\.[^.]+$/, '') || 'file';
 const extOf = n => ((n || '').match(/\.([^.\/]+)$/) || [, ''])[1].toLowerCase();
 const MIME = {pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', bmp: 'image/bmp', gif: 'image/gif', txt: 'text/plain', zip: 'application/zip', json: 'application/json'};
+Object.assign(MIME, {csv: 'text/csv', tsv: 'text/tab-separated-values', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', ods: 'application/vnd.oasis.opendocument.spreadsheet', html: 'text/html', htm: 'text/html', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', odt: 'application/vnd.oasis.opendocument.text', rtf: 'application/rtf', md: 'text/markdown', xml: 'application/xml', tif: 'image/tiff', tiff: 'image/tiff', svg: 'image/svg+xml'});
+const iconFor = n => { const e = extOf(n); return ['pdf', 'docx', 'doc', 'odt', 'rtf', 'txt', 'md', 'log'].includes(e) ? 'doc' : ['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(e) ? 'sheet' : e === 'json' ? 'json' : ['html', 'htm', 'xml'].includes(e) ? 'code' : e === 'zip' ? 'zip' : ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'svg', 'heic'].includes(e) ? 'image' : 'files'; };
 const pad2 = x => String(x).padStart(2, '0');
 const stamp = () => { const d = new Date(); return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`; };
 const sleep0 = () => new Promise(r => setTimeout(r, 0));
@@ -166,6 +168,7 @@ const F = {
   sel: (k, label, opts, def, x) => ({type: 'sel', k, label, opts, def, ...x}),
   num: (k, label, def, min, max, x) => ({type: 'num', k, label, def, min, max, ...x}),
   txt: (k, label, def, ph, x) => ({type: 'txt', k, label, def, ph, ...x}),
+  area: (k, label, ph, x) => ({type: 'area', k, label, def: '', ph, ...x}),
   rng: (k, label, def, min, max, unit, x) => ({type: 'rng', k, label, def, min, max, unit, ...x}),
   chk: (k, label, def, x) => ({type: 'chk', k, label, def, ...x}),
   file: (k, label, accept, x) => ({type: 'file', k, label, accept, def: null, ...x}),
@@ -415,9 +418,750 @@ const TOOLS = [
       return {blob: await encode(draw(src, {rot: [90, 180, 270, 0][o.angle], flipH: o.flip === 1, flipV: o.flip === 2, bg: bgFor(fmt)}), fmt, .92), name: outName(f.name, '_rotated', fmt)};
     })},
 ];
+// =========================================================== PHASE 2
+// Excel / spreadsheet, Word & document, utilities, and PDF image extraction.
+
+// ---------------------------------------------------------- shared helpers
+async function readText(file) {
+  const u = new Uint8Array(await file.arrayBuffer());
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2));
+  if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
+  try { return new TextDecoder('utf-8', {fatal: true}).decode(u).replace(/^﻿/, ''); }
+  catch (e) { return new TextDecoder('windows-1252').decode(u); }
+}
+const textBlob = (s, type = 'text/plain') => new Blob([s], {type: type + ';charset=utf-8'});
+const RTL_RE = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
+const isRtl = s => { const m = String(s).match(/[A-Za-zÀ-ɏ֐-ࣿיִ-﷿ﹰ-﻿]/); return !!m && RTL_RE.test(m[0]); };
+const xmlEsc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const u8 = s => fflate.strToU8(s);
+const fromU8 = b => fflate.strFromU8(b);
+function unzip(bytes, name, filter) {
+  try { return fflate.unzipSync(bytes, filter ? {filter} : undefined); }
+  catch (e) { fail(`"${name}" khul nahi saki. Yeh sahi ZIP/Office file nahi, ya password se protected hai.`); }
+}
+const parseXml = s => new DOMParser().parseFromString(s, 'application/xml');
+const byLocal = (root, n) => Array.from(root.getElementsByTagNameNS('*', n));
+function needXlsx() { if (!window.XLSX) fail('Excel library load nahi hui. Page dobara kholein.'); }
+/** Date as the calendar date the sheet shows (no time-zone shift): 2026-01-15, or 2026-01-15 14:30 when it has a time. */
+const localStamp = d => { const p = x => String(x).padStart(2, '0'), day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; return d.getHours() || d.getMinutes() || d.getSeconds() ? `${day} ${p(d.getHours())}:${p(d.getMinutes())}${d.getSeconds() ? ':' + p(d.getSeconds()) : ''}` : day; };
+const safeName = s => String(s).replace(/[\\\/:*?"<>|\u0000-\u001F]/g, '_').trim() || 'sheet';
+
+// ----------------------------------------------------- spreadsheet helpers
+const SEPS = [',', ';', '\t'];
+function detectSep(t) {
+  const line = t.slice(0, 5000).split(/\r?\n/).find(l => l.trim()) || '';
+  const clean = line.replace(/"[^"]*"/g, '');
+  let best = ',', n = 0;
+  for (const c of [',', ';', '\t', '|']) { const k = clean.split(c).length - 1; if (k > n) { n = k; best = c; } }
+  return best;
+}
+async function readBook(f, o = {}) {
+  needXlsx();
+  const ext = extOf(f.name);
+  try {
+    if (['csv', 'tsv', 'txt'].includes(ext)) {
+      const t = await readText(f.file);
+      const FS = o.sep ? SEPS[o.sep - 1] : (ext === 'tsv' ? '\t' : detectSep(t));
+      return XLSX.read(t, {type: 'string', raw: !o.types, FS, cellDates: true});
+    }
+    return XLSX.read(new Uint8Array(await f.file.arrayBuffer()), o.styles ? {type: 'array', cellDates: false, cellNF: true, cellStyles: true} : {type: 'array', cellDates: true});
+  } catch (e) {
+    if (e instanceof UserError) throw e;
+    if (/password|encrypt/i.test(e.message || '')) fail(`"${f.name}" password se protected hai. Pehle Excel mein password hata kar save karein.`);
+    fail(`"${f.name}" khul nahi saki. File kharab hai ya sahi Excel/CSV nahi hai.`);
+  }
+}
+const sheetsOf = (wb, which) => { const n = wb.SheetNames.filter(s => wb.Sheets[s]); if (!n.length) fail('Is file mein koi sheet nahi mili.'); return which === 1 ? n.slice(0, 1) : n; };
+function sheetRows(ws) {
+  const rows = XLSX.utils.sheet_to_json(ws, {header: 1, raw: false, defval: '', blankrows: false}).map(r => r.map(c => c == null ? '' : String(c)));
+  let w = 0; rows.forEach(r => { for (let i = r.length - 1; i >= 0; i--) if (r[i].trim() !== '') { w = Math.max(w, i + 1); break; } });
+  return rows.map(r => { const x = r.slice(0, w); while (x.length < w) x.push(''); return x; }).filter(r => r.some(c => c.trim() !== ''));
+}
+function autoWidth(ws) {
+  const rows = XLSX.utils.sheet_to_json(ws, {header: 1, raw: false, defval: ''}), w = [];
+  rows.slice(0, 2000).forEach(r => r.forEach((c, i) => { w[i] = Math.max(w[i] || 6, Math.min(60, String(c).length + 2)); }));
+  ws['!cols'] = w.map(x => ({wch: x || 8}));
+  return ws;
+}
+const writeXlsx = wb => new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array', compression: true})], {type: MIME.xlsx});
+function uniqueSheet(wb, name) { let n = safeName(name).replace(/[\[\]]/g, '_').slice(0, 31), k = 2; while (wb.SheetNames.includes(n)) n = (safeName(name).slice(0, 27) + ' (' + k++ + ')'); return n; }
+
+// ------------------------------------------------- PDF page renderer (text)
+// Pages are lists of drawing ops in points, origin top-left. If every string fits the standard PDF
+// font (Latin), real selectable text is written; otherwise (Urdu, Hindi, Chinese…) pages are drawn
+// with the device's own fonts and placed in the PDF as images, so every script shows correctly.
+const FONT_STACK = '"Inter","Segoe UI","Noto Sans","Noto Naskh Arabic","Noto Nastaliq Urdu","Noto Sans Devanagari",Arial,sans-serif';
+async function makeMeasurer(doc, strings) {
+  const reg = await doc.embedFont(PDFLib.StandardFonts.Helvetica), bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+  let latin = true;
+  for (const s of strings) { if (!s) continue; try { reg.encodeText(s); } catch (e) { latin = false; break; } }
+  if (latin) return {latin, reg, bold, w: (s, size, b) => s ? (b ? bold : reg).widthOfTextAtSize(s, size) : 0};
+  const g = document.createElement('canvas').getContext('2d');
+  return {latin, w: (s, size, b) => { if (!s) return 0; g.font = `${b ? 600 : 400} ${size}px ${FONT_STACK}`; return g.measureText(s).width; }};
+}
+const clean = s => String(s).replace(/\t/g, '    ').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '');
+function wrapText(s, maxW, size, bold, M) {
+  s = clean(s);
+  if (M.w(s, size, bold) <= maxW) return [s];
+  const out = []; let line = '';
+  for (const tok of s.split(/(\s+)/)) {
+    if (!tok) continue;
+    const test = line + tok;
+    if (M.w(test, size, bold) <= maxW) { line = test; continue; }
+    if (line.trim()) { out.push(line.trimEnd()); line = ''; }
+    let t = tok.replace(/^\s+/, '');
+    while (t && M.w(t, size, bold) > maxW) {              // a single word wider than the line
+      let k = 1; while (k < t.length && M.w(t.slice(0, k + 1), size, bold) <= maxW) k++;
+      out.push(t.slice(0, k)); t = t.slice(k);
+    }
+    line = t;
+  }
+  if (line.trim() || !out.length) out.push(line.trimEnd());
+  return out;
+}
+async function renderOps(doc, M, pages, W, H, progress) {
+  const G = PDFLib.rgb, gray = v => G(v, v, v);
+  for (let i = 0; i < pages.length; i++) {
+    progress && progress(i / pages.length, `Page ${i + 1} / ${pages.length}`);
+    const page = doc.addPage([W, H]), ops = pages[i];
+    if (M.latin) {
+      for (const op of ops) {
+        if (op.t === 'rect') page.drawRectangle({x: op.x, y: H - op.y - op.h, width: op.w, height: op.h, color: op.fill != null ? gray(op.fill) : undefined, borderColor: op.stroke != null ? gray(op.stroke) : undefined, borderWidth: op.stroke != null ? (op.lw || .5) : 0});
+        else if (op.t === 'text') {
+          const w = M.w(op.s, op.size, op.bold), x = op.align === 'right' ? op.x - w : op.align === 'center' ? op.x - w / 2 : op.x;
+          page.drawText(op.s, {x, y: H - op.y, size: op.size, font: op.bold ? M.bold : M.reg, color: gray(op.c ?? 0)});
+        }
+      }
+    } else {
+      const S = 2.5, c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.scale(S, S); g.textBaseline = 'alphabetic';
+      const css = v => `rgb(${Math.round(v * 255)},${Math.round(v * 255)},${Math.round(v * 255)})`;
+      for (const op of ops) {
+        if (op.t === 'rect') { if (op.fill != null) { g.fillStyle = css(op.fill); g.fillRect(op.x, op.y, op.w, op.h); } if (op.stroke != null) { g.strokeStyle = css(op.stroke); g.lineWidth = op.lw || .5; g.strokeRect(op.x, op.y, op.w, op.h); } }
+        else if (op.t === 'text') {
+          g.font = `${op.bold ? 600 : 400} ${op.size}px ${FONT_STACK}`; g.fillStyle = css(op.c ?? 0);
+          g.direction = op.rtl ? 'rtl' : 'ltr'; g.textAlign = op.align === 'right' ? 'right' : op.align === 'center' ? 'center' : 'left';
+          g.fillText(op.s, op.x, op.y);
+        }
+      }
+      const jpg = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
+      const img = await doc.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+      page.drawImage(img, {x: 0, y: 0, width: W, height: H}); c.width = c.height = 0;
+    }
+    await sleep0();
+  }
+}
+const PAGE_SIZES = [[595.28, 841.89], [612, 792]];
+
+/** Lays out plain text (paragraphs, wrapping, right-to-left lines) into PDF pages. */
+async function textToPdf(text, o, title) {
+  const doc = await PDFLib.PDFDocument.create(); doc.setTitle(title); doc.setProducer('NEXORA'); doc.setCreator('NEXORA');
+  const [W, H] = PAGE_SIZES[o.page || 0], m = 56, size = [10, 11, 12, 14][o.size ?? 1], lh = size * 1.45;
+  const paras = clean(text.replace(/\r\n?/g, '\n')).split('\n');
+  const M = await makeMeasurer(doc, paras);
+  const pages = []; let ops = [], y = m + size;
+  const newPage = () => { pages.push(ops); ops = []; y = m + size; };
+  for (const p of paras) {
+    const rtl = isRtl(p);
+    for (const line of wrapText(p, W - 2 * m, size, false, M)) {
+      if (y > H - m) newPage();
+      if (line) ops.push({t: 'text', s: line, x: rtl ? W - m : m, y, size, align: rtl ? 'right' : 'left', rtl});
+      y += lh;
+    }
+  }
+  pages.push(ops);
+  if (o.nums) pages.forEach((p, i) => p.push({t: 'text', s: `${i + 1} / ${pages.length}`, x: W / 2, y: H - 28, size: 8, c: .45, align: 'center'}));
+  return {doc, M, pages, W, H};
+}
+
+/** Lays out spreadsheet rows as a table into PDF pages (header row repeated on every page). */
+async function tablesToPdf(sheets, o, title, progress) {
+  const doc = await PDFLib.PDFDocument.create(); doc.setTitle(title); doc.setProducer('NEXORA'); doc.setCreator('NEXORA');
+  const fs = [7, 8, 9, 10, 11][o.fs ?? 2], pad = 3, lh = fs * 1.3, m = 30;
+  const all = []; sheets.forEach(s => { all.push(s.name); s.rows.forEach(r => r.forEach(c => all.push(c))); });
+  const M = await makeMeasurer(doc, all), pages = [];
+  let pageW = PAGE_SIZES[0][0], pageH = PAGE_SIZES[0][1];
+  for (const sh of sheets) {
+    const rows = sh.rows; if (!rows.length) continue;
+    const cols = rows[0].length, nat = [];
+    for (let c = 0; c < cols; c++) { let w = 20; for (let r = 0; r < rows.length && r < 3000; r++) w = Math.max(w, M.w(clean(rows[r][c]), fs, o.head && r === 0) + 2 * pad + 1); nat[c] = Math.min(w, 220); }
+    const natSum = nat.reduce((a, b) => a + b, 0);
+    const land = o.orient === 2 || (o.orient === 0 && natSum > PAGE_SIZES[0][0] - 2 * m);
+    const [W, H] = land ? [PAGE_SIZES[0][1], PAGE_SIZES[0][0]] : PAGE_SIZES[0]; pageW = W; pageH = H;
+    const avail = W - 2 * m, k = natSum > avail ? avail / natSum : 1, cw = nat.map(w => w * k);
+    const num = /^[-+]?[\d\s.,]*\d[\d\s.,]*%?$|^[-+]?[$€£¥₹]\s?[\d.,]+$/;
+    let ops = [], y = m;
+    const title1 = sheets.length > 1 || o.title ? sh.name : '';
+    if (title1) { ops.push({t: 'text', s: clean(title1), x: m, y: y + 11, size: 11, bold: true, rtl: isRtl(title1), align: isRtl(title1) ? 'right' : 'left'}); if (isRtl(title1)) ops[ops.length - 1].x = W - m; y += 20; }
+    const rowOps = (r, ri, y0) => {
+      const bold = o.head && ri === 0, cells = r.map((v, c) => wrapText(v, Math.max(4, cw[c] - 2 * pad), fs, bold, M));
+      const nl = Math.max(1, ...cells.map(l => l.length)), h = Math.min(nl * lh + 2 * pad, H - 2 * m - 30);
+      const out = []; let x = m;
+      if (bold) out.push({t: 'rect', x: m, y: y0, w: cw.reduce((a, b) => a + b, 0), h, fill: .91});
+      cells.forEach((lines, c) => {
+        if (o.grid) out.push({t: 'rect', x, y: y0, w: cw[c], h, stroke: .72, lw: .5});
+        const v = r[c], rtl = isRtl(v), right = !bold && (rtl || num.test(String(v).trim()));
+        lines.forEach((s, li) => { const ty = y0 + pad + fs + li * lh - fs * .2; if (s && ty < y0 + h) out.push({t: 'text', s, x: right ? x + cw[c] - pad : x + pad, y: ty, size: fs, bold, rtl, align: right ? 'right' : 'left'}); });
+        x += cw[c];
+      });
+      return {out, h};
+    };
+    const head = o.head ? rowOps(rows[0], 0, 0) : null;
+    for (let ri = 0; ri < rows.length; ri++) {
+      if (ri % 200 === 0) { progress && progress(.6 * ri / rows.length, `${sh.name}: row ${ri + 1} / ${rows.length}`); await sleep0(); }
+      let r = rowOps(rows[ri], ri, y);
+      if (y + r.h > H - m - 14 && ops.some(op => op.t === 'text' || op.t === 'rect')) {
+        pages.push({ops, W, H, name: sh.name}); ops = []; y = m;
+        if (head && ri > 0) { const hh = rowOps(rows[0], 0, y); ops.push(...hh.out); y += hh.h; }
+        r = rowOps(rows[ri], ri, y);
+      }
+      ops.push(...r.out); y += r.h;
+    }
+    pages.push({ops, W, H, name: sh.name});
+  }
+  if (!pages.length) fail('Sheet mein koi data nahi mila.');
+  pages.forEach((p, i) => p.ops.push({t: 'text', s: `${clean(p.name)} · ${i + 1} / ${pages.length}`, x: p.W / 2, y: p.H - 14, size: 7, c: .5, align: 'center'}));
+  // render, keeping each page's own size
+  for (let i = 0; i < pages.length; i++) { progress && progress(.6 + .4 * i / pages.length, `Page ${i + 1} / ${pages.length}`); await renderOps(doc, M, [pages[i].ops], pages[i].W, pages[i].H); }
+  doc._nxNote = M.latin ? '' : 'Is file mein Urdu/Hindi jaisa text tha, is liye pages image ke tor par bane (text select nahi hoga).';
+  return doc;
+}
+
+// ---------------------------------------------------------- DOCX helpers
+function docxText(bytes, name) {
+  const z = unzip(bytes, name, f => f.name === 'word/document.xml');
+  if (!z['word/document.xml']) fail(`"${name}" sahi DOCX nahi lagti (purani .doc file is tool mein nahi chalti).`);
+  const doc = parseXml(fromU8(z['word/document.xml'])), body = byLocal(doc, 'body')[0];
+  if (!body) return '';
+  const SKIP = new Set(['rPr', 'pPr', 'tblPr', 'trPr', 'tcPr', 'sectPr', 'delText', 'instrText', 'Fallback', 'fldChar', 'tblGrid', 'bookmarkStart', 'bookmarkEnd', 'proofErr']);
+  const walk = node => {
+    let s = '';
+    for (const c of node.childNodes) {
+      if (c.nodeType !== 1) continue;
+      const n = c.localName;
+      if (n === 't') s += c.textContent;
+      else if (n === 'tab') s += '\t';
+      else if (n === 'br' || n === 'cr') s += '\n';
+      else if (n === 'noBreakHyphen') s += '-';
+      else if (n === 'p') s += walk(c) + '\n';
+      else if (n === 'tbl') s += byLocal(c, 'tr').filter(tr => tr.parentNode === c || tr.parentNode.parentNode === c)
+        .map(tr => Array.from(tr.childNodes).filter(tc => tc.localName === 'tc').map(tc => walk(tc).trim().replace(/\s*\n\s*/g, ' ')).join('\t')).join('\n') + '\n';
+      else if (!SKIP.has(n)) s += walk(c);
+    }
+    return s;
+  };
+  return walk(body).replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+}
+function makeDocx(text, o, title) {
+  const font = ['Calibri', 'Arial', 'Times New Roman', 'Courier New'][o.font || 0], sz = [10, 11, 12, 14][o.size ?? 1] * 2;
+  const paras = String(text).replace(/\r\n?/g, '\n').split('\n').map(line => {
+    const rtl = isRtl(line), rp = rtl ? '<w:rPr><w:rtl/></w:rPr>' : '';
+    const runs = line.split('\t').map((seg, i) => (i ? '<w:r><w:tab/></w:r>' : '') + (seg ? `<w:r>${rp}<w:t xml:space="preserve">${xmlEsc(seg)}</w:t></w:r>` : '')).join('');
+    return `<w:p>${rtl ? '<w:pPr><w:bidi/></w:pPr>' : ''}${runs}</w:p>`;
+  }).join('');
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const files = {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'word/styles.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:eastAsia="${font}" w:cs="${font}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`,
+    'word/document.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${paras}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+    'docProps/core.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xmlEsc(title)}</dc:title><dc:creator>NEXORA</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`,
+  };
+  const z = {}; for (const [k, v] of Object.entries(files)) z[k] = u8(v);
+  return new Blob([fflate.zipSync(z, {level: 6})], {type: MIME.docx});
+}
+
+// ------------------------------------------------------ text extraction
+function pptxText(bytes, name) {
+  const z = unzip(bytes, name, f => /^ppt\/slides\/slide\d+\.xml$/.test(f.name));
+  const slides = Object.keys(z).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+  if (!slides.length) fail(`"${name}" sahi PPTX nahi lagti.`);
+  return slides.map((k, i) => `--- Slide ${i + 1} ---\n` + byLocal(parseXml(fromU8(z[k])), 'p').map(p => byLocal(p, 't').map(t => t.textContent).join('')).filter(s => s.trim()).join('\n')).join('\n\n') + '\n';
+}
+function odfText(bytes, name) {
+  const z = unzip(bytes, name, f => f.name === 'content.xml');
+  if (!z['content.xml']) fail(`"${name}" sahi ODT/ODS file nahi lagti.`);
+  const walk = n => { let s = ''; for (const c of n.childNodes) { if (c.nodeType === 3) s += c.nodeValue; else if (c.nodeType === 1) { const l = c.localName; if (l === 'tab') s += '\t'; else if (l === 'line-break') s += '\n'; else if (l === 's') s += ' '.repeat(+(c.getAttribute('text:c') || 1)); else if (l === 'p' || l === 'h') s += walk(c) + '\n'; else if (l === 'table-cell') s += walk(c).trim() + '\t'; else if (l === 'table-row') s += walk(c).replace(/\t$/, '') + '\n'; else if (!['annotation', 'tracked-changes'].includes(l)) s += walk(c); } } return s; };
+  const body = byLocal(parseXml(fromU8(z['content.xml'])), 'body')[0];
+  return body ? walk(body).replace(/\n{3,}/g, '\n\n') : '';
+}
+function htmlText(html) {
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script,style,noscript,template').forEach(e => e.remove());
+  d.querySelectorAll('br').forEach(e => e.replaceWith('\n'));
+  d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr,section,article,header,footer,pre,blockquote,table,ul,ol').forEach(e => e.append('\n'));
+  d.querySelectorAll('td,th').forEach(e => e.append('\t'));
+  return (d.body ? d.body.textContent : '').split('\n').map(l => l.replace(/[  ]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+function rtfText(rtf) {
+  let out = '', i = 0, depth = 0; const skipAt = [];  // depth at which a skipped group started
+  const DEST = /^(fonttbl|colortbl|stylesheet|info|pict|header|footer|headerl|headerr|footerl|footerr|object|themedata|colorschememapping|datastore|latentstyles|listtable|listoverridetable|rsidtbl|generator|xmlnstbl|mmathPr|filetbl)$/;
+  let uc = 1, skipChars = 0;
+  const emit = s => { if (skipAt.length) return; if (skipChars > 0) { skipChars--; return; } out += s; };
+  while (i < rtf.length) {
+    const ch = rtf[i];
+    if (ch === '{') { depth++; i++; if (rtf.startsWith('\\*', i)) skipAt.push(depth); continue; }
+    if (ch === '}') { if (skipAt[skipAt.length - 1] === depth) skipAt.pop(); depth--; i++; continue; }
+    if (ch === '\\') {
+      const nx = rtf[i + 1];
+      if (nx === '\\' || nx === '{' || nx === '}') { emit(nx); i += 2; continue; }
+      if (nx === "'") { const b = parseInt(rtf.substr(i + 2, 2), 16); emit(new TextDecoder('windows-1252').decode(new Uint8Array([b]))); i += 4; continue; }
+      if (nx === '~') { emit(' '); i += 2; continue; }
+      if (nx === '-' || nx === '_') { i += 2; continue; }
+      const m = /^\\([a-zA-Z]+)(-?\d+)? ?/.exec(rtf.slice(i, i + 40));
+      if (!m) { i++; continue; }
+      const w = m[1], n = m[2];
+      i += m[0].length;
+      if (DEST.test(w)) { if (skipAt[skipAt.length - 1] !== depth) skipAt.push(depth); continue; }
+      if (w === 'par' || w === 'line' || w === 'sect' || w === 'page') emit('\n');
+      else if (w === 'tab' || w === 'cell') emit('\t');
+      else if (w === 'row') emit('\n');
+      else if (w === 'uc') uc = +n;
+      else if (w === 'u') { let c = +n; if (c < 0) c += 65536; if (!skipAt.length) out += String.fromCharCode(c); skipChars = uc; }
+      else if (w === 'emdash') emit('—'); else if (w === 'endash') emit('–'); else if (w === 'bullet') emit('•');
+      else if (w === 'lquote') emit('‘'); else if (w === 'rquote') emit('’'); else if (w === 'ldblquote') emit('“'); else if (w === 'rdblquote') emit('”');
+      continue;
+    }
+    if (ch === '\r' || ch === '\n') { i++; continue; }
+    emit(ch); i++;
+  }
+  return out.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+}
+async function pdfAllText(bytes, progress) {
+  const doc = await pjLoad(bytes), n = doc.numPages; let out = '';
+  for (let i = 1; i <= n; i++) {
+    progress && progress((i - 1) / n, `Page ${i} / ${n}`);
+    const tc = await (await doc.getPage(i)).getTextContent();
+    let t = ''; for (const it of tc.items) { t += it.str; if (it.hasEOL) t += '\n'; }
+    out += `--- Page ${i} ---\n${t.trim()}\n\n`;
+  }
+  doc.destroy(); return out;
+}
+const TEXT_EXTS = ['pdf', 'docx', 'xlsx', 'xls', 'ods', 'csv', 'tsv', 'pptx', 'odt', 'txt', 'md', 'html', 'htm', 'json', 'xml', 'rtf', 'log'];
+async function extractText(f, progress) {
+  const e = extOf(f.name);
+  if (e === 'pdf') return pdfAllText(new Uint8Array(await f.file.arrayBuffer()), progress);
+  if (e === 'docx') return docxText(new Uint8Array(await f.file.arrayBuffer()), f.name);
+  if (e === 'pptx') return pptxText(new Uint8Array(await f.file.arrayBuffer()), f.name);
+  if (e === 'odt') return odfText(new Uint8Array(await f.file.arrayBuffer()), f.name);
+  if (['xlsx', 'xls', 'ods', 'csv', 'tsv'].includes(e)) { const wb = await readBook(f); return sheetsOf(wb, 0).map(s => (wb.SheetNames.length > 1 ? `--- ${s} ---\n` : '') + sheetRows(wb.Sheets[s]).map(r => r.join('\t')).join('\n')).join('\n\n') + '\n'; }
+  const t = await readText(f.file);
+  if (e === 'html' || e === 'htm') return htmlText(t);
+  if (e === 'rtf' || t.startsWith('{\\rtf')) return rtfText(t);
+  return t;
+}
+
+// ------------------------------------------------------------ statistics
+function textStats(t) {
+  const words = t.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’_\-]*/gu) || [];
+  const sentences = (t.match(/[^.!?؟۔\n]*[\p{L}\p{N}][^.!?؟۔\n]*[.!?؟۔]+/gu) || []).length;
+  const paras = t.split(/\n\s*\n/).filter(p => p.trim()).length;
+  const freq = {}; words.forEach(w => { const k = w.toLowerCase(); if ([...k].length >= 3) freq[k] = (freq[k] || 0) + 1; });
+  const top = Object.entries(freq).filter(e => e[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const mins = x => x < 1 ? `${Math.max(1, Math.round(x * 60))} sec` : `${Math.round(x)} min`;
+  return {words: words.length, chars: [...t].length, noSpace: [...t.replace(/\s/g, '')].length, sentences: sentences || (words.length ? 1 : 0), paras: paras, lines: t ? t.replace(/\n$/, '').split('\n').length : 0,
+    read: mins(words.length / 200), speak: mins(words.length / 130), top};
+}
+
+// ----------------------------------------------------- format detection
+async function sniff(file) {
+  const head = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
+  const b = (i, ...v) => v.every((x, k) => head[i + k] === x), s = (i, str) => [...str].every((ch, k) => head[i + k] === ch.charCodeAt(0));
+  if (!head.length) return ['Khali file (0 bytes)', ''];
+  if (s(0, '%PDF')) return ['PDF document', 'pdf'];
+  if (b(0, 0x89, 0x50, 0x4E, 0x47)) return ['PNG image', 'png'];
+  if (b(0, 0xFF, 0xD8, 0xFF)) return ['JPEG image', 'jpg'];
+  if (s(0, 'GIF87a') || s(0, 'GIF89a')) return ['GIF image', 'gif'];
+  if (s(0, 'RIFF') && s(8, 'WEBP')) return ['WEBP image', 'webp'];
+  if (s(0, 'RIFF') && s(8, 'WAVE')) return ['WAV audio', 'wav'];
+  if (s(0, 'RIFF') && s(8, 'AVI ')) return ['AVI video', 'avi'];
+  if (s(0, 'BM') && head.length > 26) return ['BMP image', 'bmp'];
+  if (b(0, 0x49, 0x49, 0x2A, 0x00) || b(0, 0x4D, 0x4D, 0x00, 0x2A)) return ['TIFF image', 'tif'];
+  if (b(0, 0x00, 0x00, 0x01, 0x00)) return ['ICO icon', 'ico'];
+  if (s(0, '8BPS')) return ['Photoshop PSD', 'psd'];
+  if (s(4, 'ftyp')) {
+    const brand = String.fromCharCode(...head.subarray(8, 12));
+    if (/hei[cx]|mif1|msf1|hevc/.test(brand)) return ['HEIC/HEIF image', 'heic'];
+    if (/avif/.test(brand)) return ['AVIF image', 'avif'];
+    if (/qt/.test(brand)) return ['QuickTime video (MOV)', 'mov'];
+    if (/M4A/.test(brand)) return ['M4A audio', 'm4a'];
+    if (/3gp/.test(brand)) return ['3GP video', '3gp'];
+    return ['MP4 video', 'mp4'];
+  }
+  if (s(0, 'ID3') || b(0, 0xFF, 0xFB) || b(0, 0xFF, 0xF3) || b(0, 0xFF, 0xF2)) return ['MP3 audio', 'mp3'];
+  if (s(0, 'OggS')) return ['OGG audio/video', 'ogg'];
+  if (s(0, 'fLaC')) return ['FLAC audio', 'flac'];
+  if (b(0, 0x1A, 0x45, 0xDF, 0xA3)) return ['Matroska/WEBM video', 'mkv'];
+  if (b(0, 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1)) return ['Microsoft Office 97-2003 (DOC/XLS/PPT) ya MSG', 'doc'];
+  if (s(0, 'Rar!')) return ['RAR archive', 'rar'];
+  if (b(0, 0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C)) return ['7-Zip archive', '7z'];
+  if (b(0, 0x1F, 0x8B)) return ['GZIP archive', 'gz'];
+  if (s(0, 'SQLite format 3')) return ['SQLite database', 'sqlite'];
+  if (s(0, 'MZ')) return ['Windows program (EXE/DLL)', 'exe'];
+  if (b(0, 0x7F, 0x45, 0x4C, 0x46)) return ['Linux/Android program (ELF)', 'elf'];
+  if (s(0, 'wOFF') || s(0, 'wOF2')) return ['Web font (WOFF)', 'woff'];
+  if (b(0, 0x00, 0x01, 0x00, 0x00) || s(0, 'OTTO')) return ['Font (TTF/OTF)', 'ttf'];
+  if (s(0, '{\\rtf')) return ['RTF document', 'rtf'];
+  if (b(0, 0x50, 0x4B, 0x03, 0x04) || b(0, 0x50, 0x4B, 0x05, 0x06)) {
+    let names = [];
+    try { const z = fflate.unzipSync(new Uint8Array(await file.arrayBuffer()), {filter: f => { names.push(f.name); return f.name === 'mimetype'; }}); if (z.mimetype) { const mt = fromU8(z.mimetype); if (mt.includes('opendocument.text')) return ['OpenDocument text (ODT)', 'odt']; if (mt.includes('opendocument.spreadsheet')) return ['OpenDocument spreadsheet (ODS)', 'ods']; if (mt.includes('opendocument.presentation')) return ['OpenDocument presentation (ODP)', 'odp']; if (mt.includes('epub')) return ['EPUB e-book', 'epub']; } } catch (e) {}
+    if (names.some(n => n.startsWith('word/'))) return ['Word document (DOCX)', 'docx'];
+    if (names.some(n => n.startsWith('xl/'))) return ['Excel workbook (XLSX)', 'xlsx'];
+    if (names.some(n => n.startsWith('ppt/'))) return ['PowerPoint (PPTX)', 'pptx'];
+    if (names.includes('AndroidManifest.xml')) return ['Android app (APK)', 'apk'];
+    if (names.includes('META-INF/MANIFEST.MF')) return ['Java archive (JAR)', 'jar'];
+    return ['ZIP archive', 'zip'];
+  }
+  // text based
+  let txt; try { txt = new TextDecoder('utf-8', {fatal: true}).decode(head.length === 4096 ? head.subarray(0, 4000) : head); } catch (e) { txt = null; }
+  if (txt !== null || b(0, 0xFF, 0xFE) || b(0, 0xFE, 0xFF)) {
+    const t = (txt || '').replace(/^﻿/, '').trimStart(), lo = t.slice(0, 300).toLowerCase();
+    if (lo.startsWith('<?xml') && lo.includes('<svg') || lo.startsWith('<svg')) return ['SVG image', 'svg'];
+    if (lo.startsWith('<!doctype html') || lo.startsWith('<html')) return ['HTML page', 'html'];
+    if (lo.startsWith('<?xml')) return ['XML document', 'xml'];
+    if (/^[\[{]/.test(t)) { try { JSON.parse(await readText(file)); return ['JSON data', 'json']; } catch (e) {} }
+    const lines = t.split(/\r?\n/).filter(Boolean).slice(0, 5);
+    if (lines.length > 1 && [',', ';', '\t'].some(c => { const k = lines[0].split(c).length; return k > 1 && lines.every(l => l.split(c).length === k); })) return ['CSV / table text', 'csv'];
+    return ['Plain text (TXT)', 'txt'];
+  }
+  return ['Pehchana nahi gaya (binary data)', ''];
+}
+const SAME = {jpg: ['jpeg', 'jfif'], tif: ['tiff'], doc: ['xls', 'ppt', 'msg', 'dot', 'xlt', 'pps'], mkv: ['webm'], txt: ['log', 'md', 'ini', 'cfg', 'text', 'srt', 'csv', 'tsv'], html: ['htm'], csv: ['tsv', 'txt'], mp4: ['m4v'], ogg: ['oga', 'ogv', 'opus'], ttf: ['otf'], zip: ['docx', 'xlsx', 'pptx'], heic: ['heif'], xml: ['xlf', 'plist', 'rss'], json: ['geojson'], exe: ['dll'], gz: ['tgz']};
+const extMatches = (ext, det) => !det || ext === det || (SAME[det] || []).includes(ext);
+
+// ------------------------------------------------------------ EXIF (JPEG)
+function exifOf(u) {
+  if (u[0] !== 0xFF || u[1] !== 0xD8) return null;
+  let p = 2;
+  while (p + 4 < u.length) {
+    if (u[p] !== 0xFF) return null;
+    const mk = u[p + 1], len = (u[p + 2] << 8) | u[p + 3];
+    if (mk === 0xE1 && u[p + 4] === 0x45 && u[p + 5] === 0x78) {
+      const t = p + 10, le = u[t] === 0x49, dv = new DataView(u.buffer, u.byteOffset);
+      const r16 = o => dv.getUint16(t + o, le), r32 = o => dv.getUint32(t + o, le);
+      const str = (o, n) => String.fromCharCode(...u.subarray(t + o, t + o + n)).replace(/\0.*$/, '').trim();
+      const out = {}, NAMES = {0x010F: 'Camera make', 0x0110: 'Camera model', 0x0131: 'Software', 0x0132: 'Modified (camera)', 0x9003: 'Photo kheenchi gayi', 0x0112: 'Orientation'};
+      const ifd = (o, depth) => {
+        if (depth > 2 || t + o + 2 > u.length) return;
+        const n = r16(o);
+        for (let k = 0; k < n; k++) {
+          const e = o + 2 + k * 12; if (t + e + 12 > u.length) return;
+          const tag = r16(e), type = r16(e + 2), cnt = r32(e + 4), voff = cnt > 4 ? r32(e + 8) : e + 8;
+          if (tag === 0x8769) ifd(r32(e + 8), depth + 1);
+          else if (tag === 0x8825) out['GPS location'] = 'Haan, is photo mein location mehfooz hai';
+          else if (NAMES[tag]) out[NAMES[tag]] = type === 2 ? str(voff, cnt) : type === 3 ? String(r16(e + 8)) : '';
+        }
+      };
+      try { ifd(r32(4), 0); } catch (e) {}
+      return out;
+    }
+    if (mk === 0xDA) return null;
+    p += 2 + len;
+  }
+  return null;
+}
+function xmlProps(xml, map) {
+  const d = parseXml(xml), out = [];
+  for (const [tag, label] of map) { const el = byLocal(d, tag)[0]; if (el && el.textContent.trim()) out.push([label, el.textContent.trim()]); }
+  return out;
+}
+const fmtDate = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString(undefined, {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'}); };
+
+// ------------------------------------------------- PDF embedded images
+async function pdfImages(ctx) {
+  const f = ctx.files[0], doc = await pjLoad(new Uint8Array(await f.file.arrayBuffer())), n = doc.numPages, O = pdfjsLib.OPS;
+  const idx = String(ctx.o.pages || '').trim() ? parseRanges(ctx.o.pages, n) : [...Array(n).keys()];
+  const min = [0, 50, 150][ctx.o.min ?? 1], fmt = ['png', 'jpg'][ctx.o.fmt || 0], seen = new Set(), hashes = new Set(), outs = [];
+  const digest = async b => { try { return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))).join(','); } catch (e) { return null; } };
+  let small = 0;
+  for (let k = 0; k < idx.length; k++) {
+    ctx.progress(k / idx.length, `Page ${idx[k] + 1} (${k + 1} / ${idx.length})`);
+    const page = await doc.getPage(idx[k] + 1), ol = await page.getOperatorList();
+    let no = 0;
+    for (let j = 0; j < ol.fnArray.length; j++) {
+      const fn = ol.fnArray[j];
+      if (fn !== O.paintImageXObject && fn !== O.paintInlineImageXObject && fn !== O.paintImageXObjectRepeat) continue;
+      let img = ol.argsArray[j][0];
+      if (typeof img === 'string') {
+        if (seen.has(img)) continue; seen.add(img);
+        const store = img.startsWith('g_') ? page.commonObjs : page.objs;
+        img = await new Promise(r => { try { store.get(img, r); } catch (e) { r(null); } });
+      }
+      if (!img || !img.width) continue;
+      if (img.width < min || img.height < min) { small++; continue; }
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d');
+      if (img.bitmap) g.drawImage(img.bitmap, 0, 0);
+      else if (img.data) {
+        const id = g.createImageData(img.width, img.height), d = id.data, s = img.data, px = img.width * img.height;
+        if (img.kind === 3) d.set(s.subarray(0, px * 4));
+        else if (img.kind === 2) for (let i = 0, o = 0; i < px; i++, o += 3) { d[i * 4] = s[o]; d[i * 4 + 1] = s[o + 1]; d[i * 4 + 2] = s[o + 2]; d[i * 4 + 3] = 255; }
+        else { const rowB = (img.width + 7) >> 3; for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) { const v = (s[y * rowB + (x >> 3)] >> (7 - (x & 7))) & 1 ? 255 : 0, i = (y * img.width + x) * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } }
+        g.putImageData(id, 0, 0);
+      } else continue;
+      let out = c;
+      if (fmt === 'jpg') out = draw(c, {bg: '#ffffff'});
+      const blob = await encode(out, fmt, .92), h = await digest(blob);
+      c.width = c.height = 0;
+      if (h && hashes.has(h)) continue;              // same picture used again on another page
+      if (h) hashes.add(h);
+      no++;
+      outs.push({blob, name: `${base(f.name)}_page${idx[k] + 1}_img${no}.${fmt}`, thumb: true, note: `${img.width} × ${img.height} px`});
+    }
+    page.cleanup();
+  }
+  doc.destroy();
+  if (!outs.length) fail(small ? `Sirf chhoti images (${small}) mili jo filter ki wajah se chhod di gayin. "Sab images" chun kar dobara try karein.` : 'Is PDF mein koi image nahi mili. (Scan ki hui PDF ke liye "PDF to JPG" istemal karein.)');
+  return {outs, note: `${outs.length} image${outs.length > 1 ? 's' : ''} mili${small ? ` · ${small} chhoti chhod di` : ''}`};
+}
+
+// ----------------------------------------------------------------- tools
+const XL_IN = ['xlsx', 'xls', 'ods'], XL_LABEL = 'XLSX, XLS, ODS';
+const SHEETS = F.sel('sheets', 'Kaun si sheets', ['Sab sheets', 'Sirf pehli sheet'], 0);
+const SEP_IN = F.sel('sep', 'Columns kis nishan se alag hain', ['Khud pehchanein (Auto)', 'Comma (,)', 'Semicolon (;)', 'Tab'], 0);
+const TABLE_OPTS = [F.sel('orient', 'Page', ['Auto (chauri table ho to landscape)', 'Portrait', 'Landscape'], 0), F.sel('fs', 'Text size', ['7 pt', '8 pt', '9 pt', '10 pt', '11 pt'], 2), F.chk('head', 'Pehli row heading hai (bold, har page par)', true), F.chk('grid', 'Table ki lines (grid)', true)];
+
+TOOLS.push(
+  {id: 'extract-images-pdf', cat: 'pdf', icon: 'image', name: 'Extract images from PDF', desc: 'PDF ke andar lagi tasveerein alag files mein nikaalein', kw: 'photos pictures', exts: ['pdf'], label: 'PDF',
+    fields: [F.sel('fmt', 'Format', ['PNG (poori quality)', 'JPG (chhoti file)'], 0), F.sel('min', 'Chhoti images (icons, lines)', ['Sab images rakhein', '50 px se chhoti chhod dein', '150 px se chhoti chhod dein'], 1), PAGESTR], run: pdfImages},
+
+  // ------------------------------------------------------------ Excel
+  {id: 'xlsx-to-csv', cat: 'excel', icon: 'sheet', name: 'XLSX to CSV', desc: 'Excel sheet ko CSV file banayein', kw: 'excel xls ods', exts: XL_IN, label: XL_LABEL, multi: true, browse: 'Browse Excel',
+    fields: [F.sel('sheets', 'Kaun si sheets', ['Sab sheets (har sheet alag CSV)', 'Sirf pehli sheet'], 0), F.sel('sepOut', 'Columns ke beech', ['Comma (,)', 'Semicolon (;)', 'Tab'], 0), F.chk('bom', 'Excel mein Urdu/Hindi sahi dikhe (UTF-8 BOM)', true)],
+    run: async ctx => {
+      const outs = [];
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const wb = await readBook(f), names = sheetsOf(wb, ctx.o.sheets);
+        for (const s of names) {
+          const csv = XLSX.utils.sheet_to_csv(wb.Sheets[s], {FS: SEPS[ctx.o.sepOut || 0], blankrows: false});
+          outs.push({blob: textBlob((ctx.o.bom ? '﻿' : '') + csv, 'text/csv'), name: names.length > 1 ? `${base(f.name)}_${safeName(s)}.csv` : `${base(f.name)}.csv`});
+        }
+      }
+      return outs;
+    }},
+  {id: 'csv-to-xlsx', cat: 'excel', icon: 'sheet', name: 'CSV to XLSX', desc: 'CSV file ko Excel (XLSX) banayein', kw: 'excel spreadsheet', exts: ['csv', 'tsv', 'txt'], label: 'CSV, TSV, TXT', multi: true, browse: 'Browse CSV',
+    fields: [SEP_IN, F.chk('types', 'Numbers aur dates ko pehchanein', true), F.sel('combine', 'Kai CSV hon to', ['Sab ek XLSX mein (har CSV ek sheet)', 'Har CSV ki alag XLSX'], 0)],
+    run: async ctx => {
+      const outs = [], all = XLSX.utils.book_new();
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const wb = await readBook(f, {sep: ctx.o.sep, types: ctx.o.types}), ws = autoWidth(wb.Sheets[wb.SheetNames[0]]);
+        if (ctx.o.combine === 1 || ctx.files.length === 1) { const one = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(one, ws, uniqueSheet(one, base(f.name))); outs.push({blob: writeXlsx(one), name: `${base(f.name)}.xlsx`}); }
+        else XLSX.utils.book_append_sheet(all, ws, uniqueSheet(all, base(f.name)));
+      }
+      if (all.SheetNames.length) outs.push({blob: writeXlsx(all), name: `NEXORA_combined_${stamp()}.xlsx`, note: `${all.SheetNames.length} sheets`});
+      return outs;
+    }},
+  {id: 'xls-to-xlsx', cat: 'excel', icon: 'sheet', name: 'XLS to XLSX', desc: 'Purani Excel (XLS) ko nayi XLSX banayein. Data, formulas aur sheets aa jaate hain; kuch formatting chhoot sakti hai', kw: 'excel 97 2003 ods', exts: ['xls', 'ods'], label: 'XLS, ODS', multi: true, browse: 'Browse Excel', fields: [],
+    run: async ctx => {
+      const outs = [];
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const wb = await readBook(f, {styles: true});
+        outs.push({blob: new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array', compression: true, cellStyles: true})], {type: MIME.xlsx}), name: `${base(f.name)}.xlsx`, note: `${wb.SheetNames.length} sheet${wb.SheetNames.length > 1 ? 's' : ''}`});
+      }
+      return outs;
+    }},
+  {id: 'xlsx-to-pdf', cat: 'excel', icon: 'doc', name: 'Excel to PDF', desc: 'XLSX/XLS sheet ko table wali PDF banayein (print ke liye)', kw: 'xlsx to pdf xls to pdf spreadsheet print', exts: XL_IN, label: XL_LABEL, browse: 'Browse Excel',
+    fields: [SHEETS, ...TABLE_OPTS],
+    run: async ctx => {
+      const f = ctx.files[0], wb = await readBook(f), sheets = sheetsOf(wb, ctx.o.sheets).map(s => ({name: s, rows: sheetRows(wb.Sheets[s])})).filter(s => s.rows.length);
+      if (!sheets.length) fail('Sheet khali hai, PDF banane ke liye koi data nahi.');
+      const doc = await tablesToPdf(sheets, {...ctx.o, title: true}, base(f.name), ctx.progress);
+      return {outs: [{blob: pdfBlob(await doc.save()), name: `${base(f.name)}.pdf`}], note: doc._nxNote};
+    }},
+  {id: 'csv-to-pdf', cat: 'excel', icon: 'doc', name: 'CSV to PDF', desc: 'CSV data ko saaf table wali PDF banayein', kw: 'table print', exts: ['csv', 'tsv', 'txt'], label: 'CSV, TSV, TXT', browse: 'Browse CSV',
+    fields: [SEP_IN, ...TABLE_OPTS],
+    run: async ctx => {
+      const f = ctx.files[0], wb = await readBook(f, {sep: ctx.o.sep}), rows = sheetRows(wb.Sheets[wb.SheetNames[0]]);
+      if (!rows.length) fail('CSV khali hai.');
+      const doc = await tablesToPdf([{name: base(f.name), rows}], ctx.o, base(f.name), ctx.progress);
+      return {outs: [{blob: pdfBlob(await doc.save()), name: `${base(f.name)}.pdf`}], note: doc._nxNote};
+    }},
+  {id: 'excel-to-json', cat: 'excel', icon: 'json', name: 'Excel to JSON', desc: 'Excel/CSV data ko JSON banayein (apps aur websites ke liye)', kw: 'xlsx csv api data', exts: [...XL_IN, 'csv'], label: XL_LABEL + ', CSV', multi: true, browse: 'Browse Excel',
+    fields: [SHEETS, F.sel('shape', 'Shakal', ['Har row ek object (pehli row = naam)', 'Har row ek list (array)'], 0), F.chk('pretty', 'Saaf, padhne layak formatting', true)],
+    run: async ctx => {
+      const outs = []; let preview = '';
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const wb = await readBook(f, {types: true}), names = sheetsOf(wb, ctx.o.sheets);
+        const conv = s => ctx.o.shape === 1 ? XLSX.utils.sheet_to_json(wb.Sheets[s], {header: 1, defval: null, blankrows: false}) : XLSX.utils.sheet_to_json(wb.Sheets[s], {defval: null});
+        const data = names.length === 1 ? conv(names[0]) : Object.fromEntries(names.map(s => [s, conv(s)]));
+        const fixDates = v => v instanceof Date ? localStamp(v) : Array.isArray(v) ? v.map(fixDates) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fixDates(x)])) : v;
+        const json = JSON.stringify(fixDates(data), null, ctx.o.pretty ? 2 : 0);
+        if (!preview) preview = json;
+        outs.push({blob: textBlob(json, 'application/json'), name: `${base(f.name)}.json`});
+      }
+      return {outs, text: preview};
+    }},
+  {id: 'json-to-excel', cat: 'excel', icon: 'sheet', name: 'JSON to Excel', desc: 'JSON data ko Excel (XLSX) table banayein', kw: 'xlsx api data', exts: ['json'], label: 'JSON', multi: true, browse: 'Browse JSON', fields: [],
+    run: async ctx => {
+      needXlsx();
+      const outs = [];
+      const flat = (o, p = '', r = {}) => { for (const [k, v] of Object.entries(o)) { const key = p ? p + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Date)) flat(v, key, r); else r[key] = Array.isArray(v) ? (v.every(x => x === null || typeof x !== 'object') ? v.join(', ') : JSON.stringify(v)) : v; } return r; };
+      const toSheet = arr => {
+        if (!Array.isArray(arr)) arr = [arr];
+        if (arr.every(Array.isArray)) return XLSX.utils.aoa_to_sheet(arr.map(r => r.map(c => c && typeof c === 'object' ? JSON.stringify(c) : c)));
+        if (arr.every(x => x && typeof x === 'object')) return XLSX.utils.json_to_sheet(arr.map(x => flat(x)));
+        return XLSX.utils.aoa_to_sheet([['value'], ...arr.map(v => [v && typeof v === 'object' ? JSON.stringify(v) : v])]);
+      };
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        let data; try { data = JSON.parse(await readText(f.file)); } catch (e) { fail(`"${f.name}" sahi JSON nahi: ${e.message}`); }
+        const wb = XLSX.utils.book_new();
+        const isMap = data && typeof data === 'object' && !Array.isArray(data) && Object.values(data).length && Object.values(data).every(Array.isArray);
+        if (isMap) for (const [k, v] of Object.entries(data)) XLSX.utils.book_append_sheet(wb, autoWidth(toSheet(v)), uniqueSheet(wb, k));
+        else XLSX.utils.book_append_sheet(wb, autoWidth(toSheet(data)), 'Sheet1');
+        outs.push({blob: writeXlsx(wb), name: `${base(f.name)}.xlsx`, note: `${wb.SheetNames.length} sheet${wb.SheetNames.length > 1 ? 's' : ''}`});
+      }
+      return outs;
+    }},
+  {id: 'xlsx-to-html', cat: 'excel', icon: 'code', name: 'XLSX to HTML', desc: 'Excel sheet ko web page (HTML table) banayein', kw: 'excel web table', exts: [...XL_IN, 'csv'], label: XL_LABEL + ', CSV', multi: true, browse: 'Browse Excel', fields: [SHEETS],
+    run: async ctx => {
+      const outs = [];
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const wb = await readBook(f), names = sheetsOf(wb, ctx.o.sheets);
+        const body = names.map(s => `<section>${names.length > 1 ? `<h2>${esc(s)}</h2>` : ''}${XLSX.utils.sheet_to_html(wb.Sheets[s], {header: '', footer: ''})}</section>`).join('\n');
+        const html = `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(base(f.name))}</title><style>body{font-family:Arial,Helvetica,sans-serif;margin:24px;color:#1b1e23}h1{font-size:20px}h2{font-size:17px;margin:28px 0 8px}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #c9ced6;padding:4px 8px;vertical-align:top}tr:first-child td{background:#eef0f3;font-weight:bold}section{overflow-x:auto}</style></head><body><h1>${esc(base(f.name))}</h1>\n${body}\n</body></html>\n`;
+        outs.push({blob: textBlob(html, 'text/html'), name: `${base(f.name)}.html`});
+      }
+      return outs;
+    }},
+
+  // ----------------------------------------------------- Word & document
+  {id: 'docx-to-txt', cat: 'doc', icon: 'text', name: 'DOCX to TXT', desc: 'Word (DOCX) file ka saara text TXT file mein nikaalein', kw: 'word text', exts: ['docx'], label: 'DOCX', multi: true, browse: 'Browse Word', fields: [],
+    run: async ctx => {
+      const outs = []; let preview = '';
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const t = docxText(new Uint8Array(await f.file.arrayBuffer()), f.name);
+        if (!preview) preview = t;
+        outs.push({blob: textBlob(t), name: `${base(f.name)}.txt`});
+      }
+      return {outs, text: preview};
+    }},
+  {id: 'txt-to-docx', cat: 'doc', icon: 'doc', name: 'TXT to DOCX', desc: 'Text file ko Word (DOCX) document banayein. Urdu lines right-to-left rehti hain', kw: 'word text', exts: ['txt', 'md', 'log'], label: 'TXT', multi: true, browse: 'Browse TXT',
+    fields: [F.sel('font', 'Font', ['Calibri', 'Arial', 'Times New Roman', 'Courier New'], 0), F.sel('size', 'Size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1)],
+    run: async ctx => {
+      const outs = [];
+      for (let i = 0; i < ctx.files.length; i++) { const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name); outs.push({blob: makeDocx(await readText(f.file), ctx.o, base(f.name)), name: `${base(f.name)}.docx`}); }
+      return outs;
+    }},
+  {id: 'txt-to-pdf', cat: 'doc', icon: 'doc', name: 'TXT to PDF', desc: 'Text file ko PDF banayein', kw: 'text', exts: ['txt', 'md', 'log', 'csv'], label: 'TXT', browse: 'Browse TXT',
+    fields: [F.sel('page', 'Page size', ['A4', 'Letter'], 0), F.sel('size', 'Text size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1), F.chk('nums', 'Neeche page number', true)],
+    run: async ctx => {
+      const f = ctx.files[0], L = await textToPdf(await readText(f.file), ctx.o, base(f.name));
+      await renderOps(L.doc, L.M, L.pages, L.W, L.H, ctx.progress);
+      return {outs: [{blob: pdfBlob(await L.doc.save()), name: `${base(f.name)}.pdf`}], note: L.M.latin ? '' : 'Is text mein Urdu/Hindi jaise harf thay, is liye pages image ke tor par bane (text select nahi hoga).'};
+    }},
+
+  // ------------------------------------------------------------ Utilities
+  {id: 'word-counter', cat: 'util', icon: 'hash', name: 'Word counter', desc: 'Words, characters, sentences aur parhne ka waqt ginein', kw: 'count characters letters', exts: ['txt', 'docx', 'pdf', 'md'], label: 'TXT, DOCX, PDF', textOk: true, btn: 'Count words',
+    fields: [F.area('text', 'Text yahan paste karein (ya upar file chunein)', 'Apna text yahan likhein ya paste karein…')],
+    run: async ctx => {
+      let t = String(ctx.o.text || ''), src = 'Likha hua text';
+      if (ctx.files.length) { const f = ctx.files[0]; t = (await extractText(f, ctx.progress)).replace(/^--- Page \d+ ---$/gm, ''); src = f.name; }
+      if (!t.trim()) fail('Ginne ke liye koi text nahi mila.');
+      const s = textStats(t);
+      const stats = [['Words', s.words.toLocaleString()], ['Characters', s.chars.toLocaleString()], ['Bina space ke', s.noSpace.toLocaleString()], ['Sentences', s.sentences.toLocaleString()], ['Paragraphs', s.paras.toLocaleString()], ['Lines', s.lines.toLocaleString()], ['Parhne ka waqt', s.read], ['Bolne ka waqt', s.speak]];
+      const rep = `NEXORA Word counter\nSource: ${src}\n\n` + stats.map(([k, v]) => `${k}: ${v}`).join('\n') + (s.top.length ? '\n\nSab se zyada aane wale words:\n' + s.top.map(([w, n]) => `${w}: ${n}`).join('\n') : '') + '\n';
+      return {outs: [{blob: textBlob(rep), name: src === 'Likha hua text' ? `NEXORA_word_count_${stamp()}.txt` : `${base(src)}_word_count.txt`}], stats, title: `${s.words.toLocaleString()} words`, note: src,
+        grid: s.top.length ? {head: ['Sab se zyada aane wale words', 'Kitni dafa'], rows: s.top.map(([w, n]) => [w, String(n)])} : null};
+    }},
+  {id: 'text-extractor', cat: 'util', icon: 'text', name: 'Text extractor', desc: 'PDF, Word, Excel, PowerPoint, HTML waghera se saara text nikaalein', kw: 'pptx odt rtf html extract text', exts: TEXT_EXTS, label: 'PDF, DOCX, XLSX, PPTX, ODT, RTF, HTML, TXT, CSV, JSON', multi: true, browse: 'Browse files',
+    fields: [F.chk('one', 'Sab files ka text ek hi TXT mein', false)],
+    run: async ctx => {
+      const parts = [];
+      for (let i = 0; i < ctx.files.length; i++) { const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name); parts.push([f.name, await extractText(f)]); }
+      const outs = ctx.o.one && parts.length > 1 ? [{blob: textBlob(parts.map(([n, t]) => `===== ${n} =====\n${t}`).join('\n')), name: `NEXORA_text_${stamp()}.txt`}]
+        : parts.map(([n, t]) => ({blob: textBlob(t), name: `${base(n)}.txt`, note: `${(textStats(t).words).toLocaleString()} words`}));
+      const empty = parts.filter(([, t]) => !t.replace(/--- (Page|Slide) \d+ ---/g, '').trim()).map(([n]) => n);
+      return {outs, text: parts[0][1], note: empty.length ? `In mein text nahi mila: ${empty.join(', ')} (scan ki hui file ho sakti hai)` : ''};
+    }},
+  {id: 'doc-metadata', cat: 'util', icon: 'info', name: 'Document metadata viewer', desc: 'Kisi bhi document ya photo ki maloomat dekhein: banane wala, tareekh, pages, camera', kw: 'properties exif author', exts: ['*'], label: 'Koi bhi file', btn: 'Show metadata', browse: 'Browse file', fields: [],
+    run: async ctx => {
+      const f = ctx.files[0], e = extOf(f.name), [kind] = await sniff(f.file);
+      let rows = [['File name', f.name], ['Size', `${human(f.file.size)} (${f.file.size.toLocaleString()} bytes)`], ['Asal format', kind]];
+      if (f.file.lastModified) rows.push(['Last modified', fmtDate(f.file.lastModified)]);
+      const bytes = new Uint8Array(await f.file.arrayBuffer());
+      if (kind.startsWith('PDF')) {
+        const doc = await pjLoad(bytes), {info} = await doc.getMetadata(), p1 = (await doc.getPage(1)).getViewport({scale: 1});
+        const d = s => { try { const x = pdfjsLib.PDFDateString.toDateObject(s); return x ? fmtDate(x) : ''; } catch (er) { return ''; } };
+        rows.push(['Pages', doc.numPages], ['Page size', `${Math.round(p1.width / 72 * 25.4)} × ${Math.round(p1.height / 72 * 25.4)} mm`], ['PDF version', info.PDFFormatVersion], ['Title', info.Title], ['Author', info.Author], ['Subject', info.Subject], ['Keywords', info.Keywords], ['Creator (app)', info.Creator], ['Producer', info.Producer], ['Created', d(info.CreationDate)], ['Modified', d(info.ModDate)]);
+        doc.destroy();
+      } else if (/DOCX|XLSX|PPTX/.test(kind)) {
+        const z = unzip(bytes, f.name, x => x.name === 'docProps/core.xml' || x.name === 'docProps/app.xml');
+        if (z['docProps/core.xml']) rows.push(...xmlProps(fromU8(z['docProps/core.xml']), [['title', 'Title'], ['subject', 'Subject'], ['creator', 'Author'], ['keywords', 'Keywords'], ['description', 'Description'], ['lastModifiedBy', 'Last saved by'], ['revision', 'Revision'], ['category', 'Category']]),
+          ...xmlProps(fromU8(z['docProps/core.xml']), [['created', 'Created'], ['modified', 'Modified'], ['lastPrinted', 'Last printed']]).map(([k, v]) => [k, fmtDate(v)]));
+        if (z['docProps/app.xml']) rows.push(...xmlProps(fromU8(z['docProps/app.xml']), [['Application', 'App'], ['AppVersion', 'App version'], ['Company', 'Company'], ['Pages', 'Pages'], ['Words', 'Words'], ['Characters', 'Characters'], ['Slides', 'Slides'], ['Notes', 'Notes'], ['TotalTime', 'Editing time (min)']]));
+        if (/XLSX/.test(kind)) { try { const wb = XLSX.read(bytes, {type: 'array', bookSheets: true}); rows.push(['Sheets', `${wb.SheetNames.length}: ${wb.SheetNames.join(', ')}`]); } catch (er) {} }
+      } else if (/OpenDocument/.test(kind)) {
+        const z = unzip(bytes, f.name, x => x.name === 'meta.xml');
+        if (z['meta.xml']) { rows.push(...xmlProps(fromU8(z['meta.xml']), [['title', 'Title'], ['subject', 'Subject'], ['initial-creator', 'Author'], ['creator', 'Last saved by'], ['generator', 'App']])); rows.push(...xmlProps(fromU8(z['meta.xml']), [['creation-date', 'Created'], ['date', 'Modified']]).map(([k, v]) => [k, fmtDate(v)])); const st = byLocal(parseXml(fromU8(z['meta.xml'])), 'document-statistic')[0]; if (st) for (const a of st.attributes) rows.push([a.localName.replace(/-count$/, '').replace(/^./, c => c.toUpperCase()), a.value]); }
+      } else if (/image/i.test(kind) && !/TIFF|PSD|ICO|HEIC|AVIF/.test(kind)) {
+        try { const im = await createImageBitmap(f.file); rows.push(['Dimensions', `${im.width} × ${im.height} px`], ['Megapixels', (im.width * im.height / 1e6).toFixed(1) + ' MP']); im.close(); } catch (er) {}
+        const ex = exifOf(bytes); if (ex) rows.push(...Object.entries(ex));
+      } else if (/ZIP|APK|JAR|EPUB/.test(kind)) {
+        try { const n = []; fflate.unzipSync(bytes, {filter: x => { n.push(x); return false; }}); rows.push(['Andar files', n.filter(x => !x.name.endsWith('/')).length], ['Andar kul size', human(n.reduce((a, x) => a + (x.originalSize || 0), 0))]); } catch (er) {}
+      } else if (/text|CSV|JSON|HTML|XML|RTF/i.test(kind)) {
+        const t = await extractText(f), s = textStats(t); rows.push(['Lines', s.lines], ['Words', s.words], ['Characters', s.chars]);
+      }
+      rows = rows.map(([k, v]) => [k, v === undefined || v === null || v === '' ? '—' : String(v)]).filter(([k, v]) => !(v === '—' && !['Title', 'Author'].includes(k)));
+      return {outs: [{blob: textBlob(rows.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n'), name: `${base(f.name)}_metadata.txt`}], table: rows, title: 'Metadata ready'};
+    }},
+  {id: 'file-size-checker', cat: 'util', icon: 'scale', name: 'File size checker', desc: 'Files ka size dekhein aur check karein ke upload limit ke andar hain ya nahi', kw: 'mb kb bytes limit upload', exts: ['*'], label: 'Koi bhi file', multi: true, btn: 'Check sizes', browse: 'Browse files',
+    fields: [F.num('limit', 'Limit (MB) — is se badi files nishan zada hongi. 0 = koi limit nahi', 0, 0, 100000)],
+    run: async ctx => {
+      const lim = Math.max(0, +ctx.o.limit || 0) * 1048576, total = ctx.files.reduce((a, f) => a + f.file.size, 0);
+      const rows = ctx.files.map((f, i) => { const sz = f.file.size, over = lim && sz > lim; const r = [String(i + 1), f.name, human(sz), sz.toLocaleString(), lim ? (over ? 'Limit se bada' : 'Theek') : '—']; r.flag = over; r.bytes = sz; return r; });
+      const over = rows.filter(r => r.flag).length;
+      const csv = '﻿' + [['#', 'File', 'Size', 'Bytes', 'Status'], ...rows.map(r => [r[0], r[1], r[2], r.bytes, r[4]])].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n') + `\r\n"","Kul","${human(total)}","${total}",""\r\n`;
+      return {outs: [{blob: textBlob(csv, 'text/csv'), name: `NEXORA_file_sizes_${stamp()}.csv`}], title: `Kul ${human(total)}`, note: `${ctx.files.length} files${lim ? ` · ${over ? over + ' limit se badi' : 'sab limit ke andar'}` : ''}`,
+        grid: {head: ['#', 'File', 'Size', 'Bytes', 'Status'], rows}};
+    }},
+  {id: 'format-detector', cat: 'util', icon: 'scan', name: 'File format detector', desc: 'File ka asal format pehchanein, chahe extension ghalat ho', kw: 'type extension mime magic', exts: ['*'], label: 'Koi bhi file', multi: true, btn: 'Detect format', browse: 'Browse files', fields: [],
+    run: async ctx => {
+      const rows = [];
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const [kind, det] = await sniff(f.file), ext = extOf(f.name), ok = extMatches(ext, det);
+        const r = [f.name, ext ? '.' + ext : '(nahi)', kind, ok ? 'Sahi' : `Ghalat — asal mein .${det}`]; r.flag = !ok; rows.push(r);
+      }
+      const bad = rows.filter(r => r.flag).length;
+      const rep = 'NEXORA File format detector\n\n' + rows.map(r => `${r[0]}\n  Extension: ${r[1]}\n  Asal format: ${r[2]}\n  Nateeja: ${r[3]}`).join('\n\n') + '\n';
+      return {outs: [{blob: textBlob(rep), name: `NEXORA_formats_${stamp()}.txt`}], title: bad ? `${bad} file${bad > 1 ? 'on' : ''} ka extension ghalat` : 'Sab formats sahi', grid: {head: ['File', 'Extension', 'Asal format', 'Nateeja'], rows}};
+    }},
+  {id: 'zip-creator', cat: 'util', icon: 'zip', name: 'ZIP creator', desc: 'Kai files ko ek ZIP file mein pack karein', kw: 'archive compress pack', exts: ['*'], label: 'Koi bhi file', multi: true, btn: 'Create ZIP', browse: 'Browse files',
+    fields: [F.txt('zname', 'ZIP file ka naam', 'NEXORA_files', 'Jaise my_documents'), F.sel('level', 'Compression', ['Normal', 'Zyada (thora dheere)', 'Bina compression (sab se tez)'], 0)],
+    run: async ctx => {
+      const data = {}, seen = {};
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(.6 * i / ctx.files.length, `Padh rahi hai: ${f.name}`);
+        let n = safeName(f.name), k = 2; while (seen[n.toLowerCase()]) n = `${base(safeName(f.name))} (${k++})${extOf(f.name) ? '.' + extOf(f.name) : ''}`; seen[n.toLowerCase()] = 1;
+        data[n] = [new Uint8Array(await f.file.arrayBuffer()), {mtime: f.file.lastModified || Date.now()}];
+      }
+      ctx.progress(.7, 'ZIP ban rahi hai…'); await sleep0();
+      const zip = fflate.zipSync(data, {level: [6, 9, 0][ctx.o.level || 0]});
+      const name = safeName(String(ctx.o.zname || '').trim() || 'NEXORA_files').replace(/\.zip$/i, '') + '.zip', total = ctx.files.reduce((a, f) => a + f.file.size, 0);
+      return {outs: [{blob: new Blob([zip], {type: MIME.zip}), name, note: `${ctx.files.length} files · asal ${human(total)}`}]};
+    }},
+  {id: 'zip-extractor', cat: 'util', icon: 'zip', name: 'ZIP extractor', desc: 'ZIP file kholein aur andar ki files alag alag nikaalein', kw: 'unzip archive open', exts: ['zip'], label: 'ZIP', btn: 'Extract', browse: 'Browse ZIP', fields: [],
+    run: async ctx => {
+      const f = ctx.files[0]; ctx.progress(.3, 'ZIP khul rahi hai…'); await sleep0();
+      let z; try { z = fflate.unzipSync(new Uint8Array(await f.file.arrayBuffer())); } catch (e) { fail(`"${f.name}" nahi khul saki. ZIP kharab hai, password wali hai, ya is mein aisi compression hai jo support nahi.`); }
+      const ents = Object.entries(z).filter(([n]) => !n.endsWith('/') && !n.startsWith('__MACOSX/') && !/(^|\/)\.DS_Store$/.test(n));
+      if (!ents.length) fail('Is ZIP mein koi file nahi.');
+      const outs = ents.map(([path, d]) => { const nm = path.split('/').pop(), e = extOf(nm); return {blob: new Blob([d], {type: MIME[e] || 'application/octet-stream'}), name: path.replace(/\//g, '_'), show: path, thumb: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(e)}; });
+      return {outs, noZip: true, note: `${outs.length} files · kul ${human(outs.reduce((a, o) => a + o.blob.size, 0))}`};
+    }},
+);
+
 const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
-const CATS = [['pdf', 'PDF tools'], ['image', 'Image tools']];
-const POPULAR = ['image-to-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-jpg', 'image-compressor', 'jpg-to-png'];
+const CATS = [['pdf', 'PDF tools'], ['image', 'Image tools'], ['excel', 'Excel & spreadsheet tools'], ['doc', 'Word & document tools'], ['util', 'Utilities']];
+const POPULAR = ['image-to-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-jpg', 'image-compressor', 'xlsx-to-pdf'];
 
 async function imagesToPdf(ctx) {
   const o = ctx.o, MARG = [0, 18, 36], MAXPX = [2400, 1600, 1100], JQ = [.9, .78, .62], pages = [], n = ctx.files.length;
@@ -458,6 +1202,7 @@ function loadOpts(t) {
     else if (fld.type === 'num' || fld.type === 'rng') { v = parseFloat(v); o[fld.k] = isFinite(v) ? v : fld.def; }
     else if (fld.type === 'chk') o[fld.k] = v === null ? fld.def : v === '1';
     else if (fld.type === 'txt') o[fld.k] = v ?? fld.def;
+    else if (fld.type === 'area') o[fld.k] = '';
     else o[fld.k] = null;
   }
   return o;
@@ -471,18 +1216,20 @@ function renderOpts(el, t, o, onChange) {
     if (f.type === 'rng') return `<label class="opt" for="${id}"><span>${esc(f.label)}<b>${o[f.k]}${f.unit || ''}</b></span><input type="range" id="${id}" data-k="${f.k}" min="${f.min}" max="${f.max}" value="${o[f.k]}"></label>`;
     if (f.type === 'num') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><input type="number" inputmode="numeric" id="${id}" data-k="${f.k}" min="${f.min}" max="${f.max}" value="${o[f.k]}"></label>`;
     if (f.type === 'txt') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><input type="text" id="${id}" data-k="${f.k}" value="${esc(o[f.k])}" placeholder="${esc(f.ph || '')}"></label>`;
+    if (f.type === 'area') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><textarea id="${id}" data-k="${f.k}" rows="7" placeholder="${esc(f.ph || '')}">${esc(o[f.k])}</textarea></label>`;
     if (f.type === 'chk') return `<label class="opt ck" for="${id}"><input type="checkbox" id="${id}" data-k="${f.k}"${o[f.k] ? ' checked' : ''}><span>${esc(f.label)}</span></label>`;
     return `<div class="opt"><span>${esc(f.label)}</span><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" data-file="${f.k}">${ic('image')}Image chunein</button><small class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o[f.k] ? esc(o[f.k].name) : 'Koi image nahi'}</small></div></div>`;
   }).join('');
   el.oninput = el.onchange = e => {
     const k = e.target.dataset && e.target.dataset.k; if (!k) return;
     const f = t.fields.find(x => x.k === k), tg = e.target;
-    const v = f.type === 'chk' ? tg.checked : f.type === 'txt' ? tg.value : f.type === 'sel' ? parseInt(tg.value) : parseFloat(tg.value);
-    if (f.type !== 'txt' && f.type !== 'chk' && !isFinite(v)) return;
-    o[k] = v; store(optKey(t, f), f.type === 'chk' ? (v ? '1' : '0') : String(v));
+    const v = f.type === 'chk' ? tg.checked : (f.type === 'txt' || f.type === 'area') ? tg.value : f.type === 'sel' ? parseInt(tg.value) : parseFloat(tg.value);
+    if (f.type !== 'txt' && f.type !== 'area' && f.type !== 'chk' && !isFinite(v)) return;
+    o[k] = v; if (f.type !== 'area') store(optKey(t, f), f.type === 'chk' ? (v ? '1' : '0') : String(v));
     if (f.type === 'rng') { const b = tg.closest('.opt').querySelector('b'); if (b) b.textContent = v + (f.unit || ''); }
     if (e.type === 'change' && (f.type === 'sel' || f.type === 'chk')) renderOpts(el, t, o, onChange);
     onChange && onChange(k);
+    if (el.id === 'optCard') updateMake();
   };
   el.onclick = e => {
     const b = e.target.closest('[data-file]'); if (!b) return;
@@ -513,7 +1260,7 @@ function fileRow(e, rm) {
     + (!can && has ? `<button class="ib" data-a="dl" aria-label="Download ${esc(e.name)}">${ic('download')}</button>` : '')
     + (rm ? `<button class="ib" data-a="rm" aria-label="Remove from list">${ic('close')}</button>` : '');
   const status = can ? '' : has ? (AND ? ' · abhi save nahi hui' : '') : ' · dobara banana hoga';
-  return `<div class="card file" data-id="${esc(e.id)}"><span class="tile" style="width:44px;height:44px">${ic(e.name.endsWith('.pdf') ? 'doc' : 'image')}</span><div class="t"><b>${esc(e.name)}</b><small>${esc(when)} · ${human(e.size)}${esc(e.tool ? ' · ' + e.tool : '')}${status}</small></div>${acts}</div>`;
+  return `<div class="card file" data-id="${esc(e.id)}"><span class="tile" style="width:44px;height:44px">${ic(iconFor(e.name))}</span><div class="t"><b>${esc(e.name)}</b><small>${esc(when)} · ${human(e.size)}${esc(e.tool ? ' · ' + e.tool : '')}${status}</small></div>${acts}</div>`;
 }
 function renderFiles() {
   const h = hist();
@@ -579,13 +1326,13 @@ $('toolsCount').textContent = `${TOOLS.length} tools available. Har tool aap ke 
 function renderCats() {
   const q = $('q').value.trim().toLowerCase();
   const html = CATS.map(([c, label]) => {
-    const ts = TOOLS.filter(t => t.cat === c && (!q || (t.name + ' ' + t.desc + ' ' + t.id).toLowerCase().includes(q)));
+    const ts = TOOLS.filter(t => t.cat === c && (!q || (t.name + ' ' + t.desc + ' ' + t.id + ' ' + (t.kw || '')).toLowerCase().includes(q)));
     return ts.length ? `<div class="lbl">${label} (${ts.length})</div><div class="grid">${ts.map(toolCard).join('')}</div>` : '';
   }).join('');
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">"${esc(q)}" se koi tool nahi mila.</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.0') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.1') + (AND ? ' (Android)' : ' (web)');
 const defT = TOOL['image-to-pdf'];
 renderOpts($('defOpts'), defT, loadOpts(defT));
 
@@ -616,9 +1363,9 @@ function openTool(id) {
   $('tTitle').textContent = t.name; $('tDesc').textContent = t.desc;
   $('dropH').textContent = t.multi ? 'Files select karein' : 'File select karein';
   $('dropP').textContent = t.multi ? (t.order ? 'Yahan drag karein ya browse karein. Jis order mein list hogi, usi order mein kaam hoga.' : 'Yahan drag karein ya browse karein. Ek saath kai files chun sakte hain.') : 'Yahan drag karein ya browse karein.';
-  $('dropB').textContent = t.exts.includes('pdf') ? 'Browse PDF' : (t.multi ? 'Browse images' : 'Browse image');
-  $('dropS').textContent = `Supported: ${t.label}`;
-  const p = $('pick'); p.accept = t.exts.map(e => '.' + e).join(',') + ',' + [...new Set(t.exts.map(e => MIME[e]).filter(Boolean))].join(','); p.multiple = !!t.multi;
+  $('dropB').textContent = t.browse || (t.exts.length === 1 && t.exts[0] === 'pdf' ? 'Browse PDF' : t.cat === 'image' || t.exts.every(e => IMG_EXTS.includes(e)) ? (t.multi ? 'Browse images' : 'Browse image') : 'Browse files');
+  $('dropS').textContent = t.exts.includes('*') ? 'Koi bhi file chalegi' : `Supported: ${t.label}`;
+  const p = $('pick'); p.accept = t.exts.includes('*') ? '' : t.exts.map(e => '.' + e).join(',') + ',' + [...new Set(t.exts.map(e => MIME[e]).filter(Boolean))].join(','); p.multiple = !!t.multi;
   $('make').querySelector('span').textContent = t.btn || 'Convert now';
   renderOpts($('optCard'), t, opts, k => { if (k === 'aspect') resetCrop(); });
   showStage('edit'); renderTool();
@@ -635,7 +1382,7 @@ function renderTool() {
   if (!t.multi && n) { $('more').hidden = false; $('moreT').textContent = 'Doosri file'; }
   $('fileHead').textContent = t.id.endsWith('-to-pdf') && t.order ? (n === 1 ? '1 image → 1 page' : `${n} images → ${n} pages`) : (n === 1 ? '1 file' : `${n} files`);
   $('list').innerHTML = files.map((f, i) => {
-    const img = f.url ? `<img src="${f.url}" alt="" style="transform:rotate(${f.rot}deg)">` : ic(extOf(f.name) === 'pdf' ? 'doc' : 'image');
+    const img = f.url ? `<img src="${f.url}" alt="" style="transform:rotate(${f.rot}deg)">` : ic(iconFor(f.name));
     const btns = (t.rot ? `<button class="ib" data-a="rot" aria-label="Rotate">${ic('rotate')}</button>` : '')
       + (t.order ? `<button class="ib" data-a="up" aria-label="Move up" ${i ? '' : 'disabled'}>${ic('up')}</button><button class="ib" data-a="dn" aria-label="Move down" ${i < n - 1 ? '' : 'disabled'}>${ic('down')}</button>` : '')
       + `<button class="ib" data-a="rm" aria-label="Remove">${ic('close')}</button>`;
@@ -647,7 +1394,7 @@ function renderTool() {
 }
 function updateMake() {
   const t = TOOL[cur]; if (!t) return;
-  const n = files.length; let ok = n >= (t.min || 1) && !busy, label = t.btn || 'Convert now';
+  const n = files.length; let ok = (n >= (t.min || 1) || (t.textOk && String(opts.text || '').trim() !== '')) && !busy, label = t.btn || 'Convert now';
   if (t.pages === 'select') { ok = ok && pg.n > 0 && pg.sel.size > 0; if (pg.n) label += ` (${pg.sel.size} ${pg.sel.size === 1 ? 'page' : 'pages'})`; }
   else if (t.pages === 'order') ok = ok && pg.n > 0;
   else if (t.crop) ok = ok && !!crop;
@@ -656,7 +1403,7 @@ function updateMake() {
   $('make').disabled = !ok; $('make').querySelector('span').textContent = label;
 }
 
-const accepts = (t, f) => t.exts.includes(extOf(f.name)) || (f.type && t.exts.some(e => MIME[e] === f.type));
+const accepts = (t, f) => t.exts.includes('*') || t.exts.includes(extOf(f.name)) || (f.type && t.exts.some(e => MIME[e] === f.type));
 function addFiles(list) {
   const t = TOOL[cur]; if (!t || busy) return;
   const all = [...list], ok = all.filter(f => accepts(t, f)), bad = all.length - ok.length;
@@ -830,17 +1577,19 @@ $('make').onclick = async () => {
 
 function showDone(t, res) {
   result = res; const outs = res.outs;
-  outs.forEach((o, i) => { o.hid = 'f' + Date.now().toString(36) + i; blobs[o.hid] = o; addHist({id: o.hid, name: o.name, size: o.blob.size, time: Date.now(), tool: t.name}); if (o.thumb) o.url = URL.createObjectURL(o.blob); });
+  outs.forEach((o, i) => { o.hid = 'f' + Date.now().toString(36) + i; blobs[o.hid] = o; addHist({id: o.hid, name: o.name, size: o.blob.size, time: Date.now(), tool: t.name}); if (o.thumb && i < 80) o.url = URL.createObjectURL(o.blob); });
   $('doneH').textContent = res.title || (outs.length > 1 ? `${outs.length} files ready!` : 'Your file is ready!');
   const total = outs.reduce((s, o) => s + o.blob.size, 0);
   $('doneP').textContent = res.note || (outs.length > 1 ? `Kul ${human(total)}` : '');
-  $('outs').innerHTML = outs.map((o, i) => `<div class="card file" data-o="${i}"><span class="th">${o.url ? `<img src="${o.url}" alt="">` : ic(o.name.endsWith('.pdf') ? 'doc' : 'text')}</span><div class="t"><b>${esc(o.name)}</b><small>${human(o.blob.size)}${o.note ? ' · ' + esc(o.note) : ''}</small><div class="st"></div></div><button class="ib" data-a="save" aria-label="Download ${esc(o.name)}">${ic('download')}</button>${AND ? `<button class="ib" data-a="open" aria-label="Open" hidden>${ic('open')}</button><button class="ib" data-a="share" aria-label="Share" hidden>${ic('share')}</button>` : ''}</div>`).join('');
+  $('outs').innerHTML = outs.map((o, i) => `<div class="card file" data-o="${i}"><span class="th">${o.url ? `<img src="${o.url}" alt="">` : ic(iconFor(o.name))}</span><div class="t"><b>${esc(o.show || o.name)}</b><small>${human(o.blob.size)}${o.note ? ' · ' + esc(o.note) : ''}</small><div class="st"></div></div><button class="ib" data-a="save" aria-label="Download ${esc(o.name)}">${ic('download')}</button>${AND ? `<button class="ib" data-a="open" aria-label="Open" hidden>${ic('open')}</button><button class="ib" data-a="share" aria-label="Share" hidden>${ic('share')}</button>` : ''}</div>`).join('');
   let extra = '';
   if (res.text !== undefined) extra = `<div class="head" style="margin-top:14px"><h3>Text preview</h3><button class="btn sec sm" id="copyTxt">${ic('doc')}Copy text</button></div><pre class="pre">${esc(res.text.slice(0, 20000))}${res.text.length > 20000 ? '\n…' : ''}</pre>`;
   if (res.table) extra = `<div class="card tblwrap" style="margin-top:14px"><table class="kv"><tbody>${res.table.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
+  if (res.grid) extra = `<div class="card tblwrap" style="margin-top:14px"><table class="kv grid"><thead><tr>${res.grid.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${res.grid.rows.map(r => `<tr${r.flag ? ' class="flag"' : ''}>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (res.stats) extra = `<div class="stats">${res.stats.map(([k, v]) => `<div class="card"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>` + extra;
   $('extra').innerHTML = extra;
   const cp = $('copyTxt'); if (cp) cp.onclick = async () => { try { if (AND) AND.copy(res.text); else await navigator.clipboard.writeText(res.text); toast('Text copy ho gaya'); } catch (e) { toast('Copy nahi ho saka; TXT file download kar lein'); } };
-  $('zipAll').hidden = outs.length < 2;
+  $('zipAll').hidden = outs.length < 2 || !!res.noZip;
   $('saveMsg').textContent = '';
   showStage('done'); scrollTo({top: 0});
 }

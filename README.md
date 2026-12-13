@@ -1,14 +1,20 @@
 # NEXORA
 
-All-in-one file conversion app: PDF and image tools that run **entirely on your device**. Files are never uploaded anywhere.
+All-in-one file conversion app: PDF, image, spreadsheet, document and utility tools that run **entirely on your device**. Files are never uploaded anywhere.
 
 The same app runs on the web and on Android.
 
-## Tools (26)
+## Tools (45)
 
-**PDF:** Image to PDF, JPG to PDF, PNG to PDF, Merge PDF, Split PDF, Rotate PDF, Delete pages, Extract pages, Reorder pages, Add watermark (text or image), Add page numbers, PDF to JPG, PDF to PNG, Extract text, PDF metadata viewer
+**PDF:** Image to PDF, JPG to PDF, PNG to PDF, Merge PDF, Split PDF, Rotate PDF, Delete pages, Extract pages, Reorder pages, Add watermark (text or image), Add page numbers, PDF to JPG, PDF to PNG, Extract text, PDF metadata viewer, Extract images from PDF
 
 **Image:** JPG to PNG, PNG to JPG, JPG to WEBP, PNG to WEBP, WEBP to JPG, WEBP to PNG, Image format converter (JPG, PNG, WEBP, BMP), Image compressor, Image resizer, Image cropper, Image rotator / flip
+
+**Excel & spreadsheet:** XLSX to CSV, CSV to XLSX, XLS to XLSX, Excel to PDF, CSV to PDF, Excel to JSON, JSON to Excel, XLSX to HTML
+
+**Word & document:** DOCX to TXT, TXT to DOCX, TXT to PDF
+
+**Utilities:** Word counter, Text extractor (PDF, DOCX, XLSX, PPTX, ODT, RTF, HTML and more), Document metadata viewer, File size checker, File format detector, ZIP creator, ZIP extractor
 
 Several output files can be downloaded together as one ZIP.
 
@@ -37,4 +43,5 @@ The APK signing key is kept out of this repository on purpose.
 - [pdf-lib](https://github.com/Hopding/pdf-lib) (MIT)
 - [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0)
 - [fflate](https://github.com/101arrowz/fflate) (MIT)
+- [SheetJS Community Edition](https://sheetjs.com) 0.20.3 (Apache 2.0)
 - Fonts [Inter](https://github.com/rsms/inter) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk) (SIL Open Font License 1.1)

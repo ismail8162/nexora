@@ -278,7 +278,13 @@ public class MainActivity extends Activity {
                         })
                         .setOnCancelListener(d -> finishPick(null))
                         .show();
-            } else pickDocs(list, multi);
+            } else {
+                // Spreadsheet, text and Office types are named differently by each phone's file app,
+                // so for anything other than PDF and images show every file; the app checks what was picked.
+                boolean known = true;
+                for (String m : list) if (!m.equals("application/pdf") && !m.startsWith("image/")) known = false;
+                pickDocs(known ? list : new String[0], multi);
+            }
             return true;
         }
     }
