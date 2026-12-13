@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.local.imagetopdf">
 
+    <!-- Only for the optional account (Firebase Authentication). All other
+         network requests are blocked in MainActivity.shouldInterceptRequest. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"

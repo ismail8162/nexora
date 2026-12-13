@@ -18,6 +18,12 @@ The same app runs on the web and on Android.
 
 Several output files can be downloaded together as one ZIP. Every tool page has a short how-to guide and FAQ, and the app includes About, Privacy Policy, Contact and Help & FAQ pages.
 
+Settings has an Appearance option: System (default, follows the device), Light or Dark.
+
+## Optional account
+
+People can sign up and log in with email and password, but every tool works without an account and the app never asks for one on start. Accounts use Firebase Authentication on the free Spark plan (project `nexora-4578c`); the web config is in `app/firebase-config.js` (these values are public by design). Only Firebase Auth is loaded, no Analytics. In the Android app the INTERNET permission exists only for this: the WebView blocks every request except `identitytoolkit.googleapis.com` and `securetoken.googleapis.com`, so files can never leave the phone.
+
 ## Use it
 
 - **Web:** open the GitHub Pages link of this repository.
@@ -30,7 +36,7 @@ Several output files can be downloaded together as one ZIP. Every tool page has 
 |---|---|
 | `app/` | The NEXORA web app (shared by web and Android); `app/guides.js` holds the tool guides |
 | `web/index.html` | Single-file build of `app/`, made by `node build-web.js` |
-| `src/`, `res/`, `AndroidManifest.xml` | Android shell: a WebView that serves `app/` offline, plus file picker, save, share |
+| `src/`, `res/`, `AndroidManifest.xml` | Android shell: a WebView that serves `app/` from the APK, plus file picker, save, share and theme bars |
 | `build.ps1` | Builds the APK without Gradle (JDK 17 + Android SDK build-tools 34) |
 | `design/brand.js` | Logo and icon geometry; writes the Android drawables |
 | `serve.js`, `test/` | Local test server and test helpers |

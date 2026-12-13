@@ -7,7 +7,7 @@ const AND = window.NexoraAndroid || null;   // Android bridge (APK only)
 if (AND) document.documentElement.classList.add('android');
 
 // ------------------------------------------------------------ brand assets
-const ICONS = {home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',tools:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',files:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',prefs:'M3 7h11M18 7h3M16 4v6M3 17h3M10 17h11M8 14v6',back:'M15 5l-7 7 7 7',upload:'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',download:'M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8a1.5 1.5 0 1 0 0.01 0',check:'M5 12.5l4.5 4.5L19 7.5',share:'M12 3v12M8 7l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',rotate:'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',sort:'M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3',reverse:'M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3',chevron:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0.01 0M20 20l-4-4',merge:'M6 4v4c0 3 6 3 6 6v6M18 4v4c0 3-6 3-6 6M9 17l3 3 3-3',split:'M12 20v-6c0-3-6-3-6-6V4M12 14c0-3 6-3 6-6V4M9 7L6 4 3 7M21 7l-3-3-3 3',doc:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',extract:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3v5h5M15 17h7M19 14l3 3-3 3',order:'M9 6h11M9 12h11M9 18h11M4 6h0.01M4 12h0.01M4 18h0.01',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',text:'M5 5h14M12 5v14M9 19h6',info:'M12 3a9 9 0 1 0 0.01 0M12 11v5M12 8h0.01',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',resize:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',compress:'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',swap:'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',zip:'M6 3h9l4 4v14H6zM11 3v2M11 7v2M11 11v2M10 15h2v3h-2z',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',json:'M8 4c-2 0-2 2-2 4s-2 4-2 4 2 0 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 0-2 4 0 4-2 4',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',user:'M12 4a4 4 0 1 0 0.01 0M4 21c0-4 4-6 8-6s8 2 8 6',phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',arrow:'M5 12h14M13 6l6 6-6 6'};
+const ICONS = {home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',tools:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',files:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',prefs:'M3 7h11M18 7h3M16 4v6M3 17h3M10 17h11M8 14v6',back:'M15 5l-7 7 7 7',upload:'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',download:'M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8a1.5 1.5 0 1 0 0.01 0',check:'M5 12.5l4.5 4.5L19 7.5',share:'M12 3v12M8 7l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',rotate:'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',sort:'M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3',reverse:'M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3',chevron:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0.01 0M20 20l-4-4',merge:'M6 4v4c0 3 6 3 6 6v6M18 4v4c0 3-6 3-6 6M9 17l3 3 3-3',split:'M12 20v-6c0-3-6-3-6-6V4M12 14c0-3 6-3 6-6V4M9 7L6 4 3 7M21 7l-3-3-3 3',doc:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',extract:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3v5h5M15 17h7M19 14l3 3-3 3',order:'M9 6h11M9 12h11M9 18h11M4 6h0.01M4 12h0.01M4 18h0.01',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',text:'M5 5h14M12 5v14M9 19h6',info:'M12 3a9 9 0 1 0 0.01 0M12 11v5M12 8h0.01',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',resize:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',compress:'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',swap:'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',zip:'M6 3h9l4 4v14H6zM11 3v2M11 7v2M11 11v2M10 15h2v3h-2z',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',json:'M8 4c-2 0-2 2-2 4s-2 4-2 4 2 0 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 0-2 4 0 4-2 4',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',user:'M12 4a4 4 0 1 0 0.01 0M4 21c0-4 4-6 8-6s8 2 8 6',phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',arrow:'M5 12h14M13 6l6 6-6 6',sun:'M12 8a4 4 0 1 0 0.01 0M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0.01 0'};
 const LOGO = [['M20 30 L36 20 L80 70 L64 80 Z',20,25,80,75,'#4A5059','#C0C6CE'],['M20 84 L20 30 L36 20 L36 74 Z',28,20,28,84,'#F4F6F8','#8A929C'],['M64 80 L64 26 L80 16 L80 70 Z',72,16,72,80,'#8A929C','#F4F6F8']];
 const ic = (n, st) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${st ? ` style="${st}"` : ''}><path d="${ICONS[n]}"/></svg>`;
 function paintIcons(root) {
@@ -1380,14 +1380,14 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.5') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.6') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
 
 // ---------------------------------------------------------- page titles
-const PAGES = ['home', 'tools', 'files', 'options', 'about', 'privacy', 'contact', 'help'];
-const PAGE_TITLE = {tools: 'All tools', files: 'My files', options: 'Settings', about: 'About', privacy: 'Privacy Policy', contact: 'Contact', help: 'Help & FAQ'};
+const PAGES = ['home', 'tools', 'files', 'options', 'about', 'privacy', 'contact', 'help', 'account'];
+const PAGE_TITLE = {account: 'Account', tools: 'All tools', files: 'My files', options: 'Settings', about: 'About', privacy: 'Privacy Policy', contact: 'Contact', help: 'Help & FAQ'};
 const metaDesc = document.querySelector('meta[name="description"]'), DEF_DESC = metaDesc ? metaDesc.content : '';
 function setTitle(v) {
   const t = TOOL[v], g = t && (window.NX_GUIDES || {})[t.id];
@@ -1425,10 +1425,127 @@ function renderGuide(t) {
 const defT = TOOL['image-to-pdf'];
 renderOpts($('defOpts'), defT, loadOpts(defT));
 
+// ------------------------------------------------ theme: system / light / dark
+const sysLight = () => AND && AND.isNight ? !AND.isNight() : matchMedia('(prefers-color-scheme: light)').matches;
+function applyTheme() {
+  const p = recall('theme') || 'system', d = p === 'system' ? (sysLight() ? 'light' : 'dark') : p;
+  document.documentElement.setAttribute('data-theme', d);
+  if (AND && AND.setBars) AND.setBars(d === 'light');
+  $('themeSeg').querySelectorAll('[data-theme-v]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.themeV === p)));
+}
+$('themeSeg').onclick = e => { const b = e.target.closest('[data-theme-v]'); if (b) { store('theme', b.dataset.themeV); applyTheme(); } };
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+window.__nxSys = applyTheme;   // Android calls this when the phone switches between light and dark
+applyTheme();
+
 // ----------------------------------------------------------------- state
 let cur = null, opts = {}, files = [], uid = 0, busy = false, stage = 'edit', result = null;
 let pg = {doc: null, n: 0, sel: new Set(), order: [], thumbs: [], token: 0};
 let crop = null;
+
+// --------------------------------------------- optional account (Firebase Auth)
+// Nothing here is needed to use the tools. Firebase is only contacted when the
+// person signs up, logs in or manages their account.
+let fbAuth = null, fbUser = null, accMode = 'login', accBusy = false;
+function fbInit() {
+  if (fbAuth) return fbAuth;
+  const c = window.NX_FIREBASE;
+  if (!window.firebase || !c || !c.apiKey) return null;
+  try {
+    firebase.initializeApp(c); fbAuth = firebase.auth(); fbAuth.languageCode = 'en';
+    fbAuth.onAuthStateChanged(u => { fbUser = u; renderAcctBtn(); if (location.hash === '#account') renderAccount(); });
+  } catch (e) { fbAuth = null; }
+  return fbAuth;
+}
+const AUTH_MSG = {
+  'auth/invalid-email': 'Enter a valid email address.',
+  'auth/missing-email': 'Enter your email address.',
+  'auth/missing-password': 'Enter your password.',
+  'auth/weak-password': 'Use a password with at least 6 characters.',
+  'auth/email-already-in-use': 'An account with this email already exists. Log in instead.',
+  'auth/invalid-credential': 'The email or password is not correct.',
+  'auth/invalid-login-credentials': 'The email or password is not correct.',
+  'auth/wrong-password': 'The email or password is not correct.',
+  'auth/user-not-found': 'The email or password is not correct.',
+  'auth/user-disabled': 'This account has been disabled.',
+  'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
+  'auth/network-request-failed': 'No internet connection. Connect and try again. The tools still work offline.',
+  'auth/requires-recent-login': 'For your safety, log out, log in again, and then try once more.',
+  'auth/operation-not-allowed': 'Email sign-up is turned off for this app.'
+};
+const authMsg = e => AUTH_MSG[e && e.code] || 'Something went wrong. Please try again.';
+const initial = u => ((u && u.email) || '?').trim().charAt(0).toUpperCase();
+function renderAcctBtn() {
+  const b = $('acctBtn'); if (!b) return;
+  b.hidden = !fbAuth;
+  if (fbUser) { b.innerHTML = `<span class="av">${esc(initial(fbUser))}</span><span>Account</span>`; b.setAttribute('aria-label', 'Account: ' + fbUser.email); }
+  else { b.innerHTML = `${ic('user')}<span>Log in</span>`; b.removeAttribute('aria-label'); }
+}
+function accNote(id, m) { const el = $(id); el.textContent = m || ''; el.hidden = !m; }
+function setAccMode(m) {
+  accMode = m; const up = m === 'signup';
+  $('accTabs').querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === m)));
+  $('accH').textContent = up ? 'Create your account' : 'Log in';
+  $('accSub').textContent = up ? 'Sign up for free with your email. Every tool works without an account too.' : 'Log in to your free NEXORA account. Every tool works without an account too.';
+  $('accPass2W').hidden = !up; $('accForgot').hidden = up;
+  $('accPass').autocomplete = up ? 'new-password' : 'current-password';
+  $('accGo').textContent = up ? 'Create account' : 'Log in';
+  accNote('accMsg', '');
+}
+function renderAccount() {
+  const ok = !!fbInit();
+  $('accNA').hidden = ok; $('accOut').hidden = !ok || !!fbUser; $('accIn').hidden = !ok || !fbUser;
+  if (!ok || !fbUser) return;
+  $('accAv').textContent = initial(fbUser); $('accMail').textContent = fbUser.email || '';
+  const made = fbUser.metadata && fbUser.metadata.creationTime ? new Date(fbUser.metadata.creationTime).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+  $('accInfo').textContent = (fbUser.emailVerified ? 'Email verified' : 'Email not verified yet') + (made ? ' · Member since ' + made : '');
+  $('accVerify').hidden = !!fbUser.emailVerified;
+}
+async function accRun(btn, fn) {
+  if (accBusy) return; accBusy = true; const t = btn.innerHTML; btn.disabled = true; btn.textContent = 'Please wait…';
+  try { await fn(); } finally { accBusy = false; btn.disabled = false; btn.innerHTML = t; }
+}
+$('accTabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setAccMode(b.dataset.m); };
+document.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const i = $(b.dataset.show), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
+$('accForm').onsubmit = e => {
+  e.preventDefault(); if (!fbInit()) return;
+  const email = $('accEmail').value.trim(), pass = $('accPass').value, up = accMode === 'signup';
+  if (!email) return accNote('accMsg', AUTH_MSG['auth/missing-email']);
+  if (!pass) return accNote('accMsg', AUTH_MSG['auth/missing-password']);
+  if (up && pass.length < 6) return accNote('accMsg', AUTH_MSG['auth/weak-password']);
+  if (up && pass !== $('accPass2').value) return accNote('accMsg', 'The two passwords do not match.');
+  accNote('accMsg', '');
+  accRun($('accGo'), async () => {
+    try {
+      if (up) {
+        const r = await fbAuth.createUserWithEmailAndPassword(email, pass);
+        try { await r.user.sendEmailVerification(); } catch (x) {}
+        toast('Account created. We sent you a verification email.');
+      } else { await fbAuth.signInWithEmailAndPassword(email, pass); toast('Logged in'); }
+      $('accPass').value = $('accPass2').value = ''; fbUser = fbAuth.currentUser; renderAcctBtn(); renderAccount();
+    } catch (x) { accNote('accMsg', authMsg(x)); }
+  });
+};
+$('accForgot').onclick = () => {
+  if (!fbInit()) return; const email = $('accEmail').value.trim();
+  if (!email) { accNote('accMsg', 'Enter your email above, then press "Forgot password?" again.'); return; }
+  accRun($('accForgot'), async () => {
+    try { await fbAuth.sendPasswordResetEmail(email); accNote('accMsg', `If an account exists for ${email}, we sent it an email with a link to reset the password.`); }
+    catch (x) { accNote('accMsg', x && x.code === 'auth/user-not-found' ? `If an account exists for ${email}, we sent it an email with a link to reset the password.` : authMsg(x)); }
+  });
+};
+$('accReset').onclick = () => accRun($('accReset'), async () => {
+  try { await fbAuth.sendPasswordResetEmail(fbUser.email); accNote('accMsg2', `We sent an email to ${fbUser.email} with a link to set a new password.`); } catch (x) { accNote('accMsg2', authMsg(x)); }
+});
+$('accVerify').onclick = () => accRun($('accVerify'), async () => {
+  try { await fbUser.sendEmailVerification(); accNote('accMsg2', `We sent a verification email to ${fbUser.email}. Open the link in it, then log in again.`); } catch (x) { accNote('accMsg2', authMsg(x)); }
+});
+$('accOutBtn').onclick = () => accRun($('accOutBtn'), async () => { await fbAuth.signOut(); fbUser = null; accNote('accMsg2', ''); setAccMode('login'); renderAcctBtn(); renderAccount(); toast('Logged out'); });
+$('accDel').onclick = () => dialog('Delete your account?', `This permanently deletes the NEXORA account for ${fbUser.email}. It cannot be undone. Your files and the tools are not affected.`, {okText: 'Delete account', yes: () => accRun($('accDel'), async () => {
+  try { await fbUser.delete(); fbUser = null; setAccMode('login'); renderAcctBtn(); renderAccount(); toast('Your account was deleted'); }
+  catch (x) { accNote('accMsg2', authMsg(x)); }
+})});
+fbInit(); renderAcctBtn();
 
 function route() {
   let v = location.hash.slice(1);
@@ -1441,6 +1558,7 @@ function route() {
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === v || (isTool && a.dataset.r === 'tools')));
   if (v === 'home' || v === 'files') renderFiles();
   if (v === 'options') renderOpts($('defOpts'), defT, loadOpts(defT));
+  if (v === 'account') renderAccount();
   if (isTool && v !== cur) openTool(v);
   else if (isTool && stage === 'done' && !result) showStage('edit');
   if (!isTool) cur = null;
@@ -1718,6 +1836,7 @@ window.__nxBack = () => {
   const v = location.hash.slice(1);
   if (!v || v === 'home') return 'exit';
   if (['about', 'privacy', 'contact', 'help'].includes(v)) { location.hash = 'options'; return 'back'; }
+  if (v === 'account') { location.hash = 'home'; return 'back'; }
   if (TOOL[v] || PAGES.includes(v)) { location.hash = TOOL[v] ? 'tools' : 'home'; return 'back'; }
   location.hash = 'home'; return 'back';
 };

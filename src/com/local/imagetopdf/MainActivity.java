@@ -8,6 +8,7 @@ import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
@@ -18,6 +19,7 @@ import android.os.ParcelFileDescriptor;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
@@ -54,6 +56,9 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
+    /** The only hosts the page may reach: Firebase Authentication, for the optional account. */
+    static final java.util.Set<String> AUTH_HOSTS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "identitytoolkit.googleapis.com", "securetoken.googleapis.com"));
     static final String BASE = "https://" + HOST + "/";
     private static final int REQ_PICK = 1, REQ_SAVE = 2;
 
@@ -126,7 +131,8 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             Uri u = req.getUrl();
-            if (!HOST.equals(u.getHost())) return empty(403);  // offline: nothing leaves the phone
+            if (AUTH_HOSTS.contains(u.getHost()) && "https".equals(u.getScheme())) return null;  // account login only
+            if (!HOST.equals(u.getHost())) return empty(403);  // everything else stays on the phone
             String path = u.getPath() == null ? "/" : u.getPath();
             if (path.equals("/")) path = "/index.html";
             try {
@@ -405,6 +411,25 @@ public class MainActivity extends Activity {
         web.evaluateJavascript(b.append(")").toString(), null);
     }
 
+    private void applyBars(boolean light) {
+        int c = light ? 0xFFF7F8FA : 0xFF090B0F;
+        getWindow().setStatusBarColor(c);
+        getWindow().setNavigationBarColor(c);
+        web.setBackgroundColor(light ? 0xFFECEEF1 : 0xFF171A20);
+        int f = 0;
+        if (light) {
+            f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(f);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (web != null) web.evaluateJavascript("window.__nxSys && __nxSys()", null);
+    }
+
     private void toast(String m) {
         Toast.makeText(this, m, Toast.LENGTH_LONG).show();
     }
@@ -536,6 +561,18 @@ public class MainActivity extends Activity {
                 if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("NEXORA", text));
             });
             return true;
+        }
+
+        /** True when the phone is in dark mode (for the "System" theme). */
+        @JavascriptInterface
+        public boolean isNight() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        /** Match the status and navigation bars to the page theme. */
+        @JavascriptInterface
+        public void setBars(final boolean light) {
+            runOnUiThread(() -> applyBars(light));
         }
 
         @JavascriptInterface

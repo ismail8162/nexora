@@ -13,7 +13,7 @@ swap('<link rel="stylesheet" href="fonts.css">', `<style>\n${css}</style>`);
 const worker = `<script type="text/plain" id="nx-pdf-worker">${safe(read('vendor/pdf.worker.min.js'))}</script>\n` +
   `<script>window.NX_WORKER_SRC = URL.createObjectURL(new Blob([document.getElementById('nx-pdf-worker').textContent], {type: 'text/javascript'}));</script>`;
 swap('<script src="vendor/pdf-lib.min.js"></script>', `${worker}\n<script>${safe(read('vendor/pdf-lib.min.js'))}</script>`);
-for (const f of ['vendor/pdf.min.js', 'vendor/fflate.min.js', 'vendor/xlsx.full.min.js', 'guides.js', 'nexora.js']) swap(`<script src="${f}"></script>`, `<script>${safe(read(f))}</script>`);
+for (const f of ['vendor/pdf.min.js', 'vendor/fflate.min.js', 'vendor/xlsx.full.min.js', 'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'firebase-config.js', 'guides.js', 'nexora.js']) swap(`<script src="${f}"></script>`, `<script>${safe(read(f))}</script>`);
 fs.mkdirSync(path.join(__dirname, 'web'), {recursive: true});
 fs.writeFileSync(path.join(__dirname, 'web', 'index.html'), html);
 console.log('web/index.html ready:', Math.round(Buffer.byteLength(html) / 1024), 'KB');

@@ -6,11 +6,14 @@
 <title>NEXORA – free PDF, image, Excel and document tools</title>
 <meta name="description" content="Free online tools to convert, merge, split and edit PDF, image, Excel and Word files. Everything runs on your device, and your files are never uploaded.">
 <meta name="claude:search" content="NEXORA is a free file conversion hub in a dark titanium-silver style, similar to online converters such as CloudConvert or iLovePDF, that runs entirely on the device. Drop any file on the home page to see every tool that can open it, or browse 45 PDF, image, Excel, Word and utility tools by category. Each tool page has a format pair header, a drop card with options, and a how-to guide with questions.">
+<script>/* apply the saved theme before the page paints */
+(function(){try{var p=localStorage.getItem('nx_theme')||'system',a=window.NexoraAndroid,d=p;if(p==='system')d=a&&a.isNight?(a.isNight()?'dark':'light'):(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',d);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="stylesheet" href="fonts.css">
 <style>
 /* NEXORA tokens: Titanium Silver. No blue / cyan / teal / purple. */
 :root{color-scheme:dark;--obs:#090B0F;--gra:#171A20;--panel:#1F232A;--steel:#343A43;--line:#2C3139;--sil:#C0C6CE;--plat:#F4F6F8;--mut:#9AA1AA;--dim:#5C636D;--r:14px;--head:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+/* Light theme: same Titanium Silver brand, graphite on light grey. No blue / cyan / teal / purple. */
+:root[data-theme=light]{color-scheme:light;--obs:#F7F8FA;--gra:#ECEEF1;--panel:#FFFFFF;--steel:#E3E6EA;--line:#D6DAE0;--sil:#4A5059;--plat:#15181D;--mut:#535A64;--dim:#7B828C}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{background:var(--gra);color:var(--plat);font:16px/1.55 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -278,12 +281,60 @@ footer .brand .word{font-size:19px}
 .mlinks a .i:last-child{margin-left:auto;color:var(--mut)}
 .android footer{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* account */
+.acct{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);color:var(--plat);text-decoration:none;font-weight:600;font-size:14px;flex:none}
+.acct:hover{border-color:var(--sil)}
+.acct .av{width:26px;height:26px;border-radius:50%;background:var(--plat);color:var(--gra);display:grid;place-items:center;font:700 13px var(--head)}
+@media(max-width:760px){.acct{margin-left:auto}}
+.acc{max-width:440px;margin:0 auto}
+.acc h1{text-align:center;font-size:clamp(30px,4vw,40px)}
+.acc .sub{text-align:center;margin:10px 0 18px;color:var(--mut)}
+.acc .tabs{justify-content:center;margin:0 0 14px}
+.accf{padding:clamp(18px,3vw,26px);display:grid;gap:14px}
+.fld{display:grid;gap:6px;font-size:14px;color:var(--mut);font-weight:600}
+.fld input{min-height:48px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--gra);color:var(--plat);padding:0 12px;font-size:16px}
+.fld input:focus{border-color:var(--sil);outline:none}
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw button{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;border-radius:8px}
+.note{font-size:14px;line-height:1.5;border:1px solid var(--line);border-left:3px solid var(--sil);padding:10px 12px;border-radius:8px;background:var(--gra);color:var(--plat)}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:center;font-size:14px;padding:8px;font-weight:600}
+.lnk:hover{color:var(--plat)}
+.who{display:flex;align-items:center;gap:14px}
+.who .av{width:52px;height:52px;border-radius:50%;background:var(--plat);color:var(--gra);display:grid;place-items:center;font:700 22px var(--head);flex:none}
+.who b{display:block;overflow-wrap:anywhere}
+.accf .row2{display:grid;gap:10px}
+.danger{color:var(--mut)}
+/* light theme: fixed colours that do not come from the tokens */
+:root[data-theme=light] .word{background:linear-gradient(180deg,#2A2F36,#4A5059 55%,#7D858F);-webkit-background-clip:text;background-clip:text}
+:root[data-theme=light] svg.lg{filter:brightness(.42) contrast(1.15)}
+:root[data-theme=light] .pri{background:linear-gradient(135deg,#454B54,#23272D 55%,#15181D);color:#F4F6F8}
+:root[data-theme=light] .prose a.btn.pri{color:#F4F6F8}
+:root[data-theme=light] .sec{border-color:rgba(21,24,29,.16)}
+:root[data-theme=light] .gho{border-color:rgba(21,24,29,.28)}
+:root[data-theme=light] .hband::before{background:radial-gradient(ellipse 60% 90% at 50% 0%,rgba(255,255,255,.95),transparent 70%),linear-gradient(180deg,#FFFFFF,#ECEEF1)}
+:root[data-theme=light] .dropc{background:linear-gradient(180deg,#FFFFFF,#F7F8FA);border-color:#CDD2D9;box-shadow:0 24px 60px rgba(21,24,29,.10)}
+:root[data-theme=light] .work{box-shadow:0 24px 60px rgba(21,24,29,.08)}
+:root[data-theme=light] .tabs button[aria-selected=true] small{color:#AEB4BC}
+:root[data-theme=light] .tpair .f{background:linear-gradient(180deg,#FFFFFF,#F2F3F5);border-color:#CDD2D9}
+:root[data-theme=light] .drop{border-color:rgba(21,24,29,.25)}
+:root[data-theme=light] .drop.over{background:#E7EAEE}
+:root[data-theme=light] .pc .ck{background:rgba(255,255,255,.85)}
+:root[data-theme=light] .kv.grid tr.flag td{background:rgba(21,24,29,.06)}
+:root[data-theme=light] .prose p,:root[data-theme=light] .prose li,:root[data-theme=light] .guide p,:root[data-theme=light] .guide li,:root[data-theme=light] .prose ul.cats a{color:#3A4049}
+:root[data-theme=light] .ov{background:rgba(21,24,29,.45)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;max-width:560px}
+.seg button{min-height:46px;border:0;border-radius:10px;background:none;color:var(--mut);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.seg button:hover{color:var(--plat)}
+.seg button[aria-checked=true]{background:var(--steel);color:var(--plat)}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="#home" aria-label="NEXORA home"><svg viewBox="0 0 100 100" class="lg" aria-hidden="true"></svg><span class="word">NEXORA</span></a>
   <nav class="top" aria-label="Main"></nav>
+  <a class="acct" id="acctBtn" href="#account"><svg class="i" data-i="user"></svg><span id="acctT">Log in</span></a>
 </div></header>
 
 <main class="wrap">
@@ -302,7 +353,7 @@ footer .brand .word{font-size:19px}
     <input type="file" id="hIn" multiple hidden>
     <ul class="trust">
       <li><svg class="i" data-i="lock"></svg>Files stay on your device</li>
-      <li><svg class="i" data-i="user"></svg>No sign-up</li>
+      <li><svg class="i" data-i="user"></svg>No sign-up needed</li>
       <li><svg class="i" data-i="check"></svg>All tools free</li>
       <li><svg class="i" data-i="phone"></svg>Android app</li>
     </ul>
@@ -354,6 +405,12 @@ footer .brand .word{font-size:19px}
 
   <section id="v-options" hidden>
     <h1>Settings</h1>
+    <div class="lbl">Appearance</div>
+    <div class="card seg" role="radiogroup" aria-label="Theme" id="themeSeg">
+      <button type="button" role="radio" data-theme-v="system"><svg class="i" data-i="phone"></svg>System</button>
+      <button type="button" role="radio" data-theme-v="light"><svg class="i" data-i="sun"></svg>Light</button>
+      <button type="button" role="radio" data-theme-v="dark"><svg class="i" data-i="moon"></svg>Dark</button>
+    </div>
     <div class="lbl">Image to PDF: default options</div>
     <div class="card opts" id="defOpts" style="max-width:560px"></div>
     <div class="lbl">Help</div>
@@ -371,6 +428,39 @@ footer .brand .word{font-size:19px}
     </div>
   </section>
 
+  <section id="v-account" hidden>
+    <div class="acc">
+      <div id="accOut">
+        <h1 id="accH">Log in</h1>
+        <p class="sub" id="accSub">Log in to your free NEXORA account. Every tool works without an account too.</p>
+        <div class="tabs" role="tablist" aria-label="Log in or sign up" id="accTabs"><button type="button" role="tab" data-m="login" aria-selected="true">Log in</button><button type="button" role="tab" data-m="signup" aria-selected="false">Sign up</button></div>
+        <form class="card accf" id="accForm" novalidate>
+          <label class="fld"><span>Email</span><input type="email" id="accEmail" autocomplete="email" inputmode="email" required></label>
+          <label class="fld"><span>Password</span><span class="pw"><input type="password" id="accPass" autocomplete="current-password" required><button type="button" data-show="accPass" aria-label="Show password"><svg class="i" data-i="eye"></svg></button></span></label>
+          <label class="fld" id="accPass2W" hidden><span>Confirm password</span><span class="pw"><input type="password" id="accPass2" autocomplete="new-password"><button type="button" data-show="accPass2" aria-label="Show password"><svg class="i" data-i="eye"></svg></button></span></label>
+          <p class="note" id="accMsg" role="alert" hidden></p>
+          <button class="btn pri" id="accGo" type="submit">Log in</button>
+          <button class="lnk" type="button" id="accForgot">Forgot password?</button>
+        </form>
+      </div>
+      <div id="accIn" hidden>
+        <h1>Your account</h1>
+        <p class="sub">You are logged in. Your files are still processed only on your device.</p>
+        <div class="card accf">
+          <div class="who"><span class="av" id="accAv"></span><div><b id="accMail"></b><small class="mut" id="accInfo"></small></div></div>
+          <p class="note" id="accMsg2" role="status" hidden></p>
+          <div class="row2">
+            <button class="btn sec" type="button" id="accVerify" hidden><svg class="i" data-i="check"></svg>Send verification email</button>
+            <button class="btn sec" type="button" id="accReset"><svg class="i" data-i="lock"></svg>Change password</button>
+            <button class="btn pri" type="button" id="accOutBtn"><svg class="i" data-i="back"></svg>Log out</button>
+          </div>
+          <button class="lnk" type="button" id="accDel">Delete my account</button>
+        </div>
+      </div>
+      <p class="note" id="accNA" hidden>Accounts are not available in this version of NEXORA. All tools still work without an account.</p>
+    </div>
+  </section>
+
   <section id="v-about" hidden>
     <article class="prose">
       <h1>About NEXORA</h1>
@@ -379,8 +469,8 @@ footer .brand .word{font-size:19px}
       <p>Every conversion runs inside your own browser or the NEXORA Android app. Your files are not uploaded to a server, so they are never stored, read or shared by anyone else. When you close the page, the files you opened are gone from NEXORA's memory.</p>
       <h2>What you can do</h2>
       <ul class="cats" id="aboutCats"></ul>
-      <h2>Free, with no account</h2>
-      <p>All tools are free to use. You do not need to sign up, log in or install anything to use NEXORA on the web. An Android app with the same tools is also available.</p>
+      <h2>Free, and an account is optional</h2>
+      <p>All tools are free to use. You do not need to sign up, log in or install anything to use NEXORA on the web. If you like, you can create a free account. An Android app with the same tools is also available.</p>
       <h2>Honest results</h2>
       <p>NEXORA only shows tools that really work on your device. If a file cannot be converted, for example because it is password-protected or damaged, NEXORA tells you why instead of producing a broken file.</p>
       <h2>Built with open-source software</h2>
@@ -404,12 +494,15 @@ footer .brand .word{font-size:19px}
         <li>the "My files" list: the name, size, date and tool of the files you created. The files themselves are not kept in this list on the web.</li>
       </ul>
       <p>This information never leaves your device. You can remove items from "My files" at any time, or clear it completely by clearing your browser's site data or the app's data.</p>
+      <h2>Optional account</h2>
+      <p>You can use every NEXORA tool without an account. If you choose to sign up, your account is managed by Google Firebase Authentication. Firebase stores your email address, a securely hashed version of your password, and when the account was created and last used. We use this only to let you log in and manage your account. Your files are never linked to your account or uploaded.</p>
+      <p>While you are logged in, Firebase keeps a login token in your browser's or the app's storage so that you stay logged in. You can log out at any time, and you can delete your account from the Account page, which removes it from Firebase. Google's handling of this data is described in the <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy information</a>.</p>
       <h2>Cookies, analytics and advertising</h2>
-      <p>NEXORA currently does not use cookies, analytics or tracking tools, and does not show advertising. If we add advertising or analytics in the future, we will update this policy before it starts, describe which services are used and what they collect, and ask for your consent where the law requires it.</p>
+      <p>NEXORA does not use cookies, analytics or tracking tools, and does not show advertising. If we add advertising or analytics in the future, we will update this policy before it starts, describe which services are used and what they collect, and ask for your consent where the law requires it.</p>
       <h2>Website hosting</h2>
       <p>The NEXORA website is hosted on GitHub Pages. When you visit it, GitHub may automatically log technical information such as your IP address and browser type for security and to run the service, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Privacy Statement</a>. This information is not shared with us.</p>
       <h2>Android app</h2>
-      <p>The NEXORA Android app does not request the internet permission, so it cannot send your files or any other data over the internet. It only opens the files you choose and saves files where you choose.</p>
+      <p>The NEXORA Android app uses the internet only for the optional account: it connects only to Google Firebase Authentication when you sign up, log in or manage your account. Every other connection is blocked inside the app, so your files are never sent over the internet. It only opens the files you choose and saves files where you choose.</p>
       <h2>Contacting us</h2>
       <p>If you contact us by email or through GitHub, we receive only what you choose to send, such as your email address and message, and we use it only to reply to you. Please do not send private files or personal documents.</p>
       <h2>Children</h2>
@@ -462,7 +555,7 @@ footer .brand .word{font-size:19px}
       <h3>Are my files uploaded anywhere?</h3>
       <p>No. All conversions happen on your device, in your browser or the Android app. Read the <a href="#privacy">Privacy Policy</a> for details.</p>
       <h3>Is NEXORA free?</h3>
-      <p>Yes. All tools are free, and no account is needed.</p>
+      <p>Yes. All tools are free, and you do not need an account to use them. A free account is optional.</p>
       <h3>Is there a file size limit?</h3>
       <p>NEXORA does not set a fixed limit. Because the work is done on your device, very large files depend on your device's memory and can be slow, especially on phones. If a large job fails, try fewer or smaller files at a time.</p>
       <h3>Does NEXORA work without internet?</h3>
@@ -573,6 +666,9 @@ footer .brand .word{font-size:19px}
 <script src="vendor/pdf.min.js"></script>
 <script src="vendor/fflate.min.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="guides.js"></script>
 <script src="nexora.js"></script>
 </body>
