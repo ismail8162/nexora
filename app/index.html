@@ -280,7 +280,21 @@ footer .brand .word{font-size:19px}
 .mlinks a:last-child{border-bottom:0}
 .mlinks a .i:last-child{margin-left:auto;color:var(--mut)}
 .android footer{display:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* drop areas: gentle motion so they read as "drop your file here" */
+@keyframes nxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes nxRipple{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.85);opacity:0}}
+.dropc .c,.drop .c{position:relative;transition:transform .25s ease-out,background-color .2s}
+.dropc .c svg,.drop .c svg{animation:nxBob 2.6s ease-in-out infinite}
+.dropc .c::before,.dropc .c::after,.drop .c::before,.drop .c::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--sil);opacity:0;animation:nxRipple 2.6s ease-out infinite;pointer-events:none}
+.dropc .c::after,.drop .c::after{animation-delay:1.3s}
+.dropc,.drop{transition:border-color .18s ease-out,background-color .18s ease-out,transform .22s ease-out}
+.dropc::after{content:"";position:absolute;inset:10px;border:1.5px dashed transparent;border-radius:10px;pointer-events:none;transition:border-color .18s ease-out}
+.dropc:hover .c,.drop:hover .c{transform:scale(1.06)}
+.dropc.over,.drop.over{transform:scale(1.015)}
+.dropc.over::after{border-color:var(--sil)}
+.dropc.over .c,.drop.over .c{transform:scale(1.12);background:var(--plat);color:var(--gra)}
+.dropc.over .c svg,.drop.over .c svg{animation-duration:.9s}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.dropc .c svg,.drop .c svg,.dropc .c::before,.dropc .c::after,.drop .c::before,.drop .c::after{animation:none!important}.dropc.over,.drop.over{transform:none}}
 
 /* account */
 .acct{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);color:var(--plat);text-decoration:none;font-weight:600;font-size:14px;flex:none}
