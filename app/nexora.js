@@ -1390,7 +1390,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.0') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.1') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -1648,9 +1648,18 @@ renderFavs();
 
 // ---------------------------------------- installable website (PWA)
 let instEv = null;
+const installed = () => AND || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+$('instTop').hidden = installed();   // "Install app" in the header corner, on every browser that is not already the app
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('instWrap').hidden = false; });
-$('instBtn').onclick = async () => { if (!instEv) return; instEv.prompt(); try { await instEv.userChoice; } catch (e) {} instEv = null; $('instWrap').hidden = true; };
-addEventListener('appinstalled', () => { $('instWrap').hidden = true; toast('NEXORA was installed'); });
+async function install() {
+  if (instEv) { instEv.prompt(); try { await instEv.userChoice; } catch (e) {} instEv = null; $('instWrap').hidden = true; return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), mob = /Android|Mobi/.test(navigator.userAgent);
+  dialog('Install NEXORA', ios ? 'In Safari, tap the Share button, then "Add to Home Screen".'
+    : mob ? 'Open the browser menu (⋮ at the top right) and tap "Install app" or "Add to Home screen".'
+    : 'Click the install icon at the right end of the address bar, or open the browser menu (⋮) and choose "Cast, save and share" → "Install page as app". In Edge: menu (…) → Apps → "Install this site as an app".');
+}
+$('instBtn').onclick = $('instTop').onclick = install;
+addEventListener('appinstalled', () => { $('instWrap').hidden = true; $('instTop').hidden = true; toast('NEXORA was installed'); });
 if ('serviceWorker' in navigator && !AND && (location.hostname.endsWith('github.io') || /[?&]sw\b/.test(location.search)))
   addEventListener('load', () => navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).catch(() => {}));
 

@@ -1,7 +1,7 @@
 // NEXORA service worker: makes the website installable and lets it open without internet.
 // Pages and app code: network first, so updates show at once; the cached copy is used offline.
 // Libraries, fonts and icons: cache first. Change CACHE whenever a file in vendor/ or fonts/ changes.
-const CACHE = 'nexora-4.0';
+const CACHE = 'nexora-4.1';
 const CORE = ['./', 'index.html', 'nexora.js', 'guides.js', 'fonts.css', 'firebase-config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'vendor/pdf-lib.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'vendor/fflate.min.js', 'vendor/xlsx.full.min.js',
   'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js',
