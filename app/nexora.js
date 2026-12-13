@@ -1332,7 +1332,48 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">"${esc(q)}" se koi tool nahi mila.</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.1') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.2') + (AND ? ' (Android)' : ' (web)');
+$('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
+document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
+$('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
+
+// ---------------------------------------------------------- page titles
+const PAGES = ['home', 'tools', 'files', 'options', 'about', 'privacy', 'contact', 'help'];
+const PAGE_TITLE = {tools: 'All tools', files: 'My files', options: 'Settings', about: 'About', privacy: 'Privacy Policy', contact: 'Contact', help: 'Help & FAQ'};
+const metaDesc = document.querySelector('meta[name="description"]'), DEF_DESC = metaDesc ? metaDesc.content : '';
+function setTitle(v) {
+  const t = TOOL[v], g = t && (window.NX_GUIDES || {})[t.id];
+  document.title = t ? `${t.name} – free online tool | NEXORA` : PAGE_TITLE[v] ? `${PAGE_TITLE[v]} | NEXORA` : 'NEXORA – free PDF, image, Excel and document tools';
+  if (metaDesc) metaDesc.content = g ? g.about : DEF_DESC;
+}
+
+// ------------------------------------------------------------ tool guide
+function guideSteps(t) {
+  const st = [];
+  if (t.textOk) st.push(`Type or paste your text in the box, or choose a file (${t.label}).`);
+  else if (t.exts.includes('*')) st.push(t.multi ? 'Choose one or more files of any type. On a computer you can also drag them onto the page.' : 'Choose a file of any type. On a computer you can also drag it onto the page.');
+  else st.push(t.multi ? `Choose your files (${t.label}). You can pick several at once, or drag them onto the page on a computer.` : `Choose your file (${t.label}), or drag it onto the page on a computer.`);
+  if (t.order) st.push('Put the files in the order you want with the up and down arrows, or tap a number to move a file to another position.');
+  if (t.pages === 'select') st.push(t.allDefault ? 'All pages are selected. Tap pages to change the selection, or type a range such as 1-3, 5.' : 'Tap the pages you want, or type a range such as 1-3, 5.');
+  if (t.pages === 'order') st.push('Move pages left or right with the arrows, or send a page straight to any position.');
+  if (t.crop) st.push('Drag the crop box over the part you want to keep, and drag its corners to resize it.');
+  if (t.fields.length) st.push('Adjust the options if you need to. The defaults work well for most files.');
+  st.push(`Press "${t.btn || 'Convert now'}" and wait a moment.`);
+  const ONE = ['image-to-pdf', 'jpg-to-pdf', 'png-to-pdf', 'merge-pdf', 'zip-creator', 'file-size-checker', 'format-detector'];
+  st.push(t.id === 'zip-extractor' ? 'Download the files you need, one by one.'
+    : !ONE.includes(t.id) && (t.multi || /split-pdf|extract-pages|extract-images-pdf|pdf-to-(jpg|png)|xlsx-to-csv/.test(t.id)) ? 'Download your result. When there are several files, you can download them all together as one ZIP.' : 'Download your result.');
+  return st;
+}
+function renderGuide(t) {
+  const g = (window.NX_GUIDES || {})[t.id], el = $('tGuide');
+  if (!g) { el.hidden = true; el.innerHTML = ''; return; }
+  const rel = TOOLS.filter(x => x.cat === t.cat && x.id !== t.id).slice(0, 4);
+  el.hidden = false;
+  el.innerHTML = `<h2 id="gH">How to use ${esc(t.name)}</h2><p>${esc(g.about)}</p><ol>${guideSteps(t).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`
+    + `<p class="mut" style="margin-top:12px">Your files are processed on your device and are never uploaded.</p>`
+    + (g.faq && g.faq.length ? `<h2>Questions about ${esc(t.name)}</h2>` + g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('') : '')
+    + (rel.length ? `<h2>Related tools</h2><div class="grid">${rel.map(toolCard).join('')}</div>` : '');
+}
 const defT = TOOL['image-to-pdf'];
 renderOpts($('defOpts'), defT, loadOpts(defT));
 
@@ -1345,8 +1386,9 @@ function route() {
   let v = location.hash.slice(1);
   if (busy) { if (v !== cur) { history.replaceState(null, '', '#' + cur); toast('Conversion chal rahi hai, thora intezar karein…'); } return; }
   const isTool = !!TOOL[v];
-  if (!isTool && !['home', 'tools', 'files', 'options'].includes(v)) v = 'home';
-  ['home', 'tools', 'files', 'options'].forEach(x => $('v-' + x).hidden = x !== v);
+  if (!isTool && !PAGES.includes(v)) v = 'home';
+  PAGES.forEach(x => $('v-' + x).hidden = x !== v);
+  setTitle(v);
   $('v-tool').hidden = !isTool;
   document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.r === v || (isTool && a.dataset.r === 'tools')));
   if (v === 'home' || v === 'files') renderFiles();
@@ -1360,7 +1402,7 @@ addEventListener('hashchange', route);
 
 function openTool(id) {
   const t = TOOL[id]; cur = id; opts = loadOpts(t); files = []; result = null; crop = null; resetPages();
-  $('tTitle').textContent = t.name; $('tDesc').textContent = t.desc;
+  $('tTitle').textContent = t.name; $('tDesc').textContent = t.desc; renderGuide(t);
   $('dropH').textContent = t.multi ? 'Files select karein' : 'File select karein';
   $('dropP').textContent = t.multi ? (t.order ? 'Yahan drag karein ya browse karein. Jis order mein list hogi, usi order mein kaam hoga.' : 'Yahan drag karein ya browse karein. Ek saath kai files chun sakte hain.') : 'Yahan drag karein ya browse karein.';
   $('dropB').textContent = t.browse || (t.exts.length === 1 && t.exts[0] === 'pdf' ? 'Browse PDF' : t.cat === 'image' || t.exts.every(e => IMG_EXTS.includes(e)) ? (t.multi ? 'Browse images' : 'Browse image') : 'Browse files');
@@ -1619,7 +1661,8 @@ window.__nxBack = () => {
   if (!$('dlg').hidden) { closeDlg(); return 'back'; }
   const v = location.hash.slice(1);
   if (!v || v === 'home') return 'exit';
-  if (TOOL[v] || ['tools', 'files', 'options'].includes(v)) { location.hash = TOOL[v] ? 'tools' : 'home'; return 'back'; }
+  if (['about', 'privacy', 'contact', 'help'].includes(v)) { location.hash = 'options'; return 'back'; }
+  if (TOOL[v] || PAGES.includes(v)) { location.hash = TOOL[v] ? 'tools' : 'home'; return 'back'; }
   location.hash = 'home'; return 'back';
 };
 window.__nxShared = async () => {        // images shared to the APK from the gallery

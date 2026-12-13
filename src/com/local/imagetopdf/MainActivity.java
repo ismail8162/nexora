@@ -144,7 +144,15 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-            return !HOST.equals(req.getUrl().getHost());
+            Uri u = req.getUrl();
+            if (HOST.equals(u.getHost())) return false;
+            // Links to other sites (Contact, GitHub, licences) open in the phone's browser, never inside the app.
+            String s = u.getScheme();
+            if (req.hasGesture() && ("https".equals(s) || "http".equals(s) || "mailto".equals(s))) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
+                catch (Exception e) { toast("Is link ko kholne ke liye koi app nahi mili"); }
+            }
+            return true;
         }
     }
 

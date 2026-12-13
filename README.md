@@ -16,7 +16,7 @@ The same app runs on the web and on Android.
 
 **Utilities:** Word counter, Text extractor (PDF, DOCX, XLSX, PPTX, ODT, RTF, HTML and more), Document metadata viewer, File size checker, File format detector, ZIP creator, ZIP extractor
 
-Several output files can be downloaded together as one ZIP.
+Several output files can be downloaded together as one ZIP. Every tool page has a short how-to guide and FAQ, and the app includes About, Privacy Policy, Contact and Help & FAQ pages.
 
 ## Use it
 
@@ -28,7 +28,7 @@ Several output files can be downloaded together as one ZIP.
 
 | Path | What it is |
 |---|---|
-| `app/` | The NEXORA web app (shared by web and Android) |
+| `app/` | The NEXORA web app (shared by web and Android); `app/guides.js` holds the tool guides |
 | `web/index.html` | Single-file build of `app/`, made by `node build-web.js` |
 | `src/`, `res/`, `AndroidManifest.xml` | Android shell: a WebView that serves `app/` offline, plus file picker, save, share |
 | `build.ps1` | Builds the APK without Gradle (JDK 17 + Android SDK build-tools 34) |
