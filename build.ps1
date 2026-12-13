@@ -21,7 +21,7 @@ New-Item -ItemType Directory -Force "$out\gen", "$out\classes", "$out\dex" | Out
 Run "$bt\aapt2.exe" @("compile", "--dir", "$root\res", "-o", "$out\res.zip")
 Run "$bt\aapt2.exe" @("link", "-I", $jar, "--manifest", "$root\AndroidManifest.xml",
     "--min-sdk-version", "24", "--target-sdk-version", "34",
-    "--version-code", "11", "--version-name", "3.8",
+    "--version-code", "12", "--version-name", "3.9",
     "--java", "$out\gen", "-o", "$out\unsigned.apk", "$out\res.zip")
 
 "2/6 javac"

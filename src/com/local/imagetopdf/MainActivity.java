@@ -425,6 +425,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // back from the email app after opening a verification link
+        if (web != null) web.evaluateJavascript("window.__nxResume && __nxResume()", null);
+    }
+
+    @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         if (web != null) web.evaluateJavascript("window.__nxSys && __nxSys()", null);

@@ -1380,7 +1380,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.8') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.9') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -1511,11 +1511,28 @@ function renderAccount() {
   const made = fbUser.metadata && fbUser.metadata.creationTime ? new Date(fbUser.metadata.creationTime).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'}) : '';
   $('accInfo').textContent = (fbUser.emailVerified ? 'Email verified' : 'Email not verified yet') + (made ? ' · Member since ' + made : '');
   renderVerify();
-  if (!fbUser.emailVerified && !renderAccount.checking) {   // pick up a verification done in the email link
-    renderAccount.checking = true;
-    fbUser.reload().then(() => { fbUser = fbAuth.currentUser; if (fbUser && fbUser.emailVerified) renderAccount(); }).catch(() => {}).finally(() => { renderAccount.checking = false; });
-  }
+  checkVerified();
 }
+// The verification link opens in another tab or app. When the person comes back, or while the
+// account page stays open, ask Firebase again so the account shows as verified without logging in again.
+let verifyChecking = false, verifyPoll = 0;
+async function checkVerified() {
+  clearTimeout(verifyPoll);
+  if (!fbUser || fbUser.emailVerified || verifyChecking) return;
+  verifyChecking = true;
+  try {
+    await fbUser.reload(); fbUser = fbAuth.currentUser;
+    if (fbUser && fbUser.emailVerified) {
+      try { await fbUser.getIdToken(true); } catch (x) {}
+      accNote('accMsg2', ''); renderAcctBtn(); if (location.hash === '#account') renderAccount();
+      toast('Email verified'); return;
+    }
+  } catch (x) {} finally { verifyChecking = false; }
+  if (fbUser && !fbUser.emailVerified && location.hash === '#account' && document.visibilityState === 'visible') verifyPoll = setTimeout(checkVerified, 5000);
+}
+window.__nxResume = checkVerified;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVerified(); });
+window.addEventListener('focus', () => checkVerified());
 async function accRun(btn, fn) {
   if (accBusy) return; accBusy = true; const t = btn.innerHTML; btn.disabled = true; btn.textContent = 'Please wait…';
   try { await fn(); } finally { accBusy = false; btn.disabled = false; btn.innerHTML = t; }
