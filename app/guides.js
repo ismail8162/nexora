@@ -65,7 +65,7 @@ window.NX_GUIDES = {
   'page-numbers': {
     about: 'Add page numbers to every page of a PDF. Choose one of six positions, a style such as "Page 1 of 10", the first number, the text size, and whether to skip the cover page.',
     faq: [
-      ['Can numbering start from a number other than 1?', 'Yes. Set "Pehla number" to any number, for example 5 to continue numbering from another document.'],
+      ['Can numbering start from a number other than 1?', 'Yes. Set "Start numbering at" to any number, for example 5 to continue numbering from another document.'],
       ['How do I leave the cover page without a number?', 'Turn on the option to skip the first page. Numbering then starts on page 2.'],
     ]},
   'pdf-to-jpg': {
@@ -118,7 +118,7 @@ window.NX_GUIDES = {
   'image-resizer': {
     about: 'Change the width and height of images, either by a percentage or to exact pixel sizes, keeping the proportions if you want.',
     faq: [
-      ['How do I keep the image from stretching?', 'Leave "Aspect ratio barqarar rakhein" on. The height is then worked out from the width you enter.'],
+      ['How do I keep the image from stretching?', 'Leave "Keep aspect ratio" on. The height is then worked out from the width you enter.'],
       ['Can I make an image bigger?', 'Yes, up to 200% or a larger pixel size, but enlarging cannot add real detail, so the result may look soft.'],
     ]},
   'image-cropper': {

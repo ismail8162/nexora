@@ -57,9 +57,9 @@ function parseRanges(s, n) {
   const out = [];
   for (const part of String(s).split(',').map(x => x.trim()).filter(Boolean)) {
     const m = part.match(/^(\d+)\s*(?:-\s*(\d*))?$/);
-    if (!m) fail(`"${part}" samajh nahi aaya. Is tarah likhein: 1-3, 5, 8`);
+    if (!m) fail(`"${part}" is not a valid range. Write it like this: 1-3, 5, 8`);
     const a = +m[1], b = m[2] === undefined ? a : (m[2] === '' ? n : +m[2]);
-    if (a < 1 || b > n || a > b) fail(`"${part}" ghalat hai. Is PDF mein 1 se ${n} tak pages hain.`);
+    if (a < 1 || b > n || a > b) fail(`"${part}" is out of range. This PDF has pages 1 to ${n}.`);
     for (let i = a; i <= b; i++) out.push(i - 1);
   }
   return out;
@@ -69,15 +69,15 @@ function parseRanges(s, n) {
 async function plLoad(bytes) {
   try { return await PDFLib.PDFDocument.load(bytes, {updateMetadata: false}); }
   catch (e) {
-    if (/encrypt/i.test(e.message || '')) fail('Yeh PDF password se protected hai. Is tool ke liye pehle password hatana hoga (Unlock PDF tool agle marhale mein aayega).');
-    fail('PDF khul nahi saki. File kharab hai ya PDF nahi hai.');
+    if (/encrypt/i.test(e.message || '')) fail('This PDF is password-protected. Remove the password first to use this tool.');
+    fail('The PDF could not be opened. The file is damaged or is not a PDF.');
   }
 }
 async function pjLoad(bytes) {
   try { return await pdfjsLib.getDocument({data: bytes.slice(0), isEvalSupported: false}).promise; }
   catch (e) {
-    if (e && e.name === 'PasswordException') fail('Yeh PDF password se protected hai. Is tool ke liye pehle password hatana hoga.');
-    fail('PDF khul nahi saki. File kharab hai ya PDF nahi hai.');
+    if (e && e.name === 'PasswordException') fail('This PDF is password-protected. Remove the password first to use this tool.');
+    fail('The PDF could not be opened. The file is damaged or is not a PDF.');
   }
 }
 const pdfBlob = bytes => new Blob([bytes], {type: MIME.pdf});
@@ -122,7 +122,7 @@ async function decodeImage(file) {
   catch (e) {
     const url = URL.createObjectURL(file);
     try { const img = new Image(); img.src = url; await img.decode(); return img; }
-    catch (e2) { fail(`"${file.name}" khul nahi saki. Yeh format is device/browser par support nahi (JPG, PNG, WEBP, GIF, BMP chalte hain).`); }
+    catch (e2) { fail(`"${file.name}" could not be opened. This device or browser does not support its format (JPG, PNG, WEBP, GIF and BMP work).`); }
     finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
   }
 }
@@ -153,9 +153,9 @@ function encodeBmp(c) {
 }
 async function encode(c, fmt, q) {
   if (fmt === 'bmp') return encodeBmp(c);
-  if (fmt === 'webp' && !canWebp()) fail('Yeh browser WEBP file nahi bana sakta. Chrome ya Android app istemal karein.');
+  if (fmt === 'webp' && !canWebp()) fail('This browser cannot create WEBP files. Use Chrome or the Android app.');
   const b = await new Promise(r => c.toBlob(r, MIME[fmt], q));
-  if (!b) fail('Image banane mein masla hua (shayad image bohat badi hai).');
+  if (!b) fail('The image could not be created (it may be too large).');
   return b;
 }
 /** Output format for "keep format" tools. */
@@ -179,9 +179,9 @@ const PDF_IN = {exts: ['pdf'], label: 'PDF'};
 const PAGE_OPTS = F.sel('page', 'Page size', ['A4 (auto portrait / landscape)', 'A4 Portrait (always)', 'Letter (auto portrait / landscape)', 'Same as image size'], 0, {g: 1});
 const MARGIN_OPTS = F.sel('margin', 'Margin', ['No margin', 'Small margin', 'Large margin'], 1, {g: 1});
 const QUALITY_OPTS = F.sel('quality', 'Quality', ['High quality', 'Medium (smaller file)', 'Low (smallest file)'], 0, {g: 1});
-const DPI = F.sel('dpi', 'Resolution', ['72 DPI (chhoti file)', '150 DPI (normal)', '300 DPI (print quality)'], 1);
+const DPI = F.sel('dpi', 'Resolution', ['72 DPI (smaller file)', '150 DPI (normal)', '300 DPI (print quality)'], 1);
 const DPI_V = [72, 150, 300];
-const PAGESTR = F.txt('pages', 'Kaun se pages (khali = sab)', '', 'Jaise 1-3, 5');
+const PAGESTR = F.txt('pages', 'Pages (leave empty for all)', '', 'For example 1-3, 5');
 
 // ------------------------------------------------------------------ tools
 function imgConv(id, name, inExts, inLabel, fmt, desc) {
@@ -209,13 +209,13 @@ async function perImage(ctx, fn) {
 
 const TOOLS = [
   // ------------------------------------------------------------------ PDF
-  {id: 'image-to-pdf', cat: 'pdf', icon: 'image', name: 'Image to PDF', desc: 'Kai images ko sequence ke saath ek PDF mein badlein', exts: IMG_EXTS, label: IMG_LABEL, multi: true, order: true, rot: true,
+  {id: 'image-to-pdf', cat: 'pdf', icon: 'image', name: 'Image to PDF', desc: 'Combine images into one PDF, in the order you choose', exts: IMG_EXTS, label: IMG_LABEL, multi: true, order: true, rot: true,
     fields: [PAGE_OPTS, MARGIN_OPTS, QUALITY_OPTS], run: imagesToPdf},
-  {id: 'jpg-to-pdf', cat: 'pdf', icon: 'image', name: 'JPG to PDF', desc: 'JPG photos ko ek PDF mein badlein', exts: ['jpg', 'jpeg'], label: 'JPG', multi: true, order: true, rot: true,
+  {id: 'jpg-to-pdf', cat: 'pdf', icon: 'image', name: 'JPG to PDF', desc: 'Turn JPG photos into one PDF', exts: ['jpg', 'jpeg'], label: 'JPG', multi: true, order: true, rot: true,
     fields: [PAGE_OPTS, MARGIN_OPTS, QUALITY_OPTS], run: imagesToPdf},
-  {id: 'png-to-pdf', cat: 'pdf', icon: 'image', name: 'PNG to PDF', desc: 'PNG images ko ek PDF mein badlein', exts: ['png'], label: 'PNG', multi: true, order: true, rot: true,
+  {id: 'png-to-pdf', cat: 'pdf', icon: 'image', name: 'PNG to PDF', desc: 'Turn PNG images into one PDF', exts: ['png'], label: 'PNG', multi: true, order: true, rot: true,
     fields: [PAGE_OPTS, MARGIN_OPTS, QUALITY_OPTS], run: imagesToPdf},
-  {id: 'merge-pdf', cat: 'pdf', icon: 'merge', name: 'Merge PDF', desc: 'Kai PDFs ko ek file mein jodein, aap ke order mein', ...PDF_IN, multi: true, min: 2, order: true, fields: [],
+  {id: 'merge-pdf', cat: 'pdf', icon: 'merge', name: 'Merge PDF', desc: 'Combine several PDFs into one file, in your order', ...PDF_IN, multi: true, min: 2, order: true, fields: [],
     run: async ctx => {
       const out = await PDFLib.PDFDocument.create();
       for (let i = 0; i < ctx.files.length; i++) {
@@ -225,17 +225,17 @@ const TOOLS = [
       }
       return [{blob: pdfBlob(await out.save()), name: `NEXORA_merged_${stamp()}.pdf`}];
     }},
-  {id: 'split-pdf', cat: 'pdf', icon: 'split', name: 'Split PDF', desc: 'PDF ko alag alag files mein todein', ...PDF_IN,
-    fields: [F.sel('mode', 'Kaise todna hai', ['Har page alag file', 'Apni ranges se (jaise 1-3, 4-6)', 'Har N pages ki ek file'], 0),
-      F.txt('ranges', 'Ranges (har range ek file)', '1-3, 4-6', 'Jaise 1-3, 4-6, 7', {when: o => o.mode === 1}),
-      F.num('every', 'Har file mein kitne pages', 2, 1, 9999, {when: o => o.mode === 2})],
+  {id: 'split-pdf', cat: 'pdf', icon: 'split', name: 'Split PDF', desc: 'Split a PDF into separate files', ...PDF_IN,
+    fields: [F.sel('mode', 'How to split', ['Every page as a separate file', 'By custom ranges (e.g. 1-3, 4-6)', 'One file every N pages'], 0),
+      F.txt('ranges', 'Ranges (one file per range)', '1-3, 4-6', 'For example 1-3, 4-6, 7', {when: o => o.mode === 1}),
+      F.num('every', 'Pages per file', 2, 1, 9999, {when: o => o.mode === 2})],
     run: async ctx => {
       const f = ctx.files[0], src = await plLoad(await f.file.arrayBuffer()), n = src.getPageCount(), o = ctx.o;
       let groups;
       if (o.mode === 0) groups = [...Array(n).keys()].map(i => [i]);
       else if (o.mode === 1) groups = String(o.ranges).split(',').filter(s => s.trim()).map(s => parseRanges(s, n));
       else { const k = Math.max(1, Math.floor(o.every) || 1); groups = []; for (let i = 0; i < n; i += k) groups.push([...Array(Math.min(k, n - i)).keys()].map(j => i + j)); }
-      if (!groups.length) fail('Koi range nahi likhi.');
+      if (!groups.length) fail('Enter at least one range.');
       const outs = [];
       for (let g = 0; g < groups.length; g++) {
         ctx.progress(g / groups.length, `File ${g + 1} / ${groups.length}`);
@@ -246,22 +246,22 @@ const TOOLS = [
       }
       return outs;
     }},
-  {id: 'rotate-pdf', cat: 'pdf', icon: 'rotate', name: 'Rotate PDF', desc: 'Chune hue pages ko ghumayen', ...PDF_IN, pages: 'select', allDefault: true,
-    fields: [F.sel('angle', 'Kitna ghumana hai', ['90° right (clockwise)', '180°', '90° left'], 0)],
+  {id: 'rotate-pdf', cat: 'pdf', icon: 'rotate', name: 'Rotate PDF', desc: 'Rotate the pages you select', ...PDF_IN, pages: 'select', allDefault: true,
+    fields: [F.sel('angle', 'Rotation', ['90° right (clockwise)', '180°', '90° left'], 0)],
     run: async ctx => {
       const f = ctx.files[0], d = await plLoad(await f.file.arrayBuffer()), a = [90, 180, 270][ctx.o.angle];
       for (const i of ctx.sel) { const p = d.getPage(i); p.setRotation(PDFLib.degrees((p.getRotation().angle + a) % 360)); }
       return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_rotated.pdf`}];
     }},
-  {id: 'delete-pages', cat: 'pdf', icon: 'trash', name: 'Delete PDF pages', desc: 'PDF se faltu pages hata dein', ...PDF_IN, pages: 'select', fields: [],
+  {id: 'delete-pages', cat: 'pdf', icon: 'trash', name: 'Delete PDF pages', desc: 'Remove unwanted pages from a PDF', ...PDF_IN, pages: 'select', fields: [],
     run: async ctx => {
       const f = ctx.files[0], d = await plLoad(await f.file.arrayBuffer());
-      if (ctx.sel.length >= d.getPageCount()) fail('Sab pages delete nahi ho sakte. Kam az kam ek page rehna chahiye.');
+      if (ctx.sel.length >= d.getPageCount()) fail('You cannot delete every page. At least one page must remain.');
       [...ctx.sel].sort((a, b) => b - a).forEach(i => d.removePage(i));
       return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_edited.pdf`}];
     }},
-  {id: 'extract-pages', cat: 'pdf', icon: 'extract', name: 'Extract PDF pages', desc: 'Chune hue pages ki nayi PDF banayein', ...PDF_IN, pages: 'select',
-    fields: [F.chk('each', 'Har page alag file mein', false)],
+  {id: 'extract-pages', cat: 'pdf', icon: 'extract', name: 'Extract PDF pages', desc: 'Make a new PDF from the pages you select', ...PDF_IN, pages: 'select',
+    fields: [F.chk('each', 'Each page as a separate file', false)],
     run: async ctx => {
       const f = ctx.files[0], src = await plLoad(await f.file.arrayBuffer()), sel = [...ctx.sel].sort((a, b) => a - b);
       const groups = ctx.o.each ? sel.map(i => [i]) : [sel], outs = [];
@@ -272,30 +272,30 @@ const TOOLS = [
       }
       return outs;
     }},
-  {id: 'reorder-pages', cat: 'pdf', icon: 'order', name: 'Reorder PDF pages', desc: 'Pages ki tarteeb badlein', ...PDF_IN, pages: 'order', fields: [],
+  {id: 'reorder-pages', cat: 'pdf', icon: 'order', name: 'Reorder PDF pages', desc: 'Change the order of pages', ...PDF_IN, pages: 'order', fields: [],
     run: async ctx => {
       const f = ctx.files[0], src = await plLoad(await f.file.arrayBuffer()), d = await PDFLib.PDFDocument.create();
       (await d.copyPages(src, ctx.order)).forEach(p => d.addPage(p));
       return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_reordered.pdf`}];
     }},
-  {id: 'watermark-pdf', cat: 'pdf', icon: 'drop', name: 'Add watermark', desc: 'Har page par text ya image watermark lagayen', ...PDF_IN,
+  {id: 'watermark-pdf', cat: 'pdf', icon: 'drop', name: 'Add watermark', desc: 'Add a text or image watermark to every page', ...PDF_IN,
     fields: [F.sel('kind', 'Watermark', ['Text', 'Image'], 0),
       F.txt('text', 'Text', 'CONFIDENTIAL', 'Watermark text', {when: o => o.kind === 0}),
       F.file('wimg', 'Watermark image (PNG/JPG)', 'image/*', {when: o => o.kind === 1}),
       F.rng('size', 'Text size', 60, 16, 140, ' pt', {when: o => o.kind === 0}),
-      F.rng('scale', 'Image size (page ki chaurai ka)', 40, 10, 90, '%', {when: o => o.kind === 1}),
-      F.sel('pos', 'Jagah', ['Beech mein, tircha', 'Beech mein', 'Upar', 'Neeche'], 0),
-      F.sel('color', 'Rang', ['Grey', 'Black', 'Light grey'], 0, {when: o => o.kind === 0}),
+      F.rng('scale', 'Image size (of page width)', 40, 10, 90, '%', {when: o => o.kind === 1}),
+      F.sel('pos', 'Position', ['Centre, diagonal', 'Centre', 'Top', 'Bottom'], 0),
+      F.sel('color', 'Colour', ['Grey', 'Black', 'Light grey'], 0, {when: o => o.kind === 0}),
       F.rng('op', 'Opacity', 25, 5, 100, '%')],
     run: async ctx => {
       const f = ctx.files[0], d = await plLoad(await f.file.arrayBuffer()), o = ctx.o, op = o.op / 100;
       let font, img, text = String(o.text || '').trim();
       if (o.kind === 0) {
-        if (!text) fail('Watermark ka text likhein.');
+        if (!text) fail('Enter the watermark text.');
         font = await d.embedFont(PDFLib.StandardFonts.HelveticaBold);
-        try { font.encodeText(text); } catch (e) { fail('Watermark text mein sirf English/Roman harf, numbers aur aam nishan istemal karein (Urdu/Hindi script abhi support nahi).'); }
+        try { font.encodeText(text); } catch (e) { fail('Watermark text can only use Latin letters, numbers and common symbols. Urdu and Hindi script are not supported yet.'); }
       } else {
-        if (!o.wimg) fail('Watermark ke liye image chunein.');
+        if (!o.wimg) fail('Choose an image for the watermark.');
         const c = draw(await decodeImage(o.wimg));
         img = await d.embedPng(new Uint8Array(await (await encode(c, 'png')).arrayBuffer()));
       }
@@ -318,11 +318,11 @@ const TOOLS = [
       });
       return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_watermark.pdf`}];
     }},
-  {id: 'page-numbers', cat: 'pdf', icon: 'hash', name: 'Add page numbers', desc: 'Har page par number lagayen', ...PDF_IN,
-    fields: [F.sel('pos', 'Jagah', ['Neeche beech mein', 'Neeche daayen', 'Neeche baayen', 'Upar beech mein', 'Upar daayen', 'Upar baayen'], 0),
+  {id: 'page-numbers', cat: 'pdf', icon: 'hash', name: 'Add page numbers', desc: 'Add page numbers to every page', ...PDF_IN,
+    fields: [F.sel('pos', 'Position', ['Bottom centre', 'Bottom right', 'Bottom left', 'Top centre', 'Top right', 'Top left'], 0),
       F.sel('fmt', 'Format', ['1', 'Page 1', 'Page 1 of 10', '1 / 10'], 0),
-      F.num('start', 'Pehla number', 1, 0, 99999), F.rng('size', 'Size', 11, 7, 28, ' pt'),
-      F.chk('skip', 'Pehle page (cover) par number na lagayen', false)],
+      F.num('start', 'Start numbering at', 1, 0, 99999), F.rng('size', 'Size', 11, 7, 28, ' pt'),
+      F.chk('skip', 'Skip the first page (cover)', false)],
     run: async ctx => {
       const f = ctx.files[0], d = await plLoad(await f.file.arrayBuffer()), o = ctx.o;
       const font = await d.embedFont(PDFLib.StandardFonts.Helvetica), pages = d.getPages();
@@ -338,12 +338,12 @@ const TOOLS = [
       });
       return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_numbered.pdf`}];
     }},
-  {id: 'pdf-to-jpg', cat: 'pdf', icon: 'image', name: 'PDF to JPG', desc: 'Har PDF page ko JPG image banayein', ...PDF_IN,
+  {id: 'pdf-to-jpg', cat: 'pdf', icon: 'image', name: 'PDF to JPG', desc: 'Save every PDF page as a JPG image', ...PDF_IN,
     fields: [DPI, F.rng('q', 'JPG quality', 85, 40, 100, '%'), PAGESTR], run: ctx => pdfToImages(ctx, 'jpg')},
-  {id: 'pdf-to-png', cat: 'pdf', icon: 'image', name: 'PDF to PNG', desc: 'Har PDF page ko PNG image banayein', ...PDF_IN,
+  {id: 'pdf-to-png', cat: 'pdf', icon: 'image', name: 'PDF to PNG', desc: 'Save every PDF page as a PNG image', ...PDF_IN,
     fields: [DPI, PAGESTR], run: ctx => pdfToImages(ctx, 'png')},
-  {id: 'pdf-to-text', cat: 'pdf', icon: 'text', name: 'Extract text from PDF', desc: 'PDF ka text nikaal kar TXT file banayein', ...PDF_IN,
-    fields: [F.chk('marks', 'Har page ke shuru mein "Page 1" likhein', true)],
+  {id: 'pdf-to-text', cat: 'pdf', icon: 'text', name: 'Extract text from PDF', desc: 'Pull the text out of a PDF into a TXT file', ...PDF_IN,
+    fields: [F.chk('marks', 'Write "Page 1" etc. before each page', true)],
     run: async ctx => {
       const f = ctx.files[0], doc = await pjLoad(new Uint8Array(await f.file.arrayBuffer())), n = doc.numPages; let out = '', chars = 0;
       for (let i = 1; i <= n; i++) {
@@ -354,10 +354,10 @@ const TOOLS = [
         out += (ctx.o.marks ? `--- Page ${i} ---\n` : '') + t.trim() + '\n\n';
       }
       doc.destroy();
-      const note = chars ? '' : 'Is PDF mein text nahi mila. Shayad yeh scan ki hui (photo wali) PDF hai; us ke liye OCR tool agle marhale mein aayega.';
+      const note = chars ? '' : 'No text was found in this PDF. It may be a scanned (photo) PDF, which needs OCR. NEXORA does not have OCR yet.';
       return {outs: [{blob: new Blob([out], {type: 'text/plain;charset=utf-8'}), name: `${base(f.name)}.txt`}], text: out, note};
     }},
-  {id: 'pdf-metadata', cat: 'pdf', icon: 'info', name: 'PDF metadata viewer', desc: 'PDF ki maloomat dekhein: title, author, pages, size', ...PDF_IN, fields: [], btn: 'Show metadata',
+  {id: 'pdf-metadata', cat: 'pdf', icon: 'info', name: 'PDF metadata viewer', desc: 'See PDF details: title, author, pages, size', ...PDF_IN, fields: [], btn: 'Show metadata',
     run: async ctx => {
       const f = ctx.files[0], bytes = new Uint8Array(await f.file.arrayBuffer()), doc = await pjLoad(bytes);
       const {info} = await doc.getMetadata(), p1 = (await doc.getPage(1)).getViewport({scale: 1});
@@ -366,53 +366,53 @@ const TOOLS = [
         ['Page size (page 1)', `${Math.round(p1.width / 72 * 25.4)} × ${Math.round(p1.height / 72 * 25.4)} mm`],
         ['PDF version', info.PDFFormatVersion], ['Title', info.Title], ['Author', info.Author], ['Subject', info.Subject], ['Keywords', info.Keywords],
         ['Creator (app)', info.Creator], ['Producer', info.Producer], ['Created', dt(info.CreationDate)], ['Modified', dt(info.ModDate)],
-        ['Encrypted', info.EncryptFilterName ? 'Haan' : 'Nahi'], ['Form fields', info.IsAcroFormPresent ? 'Haan' : 'Nahi'], ['Fast web view', info.IsLinearized ? 'Haan' : 'Nahi']]
+        ['Encrypted', info.EncryptFilterName ? 'Yes' : 'No'], ['Form fields', info.IsAcroFormPresent ? 'Yes' : 'No'], ['Fast web view', info.IsLinearized ? 'Yes' : 'No']]
         .map(([k, v]) => [k, v === undefined || v === null || v === '' ? '—' : String(v)]);
       doc.destroy();
       const txt = rows.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n';
       return {outs: [{blob: new Blob([txt], {type: 'text/plain;charset=utf-8'}), name: `${base(f.name)}_metadata.txt`}], table: rows, title: 'Metadata ready'};
     }},
   // ---------------------------------------------------------------- Image
-  imgConv('jpg-to-png', 'JPG to PNG', ['jpg', 'jpeg'], 'JPG', 'png', 'JPG photos ko PNG mein badlein'),
-  imgConv('png-to-jpg', 'PNG to JPG', ['png'], 'PNG', 'jpg', 'PNG ko JPG mein badlein (transparent hissa safed ho jayega)'),
-  imgConv('jpg-to-webp', 'JPG to WEBP', ['jpg', 'jpeg'], 'JPG', 'webp', 'JPG ko halki WEBP image banayein'),
-  imgConv('png-to-webp', 'PNG to WEBP', ['png'], 'PNG', 'webp', 'PNG ko halki WEBP image banayein'),
-  imgConv('webp-to-jpg', 'WEBP to JPG', ['webp'], 'WEBP', 'jpg', 'WEBP ko JPG mein badlein'),
-  imgConv('webp-to-png', 'WEBP to PNG', ['webp'], 'WEBP', 'png', 'WEBP ko PNG mein badlein'),
-  {id: 'image-converter', cat: 'image', icon: 'swap', name: 'Image format converter', desc: 'Kisi bhi image ko JPG, PNG, WEBP ya BMP banayein', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
-    fields: [F.sel('fmt', 'Naya format', ['JPG', 'PNG', 'WEBP', 'BMP'], 0), F.rng('q', 'Quality', 90, 40, 100, '%', {when: o => o.fmt === 0 || o.fmt === 2})],
+  imgConv('jpg-to-png', 'JPG to PNG', ['jpg', 'jpeg'], 'JPG', 'png', 'Convert JPG photos to PNG'),
+  imgConv('png-to-jpg', 'PNG to JPG', ['png'], 'PNG', 'jpg', 'Convert PNG to JPG (transparent areas become white)'),
+  imgConv('jpg-to-webp', 'JPG to WEBP', ['jpg', 'jpeg'], 'JPG', 'webp', 'Convert JPG to a lighter WEBP image'),
+  imgConv('png-to-webp', 'PNG to WEBP', ['png'], 'PNG', 'webp', 'Convert PNG to a lighter WEBP image'),
+  imgConv('webp-to-jpg', 'WEBP to JPG', ['webp'], 'WEBP', 'jpg', 'Convert WEBP to JPG'),
+  imgConv('webp-to-png', 'WEBP to PNG', ['webp'], 'WEBP', 'png', 'Convert WEBP to PNG'),
+  {id: 'image-converter', cat: 'image', icon: 'swap', name: 'Image format converter', desc: 'Convert any image to JPG, PNG, WEBP or BMP', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
+    fields: [F.sel('fmt', 'New format', ['JPG', 'PNG', 'WEBP', 'BMP'], 0), F.rng('q', 'Quality', 90, 40, 100, '%', {when: o => o.fmt === 0 || o.fmt === 2})],
     run: ctx => perImage(ctx, async (src, f) => { const fmt = ['jpg', 'png', 'webp', 'bmp'][ctx.o.fmt]; return {blob: await encode(draw(src, {bg: bgFor(fmt)}), fmt, ctx.o.q / 100), name: outName(f.name, '', fmt)}; })},
-  {id: 'image-compressor', cat: 'image', icon: 'compress', name: 'Image compressor', desc: 'Image ka size (KB/MB) kam karein', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
-    fields: [F.sel('fmt', 'Output format', ['JPG', 'WEBP'], 0), F.rng('q', 'Quality (kam = chhoti file)', 70, 10, 95, '%'),
-      F.sel('max', 'Sab se lambi side zyada se zyada', ['Size na badlein', '3840 px', '2560 px', '1920 px', '1280 px', '1024 px', '800 px'], 3)],
+  {id: 'image-compressor', cat: 'image', icon: 'compress', name: 'Image compressor', desc: 'Reduce image file size (KB/MB)', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
+    fields: [F.sel('fmt', 'Output format', ['JPG', 'WEBP'], 0), F.rng('q', 'Quality (lower = smaller file)', 70, 10, 95, '%'),
+      F.sel('max', 'Longest side at most', ['Keep size', '3840 px', '2560 px', '1920 px', '1280 px', '1024 px', '800 px'], 3)],
     run: ctx => perImage(ctx, async (src, f) => {
       const fmt = ['jpg', 'webp'][ctx.o.fmt], lim = [0, 3840, 2560, 1920, 1280, 1024, 800][ctx.o.max];
       const [W, H] = dims(src), s = lim ? Math.min(1, lim / Math.max(W, H)) : 1;
       const blob = await encode(draw(src, {w: W * s, h: H * s, bg: '#ffffff'}), fmt, ctx.o.q / 100);
-      return {blob, name: outName(f.name, '_compressed', fmt), note: blob.size >= f.file.size ? 'Original se chhoti nahi hui; quality kam kar ke try karein' : `${Math.round(100 - blob.size / f.file.size * 100)}% chhoti`};
+      return {blob, name: outName(f.name, '_compressed', fmt), note: blob.size >= f.file.size ? 'Not smaller than the original; try a lower quality' : `${Math.round(100 - blob.size / f.file.size * 100)}% smaller`};
     })},
-  {id: 'image-resizer', cat: 'image', icon: 'resize', name: 'Image resizer', desc: 'Image ki lambai-chaurai (pixels) badlein', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
-    fields: [F.sel('mode', 'Kaise', ['Percentage se', 'Pixels mein (width × height)'], 0),
-      F.rng('pct', 'Naya size', 50, 5, 200, '%', {when: o => o.mode === 0}),
+  {id: 'image-resizer', cat: 'image', icon: 'resize', name: 'Image resizer', desc: 'Change image width and height (pixels)', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
+    fields: [F.sel('mode', 'Resize by', ['Percentage', 'Pixels (width × height)'], 0),
+      F.rng('pct', 'New size', 50, 5, 200, '%', {when: o => o.mode === 0}),
       F.num('w', 'Width (px)', 1280, 1, 20000, {when: o => o.mode === 1}), F.num('h', 'Height (px)', 720, 1, 20000, {when: o => o.mode === 1}),
-      F.chk('keep', 'Aspect ratio barqarar rakhein (width ke hisaab se)', true, {when: o => o.mode === 1})],
+      F.chk('keep', 'Keep aspect ratio (based on width)', true, {when: o => o.mode === 1})],
     run: ctx => perImage(ctx, async (src, f) => {
       const [W, H] = dims(src), o = ctx.o; let w, h;
       if (o.mode === 0) { w = W * o.pct / 100; h = H * o.pct / 100; }
       else { w = +o.w || W; h = o.keep ? w * H / W : (+o.h || H); }
-      if (w * h > 1e8) fail('Itna bada size nahi ban sakta. Chhota size chunein.');
+      if (w * h > 1e8) fail('That size is too large. Choose a smaller size.');
       const fmt = keepFmt(f.name);
       return {blob: await encode(draw(src, {w, h, bg: bgFor(fmt)}), fmt, .92), name: outName(f.name, `_${Math.round(w)}x${Math.round(h)}`, fmt)};
     })},
-  {id: 'image-cropper', cat: 'image', icon: 'crop', name: 'Image cropper', desc: 'Image ka zaroori hissa kaat kar rakhein', exts: IMG_EXTS, label: IMG_LABEL, crop: true,
+  {id: 'image-cropper', cat: 'image', icon: 'crop', name: 'Image cropper', desc: 'Cut out the part of an image you need', exts: IMG_EXTS, label: IMG_LABEL, crop: true,
     fields: [F.sel('aspect', 'Shape', ['Free', '1:1 (square)', '4:3', '3:4', '16:9', '9:16'], 0)],
     run: async ctx => {
       const f = ctx.files[0], src = await decodeImage(f.file), fmt = keepFmt(f.name), r = ctx.crop;
       const blob = await encode(draw(src, {crop: r, bg: bgFor(fmt)}), fmt, .92);
       return [{blob, name: outName(f.name, '_cropped', fmt), thumb: true}];
     }},
-  {id: 'image-rotator', cat: 'image', icon: 'rotate', name: 'Image rotator', desc: 'Images ko ghumayen ya ulta (flip) karein', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
-    fields: [F.sel('angle', 'Ghumayen', ['90° right', '180°', '90° left', 'Na ghumayen'], 0), F.sel('flip', 'Flip', ['Nahi', 'Horizontal (aaina)', 'Vertical'], 0)],
+  {id: 'image-rotator', cat: 'image', icon: 'rotate', name: 'Image rotator', desc: 'Rotate or flip images', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
+    fields: [F.sel('angle', 'Rotate', ['90° right', '180°', '90° left', 'No rotation'], 0), F.sel('flip', 'Flip', ['No', 'Horizontal (mirror)', 'Vertical'], 0)],
     run: ctx => perImage(ctx, async (src, f) => {
       const fmt = keepFmt(f.name), o = ctx.o;
       return {blob: await encode(draw(src, {rot: [90, 180, 270, 0][o.angle], flipH: o.flip === 1, flipV: o.flip === 2, bg: bgFor(fmt)}), fmt, .92), name: outName(f.name, '_rotated', fmt)};
@@ -437,11 +437,11 @@ const u8 = s => fflate.strToU8(s);
 const fromU8 = b => fflate.strFromU8(b);
 function unzip(bytes, name, filter) {
   try { return fflate.unzipSync(bytes, filter ? {filter} : undefined); }
-  catch (e) { fail(`"${name}" khul nahi saki. Yeh sahi ZIP/Office file nahi, ya password se protected hai.`); }
+  catch (e) { fail(`"${name}" could not be opened. It is not a valid ZIP or Office file, or it is password-protected.`); }
 }
 const parseXml = s => new DOMParser().parseFromString(s, 'application/xml');
 const byLocal = (root, n) => Array.from(root.getElementsByTagNameNS('*', n));
-function needXlsx() { if (!window.XLSX) fail('Excel library load nahi hui. Page dobara kholein.'); }
+function needXlsx() { if (!window.XLSX) fail('The Excel library did not load. Reload the page.'); }
 /** Date as the calendar date the sheet shows (no time-zone shift): 2026-01-15, or 2026-01-15 14:30 when it has a time. */
 const localStamp = d => { const p = x => String(x).padStart(2, '0'), day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; return d.getHours() || d.getMinutes() || d.getSeconds() ? `${day} ${p(d.getHours())}:${p(d.getMinutes())}${d.getSeconds() ? ':' + p(d.getSeconds()) : ''}` : day; };
 const safeName = s => String(s).replace(/[\\\/:*?"<>|\u0000-\u001F]/g, '_').trim() || 'sheet';
@@ -467,11 +467,11 @@ async function readBook(f, o = {}) {
     return XLSX.read(new Uint8Array(await f.file.arrayBuffer()), o.styles ? {type: 'array', cellDates: false, cellNF: true, cellStyles: true} : {type: 'array', cellDates: true});
   } catch (e) {
     if (e instanceof UserError) throw e;
-    if (/password|encrypt/i.test(e.message || '')) fail(`"${f.name}" password se protected hai. Pehle Excel mein password hata kar save karein.`);
-    fail(`"${f.name}" khul nahi saki. File kharab hai ya sahi Excel/CSV nahi hai.`);
+    if (/password|encrypt/i.test(e.message || '')) fail(`"${f.name}" is password-protected. Remove the password in Excel and save it first.`);
+    fail(`"${f.name}" could not be opened. The file is damaged or is not a valid Excel or CSV file.`);
   }
 }
-const sheetsOf = (wb, which) => { const n = wb.SheetNames.filter(s => wb.Sheets[s]); if (!n.length) fail('Is file mein koi sheet nahi mili.'); return which === 1 ? n.slice(0, 1) : n; };
+const sheetsOf = (wb, which) => { const n = wb.SheetNames.filter(s => wb.Sheets[s]); if (!n.length) fail('No sheets were found in this file.'); return which === 1 ? n.slice(0, 1) : n; };
 function sheetRows(ws) {
   const rows = XLSX.utils.sheet_to_json(ws, {header: 1, raw: false, defval: '', blankrows: false}).map(r => r.map(c => c == null ? '' : String(c)));
   let w = 0; rows.forEach(r => { for (let i = r.length - 1; i >= 0; i--) if (r[i].trim() !== '') { w = Math.max(w, i + 1); break; } });
@@ -619,18 +619,18 @@ async function tablesToPdf(sheets, o, title, progress) {
     }
     pages.push({ops, W, H, name: sh.name});
   }
-  if (!pages.length) fail('Sheet mein koi data nahi mila.');
+  if (!pages.length) fail('The sheet has no data.');
   pages.forEach((p, i) => p.ops.push({t: 'text', s: `${clean(p.name)} · ${i + 1} / ${pages.length}`, x: p.W / 2, y: p.H - 14, size: 7, c: .5, align: 'center'}));
   // render, keeping each page's own size
   for (let i = 0; i < pages.length; i++) { progress && progress(.6 + .4 * i / pages.length, `Page ${i + 1} / ${pages.length}`); await renderOps(doc, M, [pages[i].ops], pages[i].W, pages[i].H); }
-  doc._nxNote = M.latin ? '' : 'Is file mein Urdu/Hindi jaisa text tha, is liye pages image ke tor par bane (text select nahi hoga).';
+  doc._nxNote = M.latin ? '' : 'This file has text such as Urdu or Hindi, so pages were saved as images (text cannot be selected).';
   return doc;
 }
 
 // ---------------------------------------------------------- DOCX helpers
 function docxText(bytes, name) {
   const z = unzip(bytes, name, f => f.name === 'word/document.xml');
-  if (!z['word/document.xml']) fail(`"${name}" sahi DOCX nahi lagti (purani .doc file is tool mein nahi chalti).`);
+  if (!z['word/document.xml']) fail(`"${name}" does not look like a valid DOCX (old .doc files are not supported).`);
   const doc = parseXml(fromU8(z['word/document.xml'])), body = byLocal(doc, 'body')[0];
   if (!body) return '';
   const SKIP = new Set(['rPr', 'pPr', 'tblPr', 'trPr', 'tcPr', 'sectPr', 'delText', 'instrText', 'Fallback', 'fldChar', 'tblGrid', 'bookmarkStart', 'bookmarkEnd', 'proofErr']);
@@ -676,12 +676,12 @@ function makeDocx(text, o, title) {
 function pptxText(bytes, name) {
   const z = unzip(bytes, name, f => /^ppt\/slides\/slide\d+\.xml$/.test(f.name));
   const slides = Object.keys(z).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
-  if (!slides.length) fail(`"${name}" sahi PPTX nahi lagti.`);
+  if (!slides.length) fail(`"${name}" does not look like a valid PPTX.`);
   return slides.map((k, i) => `--- Slide ${i + 1} ---\n` + byLocal(parseXml(fromU8(z[k])), 'p').map(p => byLocal(p, 't').map(t => t.textContent).join('')).filter(s => s.trim()).join('\n')).join('\n\n') + '\n';
 }
 function odfText(bytes, name) {
   const z = unzip(bytes, name, f => f.name === 'content.xml');
-  if (!z['content.xml']) fail(`"${name}" sahi ODT/ODS file nahi lagti.`);
+  if (!z['content.xml']) fail(`"${name}" does not look like a valid ODT or ODS file.`);
   const walk = n => { let s = ''; for (const c of n.childNodes) { if (c.nodeType === 3) s += c.nodeValue; else if (c.nodeType === 1) { const l = c.localName; if (l === 'tab') s += '\t'; else if (l === 'line-break') s += '\n'; else if (l === 's') s += ' '.repeat(+(c.getAttribute('text:c') || 1)); else if (l === 'p' || l === 'h') s += walk(c) + '\n'; else if (l === 'table-cell') s += walk(c).trim() + '\t'; else if (l === 'table-row') s += walk(c).replace(/\t$/, '') + '\n'; else if (!['annotation', 'tracked-changes'].includes(l)) s += walk(c); } } return s; };
   const body = byLocal(parseXml(fromU8(z['content.xml'])), 'body')[0];
   return body ? walk(body).replace(/\n{3,}/g, '\n\n') : '';
@@ -768,7 +768,7 @@ function textStats(t) {
 async function sniff(file) {
   const head = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
   const b = (i, ...v) => v.every((x, k) => head[i + k] === x), s = (i, str) => [...str].every((ch, k) => head[i + k] === ch.charCodeAt(0));
-  if (!head.length) return ['Khali file (0 bytes)', ''];
+  if (!head.length) return ['Empty file (0 bytes)', ''];
   if (s(0, '%PDF')) return ['PDF document', 'pdf'];
   if (b(0, 0x89, 0x50, 0x4E, 0x47)) return ['PNG image', 'png'];
   if (b(0, 0xFF, 0xD8, 0xFF)) return ['JPEG image', 'jpg'];
@@ -793,7 +793,7 @@ async function sniff(file) {
   if (s(0, 'OggS')) return ['OGG audio/video', 'ogg'];
   if (s(0, 'fLaC')) return ['FLAC audio', 'flac'];
   if (b(0, 0x1A, 0x45, 0xDF, 0xA3)) return ['Matroska/WEBM video', 'mkv'];
-  if (b(0, 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1)) return ['Microsoft Office 97-2003 (DOC/XLS/PPT) ya MSG', 'doc'];
+  if (b(0, 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1)) return ['Microsoft Office 97-2003 (DOC/XLS/PPT) or MSG', 'doc'];
   if (s(0, 'Rar!')) return ['RAR archive', 'rar'];
   if (b(0, 0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C)) return ['7-Zip archive', '7z'];
   if (b(0, 0x1F, 0x8B)) return ['GZIP archive', 'gz'];
@@ -825,7 +825,7 @@ async function sniff(file) {
     if (lines.length > 1 && [',', ';', '\t'].some(c => { const k = lines[0].split(c).length; return k > 1 && lines.every(l => l.split(c).length === k); })) return ['CSV / table text', 'csv'];
     return ['Plain text (TXT)', 'txt'];
   }
-  return ['Pehchana nahi gaya (binary data)', ''];
+  return ['Not recognised (binary data)', ''];
 }
 const SAME = {jpg: ['jpeg', 'jfif'], tif: ['tiff'], doc: ['xls', 'ppt', 'msg', 'dot', 'xlt', 'pps'], mkv: ['webm'], txt: ['log', 'md', 'ini', 'cfg', 'text', 'srt', 'csv', 'tsv'], html: ['htm'], csv: ['tsv', 'txt'], mp4: ['m4v'], ogg: ['oga', 'ogv', 'opus'], ttf: ['otf'], zip: ['docx', 'xlsx', 'pptx'], heic: ['heif'], xml: ['xlf', 'plist', 'rss'], json: ['geojson'], exe: ['dll'], gz: ['tgz']};
 const extMatches = (ext, det) => !det || ext === det || (SAME[det] || []).includes(ext);
@@ -841,7 +841,7 @@ function exifOf(u) {
       const t = p + 10, le = u[t] === 0x49, dv = new DataView(u.buffer, u.byteOffset);
       const r16 = o => dv.getUint16(t + o, le), r32 = o => dv.getUint32(t + o, le);
       const str = (o, n) => String.fromCharCode(...u.subarray(t + o, t + o + n)).replace(/\0.*$/, '').trim();
-      const out = {}, NAMES = {0x010F: 'Camera make', 0x0110: 'Camera model', 0x0131: 'Software', 0x0132: 'Modified (camera)', 0x9003: 'Photo kheenchi gayi', 0x0112: 'Orientation'};
+      const out = {}, NAMES = {0x010F: 'Camera make', 0x0110: 'Camera model', 0x0131: 'Software', 0x0132: 'Modified (camera)', 0x9003: 'Photo taken', 0x0112: 'Orientation'};
       const ifd = (o, depth) => {
         if (depth > 2 || t + o + 2 > u.length) return;
         const n = r16(o);
@@ -849,7 +849,7 @@ function exifOf(u) {
           const e = o + 2 + k * 12; if (t + e + 12 > u.length) return;
           const tag = r16(e), type = r16(e + 2), cnt = r32(e + 4), voff = cnt > 4 ? r32(e + 8) : e + 8;
           if (tag === 0x8769) ifd(r32(e + 8), depth + 1);
-          else if (tag === 0x8825) out['GPS location'] = 'Haan, is photo mein location mehfooz hai';
+          else if (tag === 0x8825) out['GPS location'] = 'Yes, this photo contains a location';
           else if (NAMES[tag]) out[NAMES[tag]] = type === 2 ? str(voff, cnt) : type === 3 ? String(r16(e + 8)) : '';
         }
       };
@@ -912,23 +912,23 @@ async function pdfImages(ctx) {
     page.cleanup();
   }
   doc.destroy();
-  if (!outs.length) fail(small ? `Sirf chhoti images (${small}) mili jo filter ki wajah se chhod di gayin. "Sab images" chun kar dobara try karein.` : 'Is PDF mein koi image nahi mili. (Scan ki hui PDF ke liye "PDF to JPG" istemal karein.)');
-  return {outs, note: `${outs.length} image${outs.length > 1 ? 's' : ''} mili${small ? ` · ${small} chhoti chhod di` : ''}`};
+  if (!outs.length) fail(small ? `Only small images (${small}) were found, and the filter skipped them. Choose "Keep all images" and try again.` : 'No images were found in this PDF. (For a scanned PDF, use "PDF to JPG".)');
+  return {outs, note: `${outs.length} image${outs.length > 1 ? 's' : ''} found${small ? ` · ${small} small skipped` : ''}`};
 }
 
 // ----------------------------------------------------------------- tools
 const XL_IN = ['xlsx', 'xls', 'ods'], XL_LABEL = 'XLSX, XLS, ODS';
-const SHEETS = F.sel('sheets', 'Kaun si sheets', ['Sab sheets', 'Sirf pehli sheet'], 0);
-const SEP_IN = F.sel('sep', 'Columns kis nishan se alag hain', ['Khud pehchanein (Auto)', 'Comma (,)', 'Semicolon (;)', 'Tab'], 0);
-const TABLE_OPTS = [F.sel('orient', 'Page', ['Auto (chauri table ho to landscape)', 'Portrait', 'Landscape'], 0), F.sel('fs', 'Text size', ['7 pt', '8 pt', '9 pt', '10 pt', '11 pt'], 2), F.chk('head', 'Pehli row heading hai (bold, har page par)', true), F.chk('grid', 'Table ki lines (grid)', true)];
+const SHEETS = F.sel('sheets', 'Sheets', ['All sheets', 'First sheet only'], 0);
+const SEP_IN = F.sel('sep', 'Column separator', ['Detect automatically', 'Comma (,)', 'Semicolon (;)', 'Tab'], 0);
+const TABLE_OPTS = [F.sel('orient', 'Page', ['Auto (landscape for wide tables)', 'Portrait', 'Landscape'], 0), F.sel('fs', 'Text size', ['7 pt', '8 pt', '9 pt', '10 pt', '11 pt'], 2), F.chk('head', 'First row is a header (bold, on every page)', true), F.chk('grid', 'Grid lines', true)];
 
 TOOLS.push(
-  {id: 'extract-images-pdf', cat: 'pdf', icon: 'image', name: 'Extract images from PDF', desc: 'PDF ke andar lagi tasveerein alag files mein nikaalein', kw: 'photos pictures', exts: ['pdf'], label: 'PDF',
-    fields: [F.sel('fmt', 'Format', ['PNG (poori quality)', 'JPG (chhoti file)'], 0), F.sel('min', 'Chhoti images (icons, lines)', ['Sab images rakhein', '50 px se chhoti chhod dein', '150 px se chhoti chhod dein'], 1), PAGESTR], run: pdfImages},
+  {id: 'extract-images-pdf', cat: 'pdf', icon: 'image', name: 'Extract images from PDF', desc: 'Save the pictures inside a PDF as separate files', kw: 'photos pictures', exts: ['pdf'], label: 'PDF',
+    fields: [F.sel('fmt', 'Format', ['PNG (full quality)', 'JPG (smaller file)'], 0), F.sel('min', 'Small images (icons, lines)', ['Keep all images', 'Skip images under 50 px', 'Skip images under 150 px'], 1), PAGESTR], run: pdfImages},
 
   // ------------------------------------------------------------ Excel
-  {id: 'xlsx-to-csv', cat: 'excel', icon: 'sheet', name: 'XLSX to CSV', desc: 'Excel sheet ko CSV file banayein', kw: 'excel xls ods', exts: XL_IN, label: XL_LABEL, multi: true, browse: 'Browse Excel',
-    fields: [F.sel('sheets', 'Kaun si sheets', ['Sab sheets (har sheet alag CSV)', 'Sirf pehli sheet'], 0), F.sel('sepOut', 'Columns ke beech', ['Comma (,)', 'Semicolon (;)', 'Tab'], 0), F.chk('bom', 'Excel mein Urdu/Hindi sahi dikhe (UTF-8 BOM)', true)],
+  {id: 'xlsx-to-csv', cat: 'excel', icon: 'sheet', name: 'XLSX to CSV', desc: 'Convert Excel sheets to CSV files', kw: 'excel xls ods', exts: XL_IN, label: XL_LABEL, multi: true, browse: 'Browse Excel',
+    fields: [F.sel('sheets', 'Sheets', ['All sheets (one CSV per sheet)', 'First sheet only'], 0), F.sel('sepOut', 'Column separator', ['Comma (,)', 'Semicolon (;)', 'Tab'], 0), F.chk('bom', 'Show Urdu/Hindi correctly in Excel (UTF-8 BOM)', true)],
     run: async ctx => {
       const outs = [];
       for (let i = 0; i < ctx.files.length; i++) {
@@ -941,8 +941,8 @@ TOOLS.push(
       }
       return outs;
     }},
-  {id: 'csv-to-xlsx', cat: 'excel', icon: 'sheet', name: 'CSV to XLSX', desc: 'CSV file ko Excel (XLSX) banayein', kw: 'excel spreadsheet', exts: ['csv', 'tsv', 'txt'], label: 'CSV, TSV, TXT', multi: true, browse: 'Browse CSV',
-    fields: [SEP_IN, F.chk('types', 'Numbers aur dates ko pehchanein', true), F.sel('combine', 'Kai CSV hon to', ['Sab ek XLSX mein (har CSV ek sheet)', 'Har CSV ki alag XLSX'], 0)],
+  {id: 'csv-to-xlsx', cat: 'excel', icon: 'sheet', name: 'CSV to XLSX', desc: 'Convert CSV files to Excel (XLSX)', kw: 'excel spreadsheet', exts: ['csv', 'tsv', 'txt'], label: 'CSV, TSV, TXT', multi: true, browse: 'Browse CSV',
+    fields: [SEP_IN, F.chk('types', 'Detect numbers and dates', true), F.sel('combine', 'With several CSV files', ['One XLSX (one sheet per CSV)', 'A separate XLSX for each CSV'], 0)],
     run: async ctx => {
       const outs = [], all = XLSX.utils.book_new();
       for (let i = 0; i < ctx.files.length; i++) {
@@ -954,7 +954,7 @@ TOOLS.push(
       if (all.SheetNames.length) outs.push({blob: writeXlsx(all), name: `NEXORA_combined_${stamp()}.xlsx`, note: `${all.SheetNames.length} sheets`});
       return outs;
     }},
-  {id: 'xls-to-xlsx', cat: 'excel', icon: 'sheet', name: 'XLS to XLSX', desc: 'Purani Excel (XLS) ko nayi XLSX banayein. Data, formulas aur sheets aa jaate hain; kuch formatting chhoot sakti hai', kw: 'excel 97 2003 ods', exts: ['xls', 'ods'], label: 'XLS, ODS', multi: true, browse: 'Browse Excel', fields: [],
+  {id: 'xls-to-xlsx', cat: 'excel', icon: 'sheet', name: 'XLS to XLSX', desc: 'Convert old Excel (XLS) files to XLSX. Data, formulas and sheets are kept; some formatting may be lost', kw: 'excel 97 2003 ods', exts: ['xls', 'ods'], label: 'XLS, ODS', multi: true, browse: 'Browse Excel', fields: [],
     run: async ctx => {
       const outs = [];
       for (let i = 0; i < ctx.files.length; i++) {
@@ -964,24 +964,24 @@ TOOLS.push(
       }
       return outs;
     }},
-  {id: 'xlsx-to-pdf', cat: 'excel', icon: 'doc', name: 'Excel to PDF', desc: 'XLSX/XLS sheet ko table wali PDF banayein (print ke liye)', kw: 'xlsx to pdf xls to pdf spreadsheet print', exts: XL_IN, label: XL_LABEL, browse: 'Browse Excel',
+  {id: 'xlsx-to-pdf', cat: 'excel', icon: 'doc', name: 'Excel to PDF', desc: 'Turn Excel sheets into a printable PDF table', kw: 'xlsx to pdf xls to pdf spreadsheet print', exts: XL_IN, label: XL_LABEL, browse: 'Browse Excel',
     fields: [SHEETS, ...TABLE_OPTS],
     run: async ctx => {
       const f = ctx.files[0], wb = await readBook(f), sheets = sheetsOf(wb, ctx.o.sheets).map(s => ({name: s, rows: sheetRows(wb.Sheets[s])})).filter(s => s.rows.length);
-      if (!sheets.length) fail('Sheet khali hai, PDF banane ke liye koi data nahi.');
+      if (!sheets.length) fail('The sheet is empty, so there is nothing to put in the PDF.');
       const doc = await tablesToPdf(sheets, {...ctx.o, title: true}, base(f.name), ctx.progress);
       return {outs: [{blob: pdfBlob(await doc.save()), name: `${base(f.name)}.pdf`}], note: doc._nxNote};
     }},
-  {id: 'csv-to-pdf', cat: 'excel', icon: 'doc', name: 'CSV to PDF', desc: 'CSV data ko saaf table wali PDF banayein', kw: 'table print', exts: ['csv', 'tsv', 'txt'], label: 'CSV, TSV, TXT', browse: 'Browse CSV',
+  {id: 'csv-to-pdf', cat: 'excel', icon: 'doc', name: 'CSV to PDF', desc: 'Turn CSV data into a clean PDF table', kw: 'table print', exts: ['csv', 'tsv', 'txt'], label: 'CSV, TSV, TXT', browse: 'Browse CSV',
     fields: [SEP_IN, ...TABLE_OPTS],
     run: async ctx => {
       const f = ctx.files[0], wb = await readBook(f, {sep: ctx.o.sep}), rows = sheetRows(wb.Sheets[wb.SheetNames[0]]);
-      if (!rows.length) fail('CSV khali hai.');
+      if (!rows.length) fail('The CSV file is empty.');
       const doc = await tablesToPdf([{name: base(f.name), rows}], ctx.o, base(f.name), ctx.progress);
       return {outs: [{blob: pdfBlob(await doc.save()), name: `${base(f.name)}.pdf`}], note: doc._nxNote};
     }},
-  {id: 'excel-to-json', cat: 'excel', icon: 'json', name: 'Excel to JSON', desc: 'Excel/CSV data ko JSON banayein (apps aur websites ke liye)', kw: 'xlsx csv api data', exts: [...XL_IN, 'csv'], label: XL_LABEL + ', CSV', multi: true, browse: 'Browse Excel',
-    fields: [SHEETS, F.sel('shape', 'Shakal', ['Har row ek object (pehli row = naam)', 'Har row ek list (array)'], 0), F.chk('pretty', 'Saaf, padhne layak formatting', true)],
+  {id: 'excel-to-json', cat: 'excel', icon: 'json', name: 'Excel to JSON', desc: 'Convert Excel or CSV data to JSON (for apps and websites)', kw: 'xlsx csv api data', exts: [...XL_IN, 'csv'], label: XL_LABEL + ', CSV', multi: true, browse: 'Browse Excel',
+    fields: [SHEETS, F.sel('shape', 'Structure', ['Each row as an object (first row = names)', 'Each row as a list (array)'], 0), F.chk('pretty', 'Readable formatting', true)],
     run: async ctx => {
       const outs = []; let preview = '';
       for (let i = 0; i < ctx.files.length; i++) {
@@ -996,7 +996,7 @@ TOOLS.push(
       }
       return {outs, text: preview};
     }},
-  {id: 'json-to-excel', cat: 'excel', icon: 'sheet', name: 'JSON to Excel', desc: 'JSON data ko Excel (XLSX) table banayein', kw: 'xlsx api data', exts: ['json'], label: 'JSON', multi: true, browse: 'Browse JSON', fields: [],
+  {id: 'json-to-excel', cat: 'excel', icon: 'sheet', name: 'JSON to Excel', desc: 'Turn JSON data into an Excel (XLSX) table', kw: 'xlsx api data', exts: ['json'], label: 'JSON', multi: true, browse: 'Browse JSON', fields: [],
     run: async ctx => {
       needXlsx();
       const outs = [];
@@ -1009,7 +1009,7 @@ TOOLS.push(
       };
       for (let i = 0; i < ctx.files.length; i++) {
         const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
-        let data; try { data = JSON.parse(await readText(f.file)); } catch (e) { fail(`"${f.name}" sahi JSON nahi: ${e.message}`); }
+        let data; try { data = JSON.parse(await readText(f.file)); } catch (e) { fail(`"${f.name}" is not valid JSON: ${e.message}`); }
         const wb = XLSX.utils.book_new();
         const isMap = data && typeof data === 'object' && !Array.isArray(data) && Object.values(data).length && Object.values(data).every(Array.isArray);
         if (isMap) for (const [k, v] of Object.entries(data)) XLSX.utils.book_append_sheet(wb, autoWidth(toSheet(v)), uniqueSheet(wb, k));
@@ -1018,7 +1018,7 @@ TOOLS.push(
       }
       return outs;
     }},
-  {id: 'xlsx-to-html', cat: 'excel', icon: 'code', name: 'XLSX to HTML', desc: 'Excel sheet ko web page (HTML table) banayein', kw: 'excel web table', exts: [...XL_IN, 'csv'], label: XL_LABEL + ', CSV', multi: true, browse: 'Browse Excel', fields: [SHEETS],
+  {id: 'xlsx-to-html', cat: 'excel', icon: 'code', name: 'XLSX to HTML', desc: 'Turn Excel sheets into a web page (HTML table)', kw: 'excel web table', exts: [...XL_IN, 'csv'], label: XL_LABEL + ', CSV', multi: true, browse: 'Browse Excel', fields: [SHEETS],
     run: async ctx => {
       const outs = [];
       for (let i = 0; i < ctx.files.length; i++) {
@@ -1032,7 +1032,7 @@ TOOLS.push(
     }},
 
   // ----------------------------------------------------- Word & document
-  {id: 'docx-to-txt', cat: 'doc', icon: 'text', name: 'DOCX to TXT', desc: 'Word (DOCX) file ka saara text TXT file mein nikaalein', kw: 'word text', exts: ['docx'], label: 'DOCX', multi: true, browse: 'Browse Word', fields: [],
+  {id: 'docx-to-txt', cat: 'doc', icon: 'text', name: 'DOCX to TXT', desc: 'Save all the text from a Word (DOCX) file as TXT', kw: 'word text', exts: ['docx'], label: 'DOCX', multi: true, browse: 'Browse Word', fields: [],
     run: async ctx => {
       const outs = []; let preview = '';
       for (let i = 0; i < ctx.files.length; i++) {
@@ -1043,48 +1043,48 @@ TOOLS.push(
       }
       return {outs, text: preview};
     }},
-  {id: 'txt-to-docx', cat: 'doc', icon: 'doc', name: 'TXT to DOCX', desc: 'Text file ko Word (DOCX) document banayein. Urdu lines right-to-left rehti hain', kw: 'word text', exts: ['txt', 'md', 'log'], label: 'TXT', multi: true, browse: 'Browse TXT',
+  {id: 'txt-to-docx', cat: 'doc', icon: 'doc', name: 'TXT to DOCX', desc: 'Turn a text file into a Word (DOCX) document. Urdu lines stay right-to-left', kw: 'word text', exts: ['txt', 'md', 'log'], label: 'TXT', multi: true, browse: 'Browse TXT',
     fields: [F.sel('font', 'Font', ['Calibri', 'Arial', 'Times New Roman', 'Courier New'], 0), F.sel('size', 'Size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1)],
     run: async ctx => {
       const outs = [];
       for (let i = 0; i < ctx.files.length; i++) { const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name); outs.push({blob: makeDocx(await readText(f.file), ctx.o, base(f.name)), name: `${base(f.name)}.docx`}); }
       return outs;
     }},
-  {id: 'txt-to-pdf', cat: 'doc', icon: 'doc', name: 'TXT to PDF', desc: 'Text file ko PDF banayein', kw: 'text', exts: ['txt', 'md', 'log', 'csv'], label: 'TXT', browse: 'Browse TXT',
-    fields: [F.sel('page', 'Page size', ['A4', 'Letter'], 0), F.sel('size', 'Text size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1), F.chk('nums', 'Neeche page number', true)],
+  {id: 'txt-to-pdf', cat: 'doc', icon: 'doc', name: 'TXT to PDF', desc: 'Turn a text file into a PDF', kw: 'text', exts: ['txt', 'md', 'log', 'csv'], label: 'TXT', browse: 'Browse TXT',
+    fields: [F.sel('page', 'Page size', ['A4', 'Letter'], 0), F.sel('size', 'Text size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1), F.chk('nums', 'Page numbers at the bottom', true)],
     run: async ctx => {
       const f = ctx.files[0], L = await textToPdf(await readText(f.file), ctx.o, base(f.name));
       await renderOps(L.doc, L.M, L.pages, L.W, L.H, ctx.progress);
-      return {outs: [{blob: pdfBlob(await L.doc.save()), name: `${base(f.name)}.pdf`}], note: L.M.latin ? '' : 'Is text mein Urdu/Hindi jaise harf thay, is liye pages image ke tor par bane (text select nahi hoga).'};
+      return {outs: [{blob: pdfBlob(await L.doc.save()), name: `${base(f.name)}.pdf`}], note: L.M.latin ? '' : 'This text has letters such as Urdu or Hindi, so pages were saved as images (text cannot be selected).'};
     }},
 
   // ------------------------------------------------------------ Utilities
-  {id: 'word-counter', cat: 'util', icon: 'hash', name: 'Word counter', desc: 'Words, characters, sentences aur parhne ka waqt ginein', kw: 'count characters letters', exts: ['txt', 'docx', 'pdf', 'md'], label: 'TXT, DOCX, PDF', textOk: true, btn: 'Count words',
-    fields: [F.area('text', 'Text yahan paste karein (ya upar file chunein)', 'Apna text yahan likhein ya paste karein…')],
+  {id: 'word-counter', cat: 'util', icon: 'hash', name: 'Word counter', desc: 'Count words, characters, sentences and reading time', kw: 'count characters letters', exts: ['txt', 'docx', 'pdf', 'md'], label: 'TXT, DOCX, PDF', textOk: true, btn: 'Count words',
+    fields: [F.area('text', 'Paste text here (or choose a file above)', 'Type or paste your text here…')],
     run: async ctx => {
-      let t = String(ctx.o.text || ''), src = 'Likha hua text';
+      let t = String(ctx.o.text || ''), src = 'Typed text';
       if (ctx.files.length) { const f = ctx.files[0]; t = (await extractText(f, ctx.progress)).replace(/^--- Page \d+ ---$/gm, ''); src = f.name; }
-      if (!t.trim()) fail('Ginne ke liye koi text nahi mila.');
+      if (!t.trim()) fail('There is no text to count.');
       const s = textStats(t);
-      const stats = [['Words', s.words.toLocaleString()], ['Characters', s.chars.toLocaleString()], ['Bina space ke', s.noSpace.toLocaleString()], ['Sentences', s.sentences.toLocaleString()], ['Paragraphs', s.paras.toLocaleString()], ['Lines', s.lines.toLocaleString()], ['Parhne ka waqt', s.read], ['Bolne ka waqt', s.speak]];
-      const rep = `NEXORA Word counter\nSource: ${src}\n\n` + stats.map(([k, v]) => `${k}: ${v}`).join('\n') + (s.top.length ? '\n\nSab se zyada aane wale words:\n' + s.top.map(([w, n]) => `${w}: ${n}`).join('\n') : '') + '\n';
-      return {outs: [{blob: textBlob(rep), name: src === 'Likha hua text' ? `NEXORA_word_count_${stamp()}.txt` : `${base(src)}_word_count.txt`}], stats, title: `${s.words.toLocaleString()} words`, note: src,
-        grid: s.top.length ? {head: ['Sab se zyada aane wale words', 'Kitni dafa'], rows: s.top.map(([w, n]) => [w, String(n)])} : null};
+      const stats = [['Words', s.words.toLocaleString()], ['Characters', s.chars.toLocaleString()], ['Without spaces', s.noSpace.toLocaleString()], ['Sentences', s.sentences.toLocaleString()], ['Paragraphs', s.paras.toLocaleString()], ['Lines', s.lines.toLocaleString()], ['Reading time', s.read], ['Speaking time', s.speak]];
+      const rep = `NEXORA Word counter\nSource: ${src}\n\n` + stats.map(([k, v]) => `${k}: ${v}`).join('\n') + (s.top.length ? '\n\nMost frequent words:\n' + s.top.map(([w, n]) => `${w}: ${n}`).join('\n') : '') + '\n';
+      return {outs: [{blob: textBlob(rep), name: src === 'Typed text' ? `NEXORA_word_count_${stamp()}.txt` : `${base(src)}_word_count.txt`}], stats, title: `${s.words.toLocaleString()} words`, note: src,
+        grid: s.top.length ? {head: ['Most frequent words', 'Times'], rows: s.top.map(([w, n]) => [w, String(n)])} : null};
     }},
-  {id: 'text-extractor', cat: 'util', icon: 'text', name: 'Text extractor', desc: 'PDF, Word, Excel, PowerPoint, HTML waghera se saara text nikaalein', kw: 'pptx odt rtf html extract text', exts: TEXT_EXTS, label: 'PDF, DOCX, XLSX, PPTX, ODT, RTF, HTML, TXT, CSV, JSON', multi: true, browse: 'Browse files',
-    fields: [F.chk('one', 'Sab files ka text ek hi TXT mein', false)],
+  {id: 'text-extractor', cat: 'util', icon: 'text', name: 'Text extractor', desc: 'Pull all text out of PDF, Word, Excel, PowerPoint, HTML and more', kw: 'pptx odt rtf html extract text', exts: TEXT_EXTS, label: 'PDF, DOCX, XLSX, PPTX, ODT, RTF, HTML, TXT, CSV, JSON', multi: true, browse: 'Browse files',
+    fields: [F.chk('one', 'Put the text of all files in one TXT', false)],
     run: async ctx => {
       const parts = [];
       for (let i = 0; i < ctx.files.length; i++) { const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name); parts.push([f.name, await extractText(f)]); }
       const outs = ctx.o.one && parts.length > 1 ? [{blob: textBlob(parts.map(([n, t]) => `===== ${n} =====\n${t}`).join('\n')), name: `NEXORA_text_${stamp()}.txt`}]
         : parts.map(([n, t]) => ({blob: textBlob(t), name: `${base(n)}.txt`, note: `${(textStats(t).words).toLocaleString()} words`}));
       const empty = parts.filter(([, t]) => !t.replace(/--- (Page|Slide) \d+ ---/g, '').trim()).map(([n]) => n);
-      return {outs, text: parts[0][1], note: empty.length ? `In mein text nahi mila: ${empty.join(', ')} (scan ki hui file ho sakti hai)` : ''};
+      return {outs, text: parts[0][1], note: empty.length ? `No text found in: ${empty.join(', ')} (they may be scanned files)` : ''};
     }},
-  {id: 'doc-metadata', cat: 'util', icon: 'info', name: 'Document metadata viewer', desc: 'Kisi bhi document ya photo ki maloomat dekhein: banane wala, tareekh, pages, camera', kw: 'properties exif author', exts: ['*'], label: 'Koi bhi file', btn: 'Show metadata', browse: 'Browse file', fields: [],
+  {id: 'doc-metadata', cat: 'util', icon: 'info', name: 'Document metadata viewer', desc: 'See the details of any document or photo: author, dates, pages, camera', kw: 'properties exif author', exts: ['*'], label: 'Any file', btn: 'Show metadata', browse: 'Browse file', fields: [],
     run: async ctx => {
       const f = ctx.files[0], e = extOf(f.name), [kind] = await sniff(f.file);
-      let rows = [['File name', f.name], ['Size', `${human(f.file.size)} (${f.file.size.toLocaleString()} bytes)`], ['Asal format', kind]];
+      let rows = [['File name', f.name], ['Size', `${human(f.file.size)} (${f.file.size.toLocaleString()} bytes)`], ['Actual format', kind]];
       if (f.file.lastModified) rows.push(['Last modified', fmtDate(f.file.lastModified)]);
       const bytes = new Uint8Array(await f.file.arrayBuffer());
       if (kind.startsWith('PDF')) {
@@ -1105,57 +1105,57 @@ TOOLS.push(
         try { const im = await createImageBitmap(f.file); rows.push(['Dimensions', `${im.width} × ${im.height} px`], ['Megapixels', (im.width * im.height / 1e6).toFixed(1) + ' MP']); im.close(); } catch (er) {}
         const ex = exifOf(bytes); if (ex) rows.push(...Object.entries(ex));
       } else if (/ZIP|APK|JAR|EPUB/.test(kind)) {
-        try { const n = []; fflate.unzipSync(bytes, {filter: x => { n.push(x); return false; }}); rows.push(['Andar files', n.filter(x => !x.name.endsWith('/')).length], ['Andar kul size', human(n.reduce((a, x) => a + (x.originalSize || 0), 0))]); } catch (er) {}
+        try { const n = []; fflate.unzipSync(bytes, {filter: x => { n.push(x); return false; }}); rows.push(['Files inside', n.filter(x => !x.name.endsWith('/')).length], ['Total size inside', human(n.reduce((a, x) => a + (x.originalSize || 0), 0))]); } catch (er) {}
       } else if (/text|CSV|JSON|HTML|XML|RTF/i.test(kind)) {
         const t = await extractText(f), s = textStats(t); rows.push(['Lines', s.lines], ['Words', s.words], ['Characters', s.chars]);
       }
       rows = rows.map(([k, v]) => [k, v === undefined || v === null || v === '' ? '—' : String(v)]).filter(([k, v]) => !(v === '—' && !['Title', 'Author'].includes(k)));
       return {outs: [{blob: textBlob(rows.map(([k, v]) => `${k}: ${v}`).join('\n') + '\n'), name: `${base(f.name)}_metadata.txt`}], table: rows, title: 'Metadata ready'};
     }},
-  {id: 'file-size-checker', cat: 'util', icon: 'scale', name: 'File size checker', desc: 'Files ka size dekhein aur check karein ke upload limit ke andar hain ya nahi', kw: 'mb kb bytes limit upload', exts: ['*'], label: 'Koi bhi file', multi: true, btn: 'Check sizes', browse: 'Browse files',
-    fields: [F.num('limit', 'Limit (MB) — is se badi files nishan zada hongi. 0 = koi limit nahi', 0, 0, 100000)],
+  {id: 'file-size-checker', cat: 'util', icon: 'scale', name: 'File size checker', desc: 'See file sizes and check them against an upload limit', kw: 'mb kb bytes limit upload', exts: ['*'], label: 'Any file', multi: true, btn: 'Check sizes', browse: 'Browse files',
+    fields: [F.num('limit', 'Limit (MB): larger files are flagged. 0 = no limit', 0, 0, 100000)],
     run: async ctx => {
       const lim = Math.max(0, +ctx.o.limit || 0) * 1048576, total = ctx.files.reduce((a, f) => a + f.file.size, 0);
-      const rows = ctx.files.map((f, i) => { const sz = f.file.size, over = lim && sz > lim; const r = [String(i + 1), f.name, human(sz), sz.toLocaleString(), lim ? (over ? 'Limit se bada' : 'Theek') : '—']; r.flag = over; r.bytes = sz; return r; });
+      const rows = ctx.files.map((f, i) => { const sz = f.file.size, over = lim && sz > lim; const r = [String(i + 1), f.name, human(sz), sz.toLocaleString(), lim ? (over ? 'Over limit' : 'OK') : '—']; r.flag = over; r.bytes = sz; return r; });
       const over = rows.filter(r => r.flag).length;
-      const csv = '﻿' + [['#', 'File', 'Size', 'Bytes', 'Status'], ...rows.map(r => [r[0], r[1], r[2], r.bytes, r[4]])].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n') + `\r\n"","Kul","${human(total)}","${total}",""\r\n`;
-      return {outs: [{blob: textBlob(csv, 'text/csv'), name: `NEXORA_file_sizes_${stamp()}.csv`}], title: `Kul ${human(total)}`, note: `${ctx.files.length} files${lim ? ` · ${over ? over + ' limit se badi' : 'sab limit ke andar'}` : ''}`,
+      const csv = '﻿' + [['#', 'File', 'Size', 'Bytes', 'Status'], ...rows.map(r => [r[0], r[1], r[2], r.bytes, r[4]])].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n') + `\r\n"","Total","${human(total)}","${total}",""\r\n`;
+      return {outs: [{blob: textBlob(csv, 'text/csv'), name: `NEXORA_file_sizes_${stamp()}.csv`}], title: `Total ${human(total)}`, note: `${ctx.files.length} files${lim ? ` · ${over ? over + ' over the limit' : 'all within the limit'}` : ''}`,
         grid: {head: ['#', 'File', 'Size', 'Bytes', 'Status'], rows}};
     }},
-  {id: 'format-detector', cat: 'util', icon: 'scan', name: 'File format detector', desc: 'File ka asal format pehchanein, chahe extension ghalat ho', kw: 'type extension mime magic', exts: ['*'], label: 'Koi bhi file', multi: true, btn: 'Detect format', browse: 'Browse files', fields: [],
+  {id: 'format-detector', cat: 'util', icon: 'scan', name: 'File format detector', desc: 'Find a file\'s real format, even if the extension is wrong', kw: 'type extension mime magic', exts: ['*'], label: 'Any file', multi: true, btn: 'Detect format', browse: 'Browse files', fields: [],
     run: async ctx => {
       const rows = [];
       for (let i = 0; i < ctx.files.length; i++) {
         const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
         const [kind, det] = await sniff(f.file), ext = extOf(f.name), ok = extMatches(ext, det);
-        const r = [f.name, ext ? '.' + ext : '(nahi)', kind, ok ? 'Sahi' : `Ghalat — asal mein .${det}`]; r.flag = !ok; rows.push(r);
+        const r = [f.name, ext ? '.' + ext : '(none)', kind, ok ? 'Correct' : `Wrong — actually .${det}`]; r.flag = !ok; rows.push(r);
       }
       const bad = rows.filter(r => r.flag).length;
-      const rep = 'NEXORA File format detector\n\n' + rows.map(r => `${r[0]}\n  Extension: ${r[1]}\n  Asal format: ${r[2]}\n  Nateeja: ${r[3]}`).join('\n\n') + '\n';
-      return {outs: [{blob: textBlob(rep), name: `NEXORA_formats_${stamp()}.txt`}], title: bad ? `${bad} file${bad > 1 ? 'on' : ''} ka extension ghalat` : 'Sab formats sahi', grid: {head: ['File', 'Extension', 'Asal format', 'Nateeja'], rows}};
+      const rep = 'NEXORA File format detector\n\n' + rows.map(r => `${r[0]}\n  Extension: ${r[1]}\n  Actual format: ${r[2]}\n  Result: ${r[3]}`).join('\n\n') + '\n';
+      return {outs: [{blob: textBlob(rep), name: `NEXORA_formats_${stamp()}.txt`}], title: bad ? `${bad} file${bad > 1 ? 's have' : ' has'} the wrong extension` : 'All extensions are correct', grid: {head: ['File', 'Extension', 'Actual format', 'Result'], rows}};
     }},
-  {id: 'zip-creator', cat: 'util', icon: 'zip', name: 'ZIP creator', desc: 'Kai files ko ek ZIP file mein pack karein', kw: 'archive compress pack', exts: ['*'], label: 'Koi bhi file', multi: true, btn: 'Create ZIP', browse: 'Browse files',
-    fields: [F.txt('zname', 'ZIP file ka naam', 'NEXORA_files', 'Jaise my_documents'), F.sel('level', 'Compression', ['Normal', 'Zyada (thora dheere)', 'Bina compression (sab se tez)'], 0)],
+  {id: 'zip-creator', cat: 'util', icon: 'zip', name: 'ZIP creator', desc: 'Pack several files into one ZIP file', kw: 'archive compress pack', exts: ['*'], label: 'Any file', multi: true, btn: 'Create ZIP', browse: 'Browse files',
+    fields: [F.txt('zname', 'ZIP file name', 'NEXORA_files', 'For example my_documents'), F.sel('level', 'Compression', ['Normal', 'Maximum (slower)', 'No compression (fastest)'], 0)],
     run: async ctx => {
       const data = {}, seen = {};
       for (let i = 0; i < ctx.files.length; i++) {
-        const f = ctx.files[i]; ctx.progress(.6 * i / ctx.files.length, `Padh rahi hai: ${f.name}`);
+        const f = ctx.files[i]; ctx.progress(.6 * i / ctx.files.length, `Reading: ${f.name}`);
         let n = safeName(f.name), k = 2; while (seen[n.toLowerCase()]) n = `${base(safeName(f.name))} (${k++})${extOf(f.name) ? '.' + extOf(f.name) : ''}`; seen[n.toLowerCase()] = 1;
         data[n] = [new Uint8Array(await f.file.arrayBuffer()), {mtime: f.file.lastModified || Date.now()}];
       }
-      ctx.progress(.7, 'ZIP ban rahi hai…'); await sleep0();
+      ctx.progress(.7, 'Creating ZIP…'); await sleep0();
       const zip = fflate.zipSync(data, {level: [6, 9, 0][ctx.o.level || 0]});
       const name = safeName(String(ctx.o.zname || '').trim() || 'NEXORA_files').replace(/\.zip$/i, '') + '.zip', total = ctx.files.reduce((a, f) => a + f.file.size, 0);
-      return {outs: [{blob: new Blob([zip], {type: MIME.zip}), name, note: `${ctx.files.length} files · asal ${human(total)}`}]};
+      return {outs: [{blob: new Blob([zip], {type: MIME.zip}), name, note: `${ctx.files.length} files · original ${human(total)}`}]};
     }},
-  {id: 'zip-extractor', cat: 'util', icon: 'zip', name: 'ZIP extractor', desc: 'ZIP file kholein aur andar ki files alag alag nikaalein', kw: 'unzip archive open', exts: ['zip'], label: 'ZIP', btn: 'Extract', browse: 'Browse ZIP', fields: [],
+  {id: 'zip-extractor', cat: 'util', icon: 'zip', name: 'ZIP extractor', desc: 'Open a ZIP file and save the files inside it', kw: 'unzip archive open', exts: ['zip'], label: 'ZIP', btn: 'Extract', browse: 'Browse ZIP', fields: [],
     run: async ctx => {
-      const f = ctx.files[0]; ctx.progress(.3, 'ZIP khul rahi hai…'); await sleep0();
-      let z; try { z = fflate.unzipSync(new Uint8Array(await f.file.arrayBuffer())); } catch (e) { fail(`"${f.name}" nahi khul saki. ZIP kharab hai, password wali hai, ya is mein aisi compression hai jo support nahi.`); }
+      const f = ctx.files[0]; ctx.progress(.3, 'Opening ZIP…'); await sleep0();
+      let z; try { z = fflate.unzipSync(new Uint8Array(await f.file.arrayBuffer())); } catch (e) { fail(`"${f.name}" could not be opened. The ZIP is damaged, password-protected, or uses unsupported compression.`); }
       const ents = Object.entries(z).filter(([n]) => !n.endsWith('/') && !n.startsWith('__MACOSX/') && !/(^|\/)\.DS_Store$/.test(n));
-      if (!ents.length) fail('Is ZIP mein koi file nahi.');
+      if (!ents.length) fail('This ZIP has no files.');
       const outs = ents.map(([path, d]) => { const nm = path.split('/').pop(), e = extOf(nm); return {blob: new Blob([d], {type: MIME[e] || 'application/octet-stream'}), name: path.replace(/\//g, '_'), show: path, thumb: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(e)}; });
-      return {outs, noZip: true, note: `${outs.length} files · kul ${human(outs.reduce((a, o) => a + o.blob.size, 0))}`};
+      return {outs, noZip: true, note: `${outs.length} files · total ${human(outs.reduce((a, o) => a + o.blob.size, 0))}`};
     }},
 );
 
@@ -1210,7 +1210,7 @@ function loadOpts(t) {
 function renderOpts(el, t, o, onChange) {
   const vis = t.fields.filter(f => !f.when || f.when(o));
   if (el.id === 'optCard' && $('optWrap')) $('optWrap').hidden = !vis.length;
-  if (!vis.length) { el.innerHTML = '<div class="opt"><span>Is tool mein koi option nahi. Seedha Convert dabayen.</span></div>'; return; }
+  if (!vis.length) { el.innerHTML = '<div class="opt"><span>This tool has no options. Just press Convert.</span></div>'; return; }
   el.innerHTML = vis.map(f => {
     const id = `f_${el.id}_${t.id}_${f.k}`;
     if (f.type === 'sel') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><select id="${id}" data-k="${f.k}">${f.opts.map((x, i) => `<option value="${i}"${i === o[f.k] ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
@@ -1219,7 +1219,7 @@ function renderOpts(el, t, o, onChange) {
     if (f.type === 'txt') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><input type="text" id="${id}" data-k="${f.k}" value="${esc(o[f.k])}" placeholder="${esc(f.ph || '')}"></label>`;
     if (f.type === 'area') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><textarea id="${id}" data-k="${f.k}" rows="7" placeholder="${esc(f.ph || '')}">${esc(o[f.k])}</textarea></label>`;
     if (f.type === 'chk') return `<label class="opt ck" for="${id}"><input type="checkbox" id="${id}" data-k="${f.k}"${o[f.k] ? ' checked' : ''}><span>${esc(f.label)}</span></label>`;
-    return `<div class="opt"><span>${esc(f.label)}</span><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" data-file="${f.k}">${ic('image')}Image chunein</button><small class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o[f.k] ? esc(o[f.k].name) : 'Koi image nahi'}</small></div></div>`;
+    return `<div class="opt"><span>${esc(f.label)}</span><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" data-file="${f.k}">${ic('image')}Choose image</button><small class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o[f.k] ? esc(o[f.k].name) : 'No image'}</small></div></div>`;
   }).join('');
   el.oninput = el.onchange = e => {
     const k = e.target.dataset && e.target.dataset.k; if (!k) return;
@@ -1260,23 +1260,23 @@ function fileRow(e, rm) {
   const acts = (can ? `<button class="ib" data-a="open" aria-label="Open">${ic('open')}</button><button class="ib" data-a="share" aria-label="Share">${ic('share')}</button>` : '')
     + (!can && has ? `<button class="ib" data-a="dl" aria-label="Download ${esc(e.name)}">${ic('download')}</button>` : '')
     + (rm ? `<button class="ib" data-a="rm" aria-label="Remove from list">${ic('close')}</button>` : '');
-  const status = can ? '' : has ? (AND ? ' · abhi save nahi hui' : '') : ' · dobara banana hoga';
+  const status = can ? '' : has ? (AND ? ' · not saved yet' : '') : ' · needs to be made again';
   return `<div class="card file" data-id="${esc(e.id)}"><span class="tile" style="width:44px;height:44px">${ic(iconFor(e.name))}</span><div class="t"><b>${esc(e.name)}</b><small>${esc(when)} · ${human(e.size)}${esc(e.tool ? ' · ' + e.tool : '')}${status}</small></div>${acts}</div>`;
 }
 function renderFiles() {
   const h = hist();
   $('recentWrap').hidden = !h.length; $('recent').innerHTML = h.slice(0, 3).map(e => fileRow(e, false)).join('');
-  $('filesP').textContent = AND ? 'Is app se bani aur save ki hui files. List se hatane par asal file delete nahi hoti.'
-    : 'Is browser mein bani files. Page band karne ke baad file dobara download karne ke liye usay phir se banana hoga.';
+  $('filesP').textContent = AND ? 'Files made and saved with this app. Removing one from the list does not delete the file.'
+    : 'Files made in this browser. After you close the page, a file has to be made again to download it again.';
   $('allFiles').innerHTML = h.length ? h.map(e => fileRow(e, true)).join('')
-    : `<div class="card empty"><span class="tile" style="width:56px;height:56px">${ic('files')}</span><h2>Abhi koi file nahi bani</h2><p class="mut">Jo file aap banayenge woh yahan nazar aayegi.</p><a class="btn pri" href="#tools" style="margin-top:8px">${ic('tools')}Tools dekhein</a></div>`;
+    : `<div class="card empty"><span class="tile" style="width:56px;height:56px">${ic('files')}</span><h2>No files yet</h2><p class="mut">Files you make will appear here.</p><a class="btn pri" href="#tools" style="margin-top:8px">${ic('tools')}Browse tools</a></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.file[data-id] [data-a]'); if (!b) return;
   const id = b.closest('.file').dataset.id, en = hist().find(x => x.id === id);
-  if (b.dataset.a === 'rm') { setHist(hist().filter(x => x.id !== id)); renderFiles(); toast('List se hata di (file delete nahi hui)'); }
+  if (b.dataset.a === 'rm') { setHist(hist().filter(x => x.id !== id)); renderFiles(); toast('Removed from the list (the file was not deleted)'); }
   else if (b.dataset.a === 'dl' && blobs[id]) save(blobs[id], null);
-  else if (en && b.dataset.a === 'open') { if (!AND.open(en.uri, MIME[extOf(en.name)] || '*/*')) toast('File nahi mili, shayad delete ya move ho gayi hai'); }
+  else if (en && b.dataset.a === 'open') { if (!AND.open(en.uri, MIME[extOf(en.name)] || '*/*')) toast('File not found. It may have been deleted or moved'); }
   else if (en && b.dataset.a === 'share') AND.share(en.uri, MIME[extOf(en.name)] || '*/*');
 });
 
@@ -1294,26 +1294,26 @@ const dlP = (!AND && window.claude && window.claude.use) ? Promise.resolve(windo
 const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 function direct(blob, name, msg) {
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  if (msg) { msg.textContent = 'Download shuru ho gaya. Agar file nahi aayi to '; const l = document.createElement('a'); l.href = u; l.download = name; l.textContent = 'yahan dabayen'; msg.append(l, '.'); }
+  if (msg) { msg.textContent = 'Download started. If the file did not arrive, '; const l = document.createElement('a'); l.href = u; l.download = name; l.textContent = 'click here'; msg.append(l, '.'); }
 }
 /** Save one output. Returns {status:'saved'|'cancelled'|'error', uri?}. */
 async function save(out, msg) {
   const {blob, name} = out;
-  if (msg) msg.textContent = 'Save ho rahi hai…';
+  if (msg) msg.textContent = 'Saving…';
   if (AND) {
     const r = await androidSave(blob, name);
-    if (msg) msg.textContent = r.status === 'saved' ? 'Save ho gayi ✓' : r.status === 'cancelled' ? 'Save cancel kar di gayi.' : 'Save nahi ho saki. Dobara try karein.';
+    if (msg) msg.textContent = r.status === 'saved' ? 'Saved ✓' : r.status === 'cancelled' ? 'Save was cancelled.' : 'Could not save. Please try again.';
     if (r.status === 'saved' && out.hid) patchHist(out.hid, {uri: r.uri});
     return r;
   }
   const dl = await within(dlP, 4000);
   if (!dl) { direct(blob, name, msg); return {status: 'saved'}; }
-  try { await dl.save({filename: name, data: blob}); if (msg) msg.textContent = 'Save ho gayi ✓ (Downloads folder mein dekhein)'; return {status: 'saved'}; }
+  try { await dl.save({filename: name, data: blob}); if (msg) msg.textContent = 'Saved ✓ (check your Downloads folder)'; return {status: 'saved'}; }
   catch (e) {
     const c = e && e.code;
-    if (c === 'declined') { if (msg) msg.textContent = 'Save cancel kar di gayi. Dobara dabayen.'; return {status: 'cancelled'}; }
-    if (c === 'rate_limited') { if (msg) msg.textContent = 'Thora ruk kar dobara dabayen.'; return {status: 'error'}; }
-    if (c === 'host_unavailable') { if (msg) msg.textContent = 'Is app ke andar file save nahi hoti. Yeh link browser mein khol kar save karein.'; return {status: 'error'}; }
+    if (c === 'declined') { if (msg) msg.textContent = 'Save was cancelled. Press again to retry.'; return {status: 'cancelled'}; }
+    if (c === 'rate_limited') { if (msg) msg.textContent = 'Wait a moment, then press again.'; return {status: 'error'}; }
+    if (c === 'host_unavailable') { if (msg) msg.textContent = 'Files cannot be saved inside this app. Open this link in a browser to save.'; return {status: 'error'}; }
     direct(blob, name, msg); return {status: 'saved'};
   }
 }
@@ -1377,10 +1377,10 @@ function renderCats() {
     const ts = TOOLS.filter(t => t.cat === c && (!q || (t.name + ' ' + t.desc + ' ' + t.id + ' ' + (t.kw || '')).toLowerCase().includes(q)));
     return ts.length ? `<div class="lbl">${label} (${ts.length})</div><div class="grid">${ts.map(toolCard).join('')}</div>` : '';
   }).join('');
-  $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">"${esc(q)}" se koi tool nahi mila.</p>`;
+  $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.4') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.5') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -1432,7 +1432,7 @@ let crop = null;
 
 function route() {
   let v = location.hash.slice(1);
-  if (busy) { if (v !== cur) { history.replaceState(null, '', '#' + cur); toast('Conversion chal rahi hai, thora intezar karein…'); } return; }
+  if (busy) { if (v !== cur) { history.replaceState(null, '', '#' + cur); toast('A conversion is running, please wait…'); } return; }
   const isTool = !!TOOL[v];
   if (!isTool && !PAGES.includes(v)) v = 'home';
   PAGES.forEach(x => $('v-' + x).hidden = x !== v);
@@ -1455,10 +1455,10 @@ function openTool(id) {
   const pr = pairOf(t);
   $('tPair').innerHTML = pr ? `<div class="f">${ic(pIcon(pr[0]))}${pr[0]}</div><span class="ar">${ic('arrow')}</span><div class="f">${ic(pIcon(pr[1]))}${pr[1]}</div>`
     : `<div class="f">${ic(t.icon)}</div>`;
-  $('dropH').textContent = t.multi ? 'Files select karein' : 'File select karein';
-  $('dropP').textContent = t.multi ? (t.order ? 'Yahan drag karein ya browse karein. Jis order mein list hogi, usi order mein kaam hoga.' : 'Yahan drag karein ya browse karein. Ek saath kai files chun sakte hain.') : 'Yahan drag karein ya browse karein.';
+  $('dropH').textContent = t.multi ? 'Select files' : 'Select a file';
+  $('dropP').textContent = t.multi ? (t.order ? 'Drag them here or browse. They are processed in the order of the list.' : 'Drag them here or browse. You can choose several files at once.') : 'Drag it here or browse.';
   $('dropB').textContent = t.browse || (t.exts.length === 1 && t.exts[0] === 'pdf' ? 'Browse PDF' : t.cat === 'image' || t.exts.every(e => IMG_EXTS.includes(e)) ? (t.multi ? 'Browse images' : 'Browse image') : 'Browse files');
-  $('dropS').textContent = t.exts.includes('*') ? 'Koi bhi file chalegi' : `Supported: ${t.label}`;
+  $('dropS').textContent = t.exts.includes('*') ? 'Any file type works' : `Supported: ${t.label}`;
   const p = $('pick'); p.accept = t.exts.includes('*') ? '' : t.exts.map(e => '.' + e).join(',') + ',' + [...new Set(t.exts.map(e => MIME[e]).filter(Boolean))].join(','); p.multiple = !!t.multi;
   $('make').querySelector('span').textContent = t.btn || 'Convert now';
   renderOpts($('optCard'), t, opts, k => { if (k === 'aspect') resetCrop(); });
@@ -1473,7 +1473,7 @@ function renderTool() {
   $('fileWrap').hidden = !n;
   $('more').hidden = !t.multi; $('listActs').hidden = !(t.order && n > 1); $('listHint').hidden = !(t.order && n > 1);
   $('moreT').textContent = 'Add more';
-  if (!t.multi && n) { $('more').hidden = false; $('moreT').textContent = 'Doosri file'; }
+  if (!t.multi && n) { $('more').hidden = false; $('moreT').textContent = 'Different file'; }
   $('fileHead').textContent = t.id.endsWith('-to-pdf') && t.order ? (n === 1 ? '1 image → 1 page' : `${n} images → ${n} pages`) : (n === 1 ? '1 file' : `${n} files`);
   $('list').innerHTML = files.map((f, i) => {
     const img = f.url ? `<img src="${f.url}" alt="" style="transform:rotate(${f.rot}deg)">` : ic(iconFor(f.name));
@@ -1493,7 +1493,7 @@ function updateMake() {
   else if (t.pages === 'order') ok = ok && pg.n > 0;
   else if (t.crop) ok = ok && !!crop;
   else if (n && t.multi) label += ` (${n} ${n === 1 ? 'file' : 'files'})`;
-  if (t.min && n && n < t.min) label = `Kam az kam ${t.min} files chunein`;
+  if (t.min && n && n < t.min) label = `Choose at least ${t.min} files`;
   $('make').disabled = !ok; $('make').querySelector('span').textContent = label;
 }
 
@@ -1501,7 +1501,7 @@ const accepts = (t, f) => t.exts.includes('*') || t.exts.includes(extOf(f.name))
 function addFiles(list) {
   const t = TOOL[cur]; if (!t || busy) return;
   const all = [...list], ok = all.filter(f => accepts(t, f)), bad = all.length - ok.length;
-  if (bad) toast(`${bad} file${bad > 1 ? 's' : ''} chhod di gayi (sirf ${t.label} chalegi)`);
+  if (bad) toast(`${bad} file${bad > 1 ? 's were' : ' was'} skipped (only ${t.label} supported)`);
   if (!ok.length) return;
   const isImg = f => IMG_EXTS.includes(extOf(f.name)) || (f.type || '').startsWith('image/');
   const mk = f => ({id: ++uid, file: f, name: f.name, rot: 0, url: isImg(f) ? URL.createObjectURL(f) : null});
@@ -1537,11 +1537,11 @@ $('list').addEventListener('click', e => {
   if (a === 'up') moveFile(i, i - 1); else if (a === 'dn') moveFile(i, i + 1);
   else if (a === 'rm') { const [x] = files.splice(i, 1); if (x.url) URL.revokeObjectURL(x.url); if (!files.length) { resetPages(); crop = null; } renderTool(); }
   else if (a === 'rot') { files[i].rot = (files[i].rot + 90) % 360; const im = b.closest('li').querySelector('img'); if (im) im.style.transform = `rotate(${files[i].rot}deg)`; }
-  else if (a === 'mv') dialog(`#${i + 1} ko kis number par le jayen?`, '', {hint: `1 se ${files.length} tak`, val: i + 1, okText: 'Move', yes: v => moveFile(i, Math.max(1, Math.min(files.length, parseInt(v) || i + 1)) - 1)});
+  else if (a === 'mv') dialog(`Move #${i + 1} to which position?`, '', {hint: `1 to ${files.length}`, val: i + 1, okText: 'Move', yes: v => moveFile(i, Math.max(1, Math.min(files.length, parseInt(v) || i + 1)) - 1)});
 });
 $('sort').onclick = () => { if (!busy) { files.sort((x, y) => x.name.localeCompare(y.name, undefined, {numeric: true, sensitivity: 'base'})); renderTool(); } };
 $('rev').onclick = () => { if (!busy) { files.reverse(); renderTool(); } };
-$('clr').onclick = () => { if (!busy && files.length) dialog('Sab files hata dein?', `${files.length} files list se hat jayengi (aap ki asal files delete nahi hongi).`, {okText: 'Haan, clear', yes: () => { files.forEach(x => x.url && URL.revokeObjectURL(x.url)); files = []; renderTool(); }}); };
+$('clr').onclick = () => { if (!busy && files.length) dialog('Remove all files?', `${files.length} files will be removed from the list (your original files are not deleted).`, {okText: 'Yes, clear', yes: () => { files.forEach(x => x.url && URL.revokeObjectURL(x.url)); files = []; renderTool(); }}); };
 
 // ------------------------------------------------------------ page picker
 function resetPages() { pg.token++; if (pg.doc) pg.doc.destroy(); pg.thumbs.forEach(u => u && URL.revokeObjectURL(u)); pg = {doc: null, n: 0, sel: new Set(), order: [], thumbs: [], token: pg.token}; $('pgrid').innerHTML = ''; }
@@ -1564,15 +1564,15 @@ async function loadPages(file) {
     }
   } catch (e) {
     if (tok !== pg.token) return;
-    files = []; renderTool(); dialog('PDF nahi khuli', e instanceof UserError ? e.message : 'PDF khul nahi saki. File kharab hai ya PDF nahi hai.');
+    files = []; renderTool(); dialog('PDF could not be opened', e instanceof UserError ? e.message : 'The PDF could not be opened. The file is damaged or is not a PDF.');
   }
 }
 function renderPages() {
   const t = TOOL[cur]; if (!t || !t.pages) return;
   const ord = t.pages === 'order';
   $('pSelBar').hidden = ord;
-  $('pagesLbl').textContent = ord ? `${pg.n} pages · arrows se tarteeb badlein, number dabane se kisi bhi jagah bhejein`
-    : `${pg.n} pages · ${pg.sel.size} chune gaye · page par tap kar ke chunein`;
+  $('pagesLbl').textContent = ord ? `${pg.n} pages · use the arrows to reorder, or tap a number to move a page`
+    : `${pg.n} pages · ${pg.sel.size} selected · tap pages to select them`;
   $('pgrid').innerHTML = (ord ? pg.order : [...Array(pg.n).keys()]).map((p, pos) => {
     const pv = `<div class="pv">${pg.thumbs[p] ? `<img src="${pg.thumbs[p]}" alt="Page ${p + 1}">` : p + 1}</div>`;
     if (ord) return `<div class="pc" data-p="${p}" data-pos="${pos}">${pv}<span>Page ${p + 1}${pos !== p ? ` → ${pos + 1}` : ''}</span><div class="mv"><button class="ib" data-a="l" aria-label="Move left" ${pos ? '' : 'disabled'}>${ic('left')}</button><button class="ib" data-a="to" aria-label="Move to position">${pos + 1}</button><button class="ib" data-a="r" aria-label="Move right" ${pos < pg.n - 1 ? '' : 'disabled'}>${ic('right')}</button></div></div>`;
@@ -1588,17 +1588,17 @@ $('pgrid').addEventListener('click', e => {
     const pos = +card.dataset.pos, mv = to => { const [x] = pg.order.splice(pos, 1); pg.order.splice(to, 0, x); renderPages(); };
     if (b.dataset.a === 'l' && pos > 0) mv(pos - 1);
     else if (b.dataset.a === 'r' && pos < pg.n - 1) mv(pos + 1);
-    else if (b.dataset.a === 'to') dialog(`Page ${+card.dataset.p + 1} ko kis jagah le jayen?`, '', {hint: `1 se ${pg.n} tak`, val: pos + 1, okText: 'Move', yes: v => mv(Math.max(1, Math.min(pg.n, parseInt(v) || pos + 1)) - 1)});
+    else if (b.dataset.a === 'to') dialog(`Move page ${+card.dataset.p + 1} to which position?`, '', {hint: `1 to ${pg.n}`, val: pos + 1, okText: 'Move', yes: v => mv(Math.max(1, Math.min(pg.n, parseInt(v) || pos + 1)) - 1)});
   } else {
     const p = +card.dataset.p; pg.sel.has(p) ? pg.sel.delete(p) : pg.sel.add(p);
     card.classList.toggle('sel', pg.sel.has(p)); card.setAttribute('aria-checked', pg.sel.has(p));
-    $('pagesLbl').textContent = `${pg.n} pages · ${pg.sel.size} chune gaye · page par tap kar ke chunein`; updateMake();
+    $('pagesLbl').textContent = `${pg.n} pages · ${pg.sel.size} selected · tap pages to select them`; updateMake();
   }
 });
 $('pgrid').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.classList.contains('pc')) { e.preventDefault(); e.target.click(); } });
 $('pAll').onclick = () => { pg.order.forEach(i => pg.sel.add(i)); renderPages(); };
 $('pNone').onclick = () => { pg.sel.clear(); renderPages(); };
-$('pApply').onclick = () => { try { pg.sel = new Set(parseRanges($('pRange').value, pg.n)); renderPages(); } catch (e) { dialog('Range theek karein', e.message); } };
+$('pApply').onclick = () => { try { pg.sel = new Set(parseRanges($('pRange').value, pg.n)); renderPages(); } catch (e) { dialog('Check the page range', e.message); } };
 $('pRange').onkeydown = e => { if (e.key === 'Enter') $('pApply').click(); };
 
 // ------------------------------------------------------------------- crop
@@ -1608,7 +1608,7 @@ function loadCrop(f) {
   crop = null; renderTool();
   const img = $('cropImg');
   img.onload = () => { cropNat = [img.naturalWidth, img.naturalHeight]; resetCrop(); };
-  img.onerror = () => { files = []; renderTool(); dialog('Image nahi khuli', `"${f.name}" yeh device/browser nahi khol saka.`); };
+  img.onerror = () => { files = []; renderTool(); dialog('Image could not be opened', `This device or browser cannot open "${f.name}".`); };
   img.src = f.url;
 }
 function resetCrop() {
@@ -1622,7 +1622,7 @@ function drawCrop() {
   if (!crop || !cropNat) return;
   const s = $('cropImg').clientWidth / cropNat[0], r = $('crect').style;
   r.left = crop.x * s + 'px'; r.top = crop.y * s + 'px'; r.width = crop.w * s + 'px'; r.height = crop.h * s + 'px';
-  $('cropInfo').textContent = `Crop: ${Math.round(crop.w)} × ${Math.round(crop.h)} px (asal image ${cropNat[0]} × ${cropNat[1]} px)`;
+  $('cropInfo').textContent = `Crop: ${Math.round(crop.w)} × ${Math.round(crop.h)} px (original image ${cropNat[0]} × ${cropNat[1]} px)`;
 }
 addEventListener('resize', drawCrop);
 (() => {
@@ -1663,13 +1663,13 @@ $('make').onclick = async () => {
       progress: (fr, label) => setProg(fr, label)};
     res = await t.run(ctx);
     if (Array.isArray(res)) res = {outs: res};
-    setProg(1, 'Mukammal');
+    setProg(1, 'Done');
   } catch (e) {
-    err = e instanceof UserError ? e.message : 'Kuch ghalat ho gaya: ' + (e && e.message || e) + '. File check kar ke dobara try karein.';
+    err = e instanceof UserError ? e.message : 'Something went wrong: ' + (e && e.message || e) + '. Check the file and try again.';
     if (!(e instanceof UserError)) console.error(e);
   }
   busy = false; if (AND) AND.busy(false);
-  if (err) { showStage('edit'); updateMake(); dialog('Conversion nahi ho saki', err, {okText: 'Dobara try karein', noText: 'Close', yes: () => $('make').click()}); return; }
+  if (err) { showStage('edit'); updateMake(); dialog('Conversion failed', err, {okText: 'Try again', noText: 'Close', yes: () => $('make').click()}); return; }
   showDone(t, res);
 };
 
@@ -1678,7 +1678,7 @@ function showDone(t, res) {
   outs.forEach((o, i) => { o.hid = 'f' + Date.now().toString(36) + i; blobs[o.hid] = o; addHist({id: o.hid, name: o.name, size: o.blob.size, time: Date.now(), tool: t.name}); if (o.thumb && i < 80) o.url = URL.createObjectURL(o.blob); });
   $('doneH').textContent = res.title || (outs.length > 1 ? `${outs.length} files ready!` : 'Your file is ready!');
   const total = outs.reduce((s, o) => s + o.blob.size, 0);
-  $('doneP').textContent = res.note || (outs.length > 1 ? `Kul ${human(total)}` : '');
+  $('doneP').textContent = res.note || (outs.length > 1 ? `Total ${human(total)}` : '');
   $('outs').innerHTML = outs.map((o, i) => `<div class="card file" data-o="${i}"><span class="th">${o.url ? `<img src="${o.url}" alt="">` : ic(iconFor(o.name))}</span><div class="t"><b>${esc(o.show || o.name)}</b><small>${human(o.blob.size)}${o.note ? ' · ' + esc(o.note) : ''}</small><div class="st"></div></div><button class="ib" data-a="save" aria-label="Download ${esc(o.name)}">${ic('download')}</button>${AND ? `<button class="ib" data-a="open" aria-label="Open" hidden>${ic('open')}</button><button class="ib" data-a="share" aria-label="Share" hidden>${ic('share')}</button>` : ''}</div>`).join('');
   let extra = '';
   if (res.text !== undefined) extra = `<div class="head" style="margin-top:14px"><h3>Text preview</h3><button class="btn sec sm" id="copyTxt">${ic('doc')}Copy text</button></div><pre class="pre">${esc(res.text.slice(0, 20000))}${res.text.length > 20000 ? '\n…' : ''}</pre>`;
@@ -1686,7 +1686,7 @@ function showDone(t, res) {
   if (res.grid) extra = `<div class="card tblwrap" style="margin-top:14px"><table class="kv grid"><thead><tr>${res.grid.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${res.grid.rows.map(r => `<tr${r.flag ? ' class="flag"' : ''}>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   if (res.stats) extra = `<div class="stats">${res.stats.map(([k, v]) => `<div class="card"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>` + extra;
   $('extra').innerHTML = extra;
-  const cp = $('copyTxt'); if (cp) cp.onclick = async () => { try { if (AND) AND.copy(res.text); else await navigator.clipboard.writeText(res.text); toast('Text copy ho gaya'); } catch (e) { toast('Copy nahi ho saka; TXT file download kar lein'); } };
+  const cp = $('copyTxt'); if (cp) cp.onclick = async () => { try { if (AND) AND.copy(res.text); else await navigator.clipboard.writeText(res.text); toast('Text copied'); } catch (e) { toast('Could not copy; download the TXT file instead'); } };
   $('zipAll').hidden = outs.length < 2 || !!res.noZip;
   $('saveMsg').textContent = '';
   showStage('done'); scrollTo({top: 0});
@@ -1713,7 +1713,7 @@ $('again').onclick = () => { const id = cur; cur = null; result = null; openTool
 
 // ------------------------------------------------------- Android plumbing
 window.__nxBack = () => {
-  if (busy) { toast('Conversion chal rahi hai, thora intezar karein…'); return 'busy'; }
+  if (busy) { toast('A conversion is running, please wait…'); return 'busy'; }
   if (!$('dlg').hidden) { closeDlg(); return 'back'; }
   const v = location.hash.slice(1);
   if (!v || v === 'home') return 'exit';
@@ -1731,7 +1731,7 @@ window.__nxShared = async () => {        // images shared to the APK from the ga
   const allImg = fs.every(f => IMG_EXTS.includes(extOf(f.name)) || f.type.startsWith('image/'));
   const allPdf = fs.every(f => extOf(f.name) === 'pdf' || f.type === MIME.pdf);
   const target = allImg ? 'image-to-pdf' : allPdf ? (fs.length > 1 ? 'merge-pdf' : 'split-pdf') : null;
-  if (!target) { toast('Yeh file type abhi kisi tool mein nahi chalti'); return; }
+  if (!target) { toast('No tool supports this file type yet'); return; }
   if (cur !== target) { location.hash = target; route(); }
   addFiles(fs);
 };

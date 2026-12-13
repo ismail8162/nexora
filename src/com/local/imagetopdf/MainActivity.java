@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
             String s = u.getScheme();
             if (req.hasGesture() && ("https".equals(s) || "http".equals(s) || "mailto".equals(s))) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
-                catch (Exception e) { toast("Is link ko kholne ke liye koi app nahi mili"); }
+                catch (Exception e) { toast("No app found to open this link"); }
             }
             return true;
         }
@@ -279,7 +279,7 @@ public class MainActivity extends Activity {
             if (images) {
                 final String imgType = list.length == 1 ? list[0] : "image/*";
                 new AlertDialog.Builder(MainActivity.this)
-                        .setTitle(multi ? "Images kahan se chunein?" : "Image kahan se chunein?")
+                        .setTitle(multi ? "Choose images from" : "Choose image from")
                         .setItems(new String[]{"Gallery (Photos)", "Files"}, (d, which) -> {
                             if (which == 0) pickGallery(imgType, multi);
                             else pickDocs(new String[]{imgType}, multi);
@@ -328,7 +328,7 @@ public class MainActivity extends Activity {
         try {
             startActivityForResult(i, REQ_PICK);
         } catch (ActivityNotFoundException e) {
-            toast("File chunne wali app nahi mili");
+            toast("No app found to choose files");
             finishPick(null);
         }
     }
@@ -361,7 +361,7 @@ public class MainActivity extends Activity {
                 }
                 final int f = failed;
                 runOnUiThread(() -> {
-                    if (f > 0) toast(f + " HEIC photo nahi khul saki" + (Build.VERSION.SDK_INT < 28 ? " (Android 9 ya naya chahiye)" : ""));
+                    if (f > 0) toast(f + (f > 1 ? " HEIC photos could not be opened" : " HEIC photo could not be opened") + (Build.VERSION.SDK_INT < 28 ? " (needs Android 9 or newer)" : ""));
                     finishPick(out.isEmpty() ? null : out.toArray(new Uri[0]));
                 });
             });
@@ -508,7 +508,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(v);
                 } catch (ActivityNotFoundException e) {
-                    toast("Is file ko kholne wali app nahi mili");
+                    toast("No app found to open this file");
                 }
             });
             return true;
@@ -524,7 +524,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(Intent.createChooser(s, "Share"));
                 } catch (Throwable t) {
-                    toast("Share nahi ho saka");
+                    toast("Could not share");
                 }
             });
         }

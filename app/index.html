@@ -358,16 +358,16 @@ footer .brand .word{font-size:19px}
     <div class="card opts" id="defOpts" style="max-width:560px"></div>
     <div class="lbl">Help</div>
     <div class="card help" style="max-width:560px">
-      <div><b>1</b><span>All tools mein se tool chunein, ya search karein.</span></div>
-      <div><b>2</b><span>File select karein (computer par page par drag bhi kar sakte hain), options set karein.</span></div>
-      <div><b>3</b><span>Convert now dabayen, phir Download. Kai files hon to ek ZIP mein bhi le sakte hain.</span></div>
+      <div><b>1</b><span>Pick a tool from All tools, or search for one.</span></div>
+      <div><b>2</b><span>Select your file (on a computer you can also drag it onto the page) and set the options.</span></div>
+      <div><b>3</b><span>Press Convert now, then Download. With several files you can also download one ZIP.</span></div>
     </div>
     <div class="lbl">More</div>
     <div class="card mlinks"><a href="#about"><svg class="i" data-i="info"></svg>About NEXORA<svg class="i" data-i="chevron"></svg></a><a href="#help"><svg class="i" data-i="text"></svg>Help &amp; FAQ<svg class="i" data-i="chevron"></svg></a><a href="#privacy"><svg class="i" data-i="doc"></svg>Privacy Policy<svg class="i" data-i="chevron"></svg></a><a href="#contact"><svg class="i" data-i="share"></svg>Contact<svg class="i" data-i="chevron"></svg></a></div>
     <div class="lbl">About</div>
     <div class="card" style="max-width:560px;padding:16px">
       <div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 100 100" class="lg" style="width:40px;height:40px" aria-hidden="true"></svg><div><span class="word" style="font-size:17px">NEXORA</span><br><small class="mut" id="ver"></small></div></div>
-      <p class="mut" style="margin-top:12px;font-size:14px">Saari conversion aap ke device par offline hoti hai. Aap ki files kisi server par nahi bheji jaatin. Open-source libraries: pdf-lib (MIT), PDF.js (Apache 2.0), fflate (MIT), SheetJS (Apache 2.0).</p>
+      <p class="mut" style="margin-top:12px;font-size:14px">All conversion happens offline on your device. Your files are never sent to a server. Open-source libraries: pdf-lib (MIT), PDF.js (Apache 2.0), fflate (MIT), SheetJS (Apache 2.0).</p>
     </div>
   </section>
 
@@ -504,16 +504,16 @@ footer .brand .word{font-size:19px}
           <div id="fileWrap" hidden>
             <div class="head"><h3 id="fileHead"></h3><button class="btn sec sm" id="more"><svg class="i" data-i="plus"></svg><span id="moreT">Add more</span></button></div>
             <div class="acts" id="listActs" hidden><button class="btn sec" id="sort"><svg class="i" data-i="sort"></svg>A→Z</button><button class="btn sec" id="rev"><svg class="i" data-i="reverse"></svg>Reverse</button><button class="btn sec" id="clr"><svg class="i" data-i="close"></svg>Clear</button></div>
-            <p class="hint" id="listHint" hidden>Upar/neeche arrows se order badlein. Number dabane se file ko kisi bhi number par bhej sakte hain.</p>
+            <p class="hint" id="listHint" hidden>Use the up and down arrows to change the order. Tap a number to move a file to any position.</p>
             <ol id="list"></ol>
           </div>
           <div id="pagesWrap" hidden>
             <div class="lbl" id="pagesLbl"></div>
-            <div class="pbar" id="pSelBar"><button class="btn sec sm" id="pAll">Sab chunein</button><button class="btn sec sm" id="pNone">Koi nahi</button><input id="pRange" placeholder="Jaise 1-3, 5, 8" aria-label="Page range"><button class="btn sec sm" id="pApply">Chunein</button></div>
+            <div class="pbar" id="pSelBar"><button class="btn sec sm" id="pAll">Select all</button><button class="btn sec sm" id="pNone">None</button><input id="pRange" placeholder="For example 1-3, 5, 8" aria-label="Page range"><button class="btn sec sm" id="pApply">Select</button></div>
             <div class="pgrid" id="pgrid"></div>
           </div>
           <div id="cropWrap" hidden>
-            <div class="lbl">Crop area drag karein, konon (corners) se size badlein</div>
+            <div class="lbl">Drag the crop area, and drag the corners to resize it</div>
             <div class="cropwrap"><div class="cropbox" id="cropBox"><img id="cropImg" alt="Image to crop"><div class="crect" id="crect"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
             <p class="hint" id="cropInfo"></p>
           </div>
@@ -535,7 +535,7 @@ footer .brand .word{font-size:19px}
         <svg class="ring" viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset="1" stop-color="#8A929C"/></linearGradient></defs><circle cx="100" cy="100" r="86" stroke="#343A43"/><circle id="arc" cx="100" cy="100" r="86" stroke="url(#rg)" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540.35" stroke-dashoffset="540.35"/><text id="pct" x="100" y="114" text-anchor="middle">0%</text></svg>
         <h2 id="progH">Converting…</h2>
         <p class="mut" id="progT"></p>
-        <small class="mut">Yeh screen band na karein.</small>
+        <small class="mut">Keep this screen open.</small>
       </div>
     </div>
 
@@ -547,7 +547,7 @@ footer .brand .word{font-size:19px}
         <p class="mut" id="doneP"></p>
         <div class="outs list" id="outs"></div>
         <div id="extra" style="width:100%"></div>
-        <button class="btn pri" id="zipAll" hidden><svg class="i" data-i="download"></svg>Sab ek ZIP mein download karein</button>
+        <button class="btn pri" id="zipAll" hidden><svg class="i" data-i="download"></svg>Download all as ZIP</button>
         <p class="msg" id="saveMsg"></p>
         <button class="btn gho" id="again"><svg class="i" data-i="plus"></svg>Convert another</button>
       </div>
