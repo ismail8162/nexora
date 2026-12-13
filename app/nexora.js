@@ -1390,7 +1390,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.3') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.4') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -1592,6 +1592,17 @@ $('accDel').onclick = () => dialog('Delete your account?', `This permanently del
   catch (x) { accNote('accMsg2', authMsg(x)); }
 })});
 fbInit(); renderAcctBtn();
+
+// Each tool's main button names its own job (Convert is only for conversions).
+const BTN = {'image-to-pdf': 'Convert to PDF', 'jpg-to-pdf': 'Convert to PDF', 'png-to-pdf': 'Convert to PDF', 'merge-pdf': 'Merge PDFs',
+  'split-pdf': 'Split PDF', 'rotate-pdf': 'Rotate PDF', 'delete-pages': 'Delete pages', 'extract-pages': 'Extract pages', 'reorder-pages': 'Save new order',
+  'watermark-pdf': 'Add watermark', 'page-numbers': 'Add page numbers', 'pdf-to-jpg': 'Convert to JPG', 'pdf-to-png': 'Convert to PNG', 'pdf-to-text': 'Extract text',
+  'image-converter': 'Convert image', 'image-compressor': 'Compress', 'image-resizer': 'Resize', 'image-cropper': 'Crop image', 'image-rotator': 'Rotate image',
+  'extract-images-pdf': 'Extract images', 'xlsx-to-csv': 'Convert to CSV', 'csv-to-xlsx': 'Convert to XLSX', 'xls-to-xlsx': 'Convert to XLSX',
+  'xlsx-to-pdf': 'Convert to PDF', 'csv-to-pdf': 'Convert to PDF', 'excel-to-json': 'Convert to JSON', 'json-to-excel': 'Convert to Excel',
+  'xlsx-to-html': 'Convert to HTML', 'docx-to-txt': 'Convert to TXT', 'txt-to-docx': 'Convert to DOCX', 'txt-to-pdf': 'Convert to PDF',
+  'text-extractor': 'Extract text', 'zip-extractor': 'Extract files'};
+TOOLS.forEach(t => { if (BTN[t.id]) t.btn = BTN[t.id]; else if (!t.btn && /-to-(png|jpg|webp)$/.test(t.id)) t.btn = 'Convert to ' + t.id.split('-to-')[1].toUpperCase(); });
 
 // ---------------------------------------- favourites (kept on the device, synced with the optional account)
 const favs = new Set((() => { try { return JSON.parse(recall('favs') || '[]'); } catch (e) { return []; } })().filter(id => TOOL[id]));
