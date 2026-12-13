@@ -7,7 +7,7 @@ const AND = window.NexoraAndroid || null;   // Android bridge (APK only)
 if (AND) document.documentElement.classList.add('android');
 
 // ------------------------------------------------------------ brand assets
-const ICONS = {home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',tools:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',files:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',prefs:'M3 7h11M18 7h3M16 4v6M3 17h3M10 17h11M8 14v6',back:'M15 5l-7 7 7 7',upload:'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',download:'M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8a1.5 1.5 0 1 0 0.01 0',check:'M5 12.5l4.5 4.5L19 7.5',share:'M12 3v12M8 7l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',rotate:'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',sort:'M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3',reverse:'M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3',chevron:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0.01 0M20 20l-4-4',merge:'M6 4v4c0 3 6 3 6 6v6M18 4v4c0 3-6 3-6 6M9 17l3 3 3-3',split:'M12 20v-6c0-3-6-3-6-6V4M12 14c0-3 6-3 6-6V4M9 7L6 4 3 7M21 7l-3-3-3 3',doc:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',extract:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3v5h5M15 17h7M19 14l3 3-3 3',order:'M9 6h11M9 12h11M9 18h11M4 6h0.01M4 12h0.01M4 18h0.01',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',text:'M5 5h14M12 5v14M9 19h6',info:'M12 3a9 9 0 1 0 0.01 0M12 11v5M12 8h0.01',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',resize:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',compress:'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',swap:'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',zip:'M6 3h9l4 4v14H6zM11 3v2M11 7v2M11 11v2M10 15h2v3h-2z',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',json:'M8 4c-2 0-2 2-2 4s-2 4-2 4 2 0 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 0-2 4 0 4-2 4',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',user:'M12 4a4 4 0 1 0 0.01 0M4 21c0-4 4-6 8-6s8 2 8 6',phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',arrow:'M5 12h14M13 6l6 6-6 6',sun:'M12 8a4 4 0 1 0 0.01 0M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0.01 0',star:'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z'};
+const ICONS = {home:'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',tools:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',files:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',prefs:'M3 7h11M18 7h3M16 4v6M3 17h3M10 17h11M8 14v6',back:'M15 5l-7 7 7 7',upload:'M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',download:'M12 4v12M7 11l5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',image:'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 8a1.5 1.5 0 1 0 0.01 0',check:'M5 12.5l4.5 4.5L19 7.5',share:'M12 3v12M8 7l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6',open:'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',rotate:'M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',sort:'M4 6h10M4 12h7M4 18h4M17 5v14M14 16l3 3 3-3',reverse:'M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3',chevron:'M9 5l7 7-7 7',search:'M11 4a7 7 0 1 0 0.01 0M20 20l-4-4',merge:'M6 4v4c0 3 6 3 6 6v6M18 4v4c0 3-6 3-6 6M9 17l3 3 3-3',split:'M12 20v-6c0-3-6-3-6-6V4M12 14c0-3 6-3 6-6V4M9 7L6 4 3 7M21 7l-3-3-3 3',doc:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',extract:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4M14 3v5h5M15 17h7M19 14l3 3-3 3',order:'M9 6h11M9 12h11M9 18h11M4 6h0.01M4 12h0.01M4 18h0.01',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',text:'M5 5h14M12 5v14M9 19h6',info:'M12 3a9 9 0 1 0 0.01 0M12 11v5M12 8h0.01',crop:'M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14',resize:'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',compress:'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',swap:'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',cycle:'M20.5 12a8.5 8.5 0 0 1-15 5.4M3.5 12a8.5 8.5 0 0 1 15-5.4M18.5 2.5v4.2h-4.2M5.5 21.5v-4.2h4.2',sheet:'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',zip:'M6 3h9l4 4v14H6zM11 3v2M11 7v2M11 11v2M10 15h2v3h-2z',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8',scale:'M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',json:'M8 4c-2 0-2 2-2 4s-2 4-2 4 2 0 2 4 0 4 2 4M16 4c2 0 2 2 2 4s2 4 2 4-2 0-2 4 0 4-2 4',code:'M8 7l-5 5 5 5M16 7l5 5-5 5',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',user:'M12 4a4 4 0 1 0 0.01 0M4 21c0-4 4-6 8-6s8 2 8 6',phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',arrow:'M5 12h14M13 6l6 6-6 6',sun:'M12 8a4 4 0 1 0 0.01 0M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',moon:'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0.01 0',star:'M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z'};
 const LOGO = [['M20 30 L36 20 L80 70 L64 80 Z',20,25,80,75,'#4A5059','#C0C6CE'],['M20 84 L20 30 L36 20 L36 74 Z',28,20,28,84,'#F4F6F8','#8A929C'],['M64 80 L64 26 L80 16 L80 70 Z',72,16,72,80,'#8A929C','#F4F6F8']];
 const ic = (n, st) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${st ? ` style="${st}"` : ''}><path d="${ICONS[n]}"/></svg>`;
 function paintIcons(root) {
@@ -2080,7 +2080,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.6') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.7') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -2132,7 +2132,11 @@ function applyTheme() {
   document.documentElement.setAttribute('data-theme', d);
   if (AND && AND.setBars) AND.setBars(d === 'light');
   $('themeSeg').querySelectorAll('[data-theme-v]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.themeV === p)));
+  const tt = $('themeTop'), next = d === 'dark' ? 'light' : 'dark';
+  tt.innerHTML = ic(d === 'dark' ? 'sun' : 'moon'); tt.setAttribute('aria-label', `Switch to ${next} mode`); tt.title = `Switch to ${next} mode`;
 }
+// header button: switch between light and dark at once (Settings still offers System default)
+$('themeTop').onclick = () => { store('theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); applyTheme(); cloudPush(); };
 $('themeSeg').onclick = e => { const b = e.target.closest('[data-theme-v]'); if (b) { store('theme', b.dataset.themeV); applyTheme(); cloudPush(); } };
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
 window.__nxSys = applyTheme;   // Android calls this when the phone switches between light and dark
@@ -2177,7 +2181,7 @@ const authMsg = e => AUTH_MSG[e && e.code] || 'Something went wrong. Please try 
 const initial = u => ((u && u.email) || '?').trim().charAt(0).toUpperCase();
 function renderAcctBtn() {
   const b = $('acctBtn'); if (!b) return;
-  b.hidden = !fbAuth;
+  b.hidden = !fbAuth || !fbUser; $('signIn').hidden = $('signUp').hidden = !fbAuth || !!fbUser;
   if (fbUser) { b.innerHTML = `<span class="av">${esc(initial(fbUser))}</span><span>Account</span>`; b.setAttribute('aria-label', 'Account: ' + fbUser.email); }
   else { b.innerHTML = `${ic('user')}<span>Log in</span>`; b.setAttribute('aria-label', 'Log in'); }
 }
@@ -2237,6 +2241,12 @@ async function accRun(btn, fn) {
   if (accBusy) return; accBusy = true; const t = btn.innerHTML; btn.disabled = true; btn.textContent = 'Please wait…';
   try { await fn(); } finally { accBusy = false; btn.disabled = false; btn.innerHTML = t; }
 }
+// Sign in / Sign up in the header open the account page in that mode; pressing the one already shown goes back
+['signIn', 'signUp'].forEach(k => $(k).addEventListener('click', e => {
+  const m = e.currentTarget.dataset.m;
+  if (navNow === 'account' && accMode !== m) { e.preventDefault(); e.stopPropagation(); }
+  setAccMode(m);
+}));
 $('accTabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setAccMode(b.dataset.m); };
 document.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { const i = $(b.dataset.show), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); });
 $('accForm').onsubmit = e => {
@@ -2404,6 +2414,26 @@ document.addEventListener('click', e => {
   if (to !== navNow || !navPrev || navPrev === navNow) return;
   e.preventDefault(); location.hash = navPrev;
 });
+
+// ------------------------------------------------ home hero: format pairs that change every few seconds
+const HERO_PAIRS = [['PDF', 'JPG', 'pdf-to-jpg'], ['JPG', 'PDF', 'jpg-to-pdf'], ['PDF', 'DOCX', 'pdf-to-word'], ['XLSX', 'CSV', 'xlsx-to-csv'], ['PNG', 'WEBP', 'png-to-webp'],
+  ['DOCX', 'TXT', 'docx-to-txt'], ['PDF', 'PPTX', 'pdf-to-pptx'], ['JPG', 'TXT', 'ocr-image'], ['CSV', 'XLSX', 'csv-to-xlsx'], ['HTML', 'PDF', 'html-to-pdf'],
+  ['PNG', 'GIF', 'image-to-gif'], ['XLSX', 'PDF', 'xlsx-to-pdf']].filter(p => TOOL[p[2]]);
+const fmtIcon = f => /^(JPG|PNG|WEBP|GIF)$/.test(f) ? 'image' : /^(XLSX|CSV)$/.test(f) ? 'sheet' : f === 'TXT' ? 'text' : f === 'HTML' ? 'code' : 'doc';
+let heroK = 0;
+function heroShow(k, anim) {
+  const [a, b, id] = HERO_PAIRS[k], v = $('hViz'), label = 'Open ' + TOOL[id].name;
+  [['hvA', a], ['hvB', b]].forEach(([el, f], i) => {
+    const c = $(el); c.querySelector('.fi').innerHTML = ic(fmtIcon(f)); c.querySelector('b').textContent = f;
+    if (anim) { c.classList.remove('chg'); void c.offsetWidth; c.querySelector('.fin').style.animationDelay = i ? '.12s' : '0s'; c.classList.add('chg'); }
+  });
+  v.href = '#' + id; v.setAttribute('aria-label', label); v.title = label;
+}
+heroShow(0, false);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+  if (document.hidden || $('v-home').hidden) return;
+  heroK = (heroK + 1) % HERO_PAIRS.length; heroShow(heroK, true);
+}, 3600);
 
 function openTool(id) {
   const t = TOOL[id]; cur = id; opts = loadOpts(t); files = []; result = null; crop = null; resetPages();
