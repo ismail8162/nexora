@@ -24,7 +24,7 @@ window.NX_GUIDES = {
     about: 'Join two or more PDF files into one document. Pages are copied as they are, in the order of your list, so text stays sharp and selectable.',
     faq: [
       ['Can I choose the order of the files?', 'Yes. Move files up and down with the arrows, sort them A to Z, reverse the list, or tap a file\'s number to move it to another position.'],
-      ['Can I merge password-protected PDFs?', 'Not yet. Remove the password from the PDF first, then merge it.'],
+      ['Can I merge password-protected PDFs?', 'Not directly. Remove the password with the Unlock PDF tool first, then merge the unlocked file.'],
       ['Are my original PDFs changed?', 'No. NEXORA creates a new merged PDF and leaves your original files as they are.'],
     ]},
   'split-pdf': {
@@ -82,7 +82,7 @@ window.NX_GUIDES = {
   'pdf-to-text': {
     about: 'Pull all the text out of a PDF into a plain TXT file that you can copy, edit or search. Optionally mark where each page starts.',
     faq: [
-      ['Why did I get an empty file?', 'Scanned PDFs are made of photos of pages and contain no text. Reading text from scans (OCR) is not available yet.'],
+      ['Why did I get an empty file?', 'Scanned PDFs are made of photos of pages and contain no text. Use the OCR PDF tool to read the text of scanned pages.'],
       ['Is the formatting kept?', 'No. Only the text is extracted, without fonts, colours or images.'],
     ]},
   'pdf-metadata': {
@@ -233,5 +233,91 @@ window.NX_GUIDES = {
     faq: [
       ['Can it open password-protected ZIP files?', 'Not yet. Password-protected ZIP files cannot be opened.'],
       ['Are RAR and 7z files supported?', 'No. Only ZIP files are supported.'],
+    ]},
+  'compress-pdf': {
+    about: 'Make a PDF file smaller. Light compression rebuilds the file more tightly and keeps the text, links and quality. Strong compression turns every page into a picture, which makes scanned and photo-heavy PDFs much smaller.',
+    faq: [
+      ['Which compression should I choose?', 'Try Light first: nothing changes in how the PDF looks. If the file is still too big, use Strong. Strong works best for scans and PDFs full of photos.'],
+      ['Can I still copy text after Strong compression?', 'No. With Strong compression the pages become pictures, so text cannot be selected or searched. Use Light compression or the OCR PDF tool if you need the text.'],
+      ['Why did I get a message that the file could not be made smaller?', 'Some PDFs are already as small as they can be. NEXORA tells you instead of giving you a file that is the same size or bigger.'],
+    ]},
+  'pdf-to-word': {
+    about: 'Copy the text of a PDF into an editable Word (DOCX) document, line by line, with each PDF page on its own Word page. Choose the font and size, and which pages to convert.',
+    faq: [
+      ['Is the layout kept?', 'Only the text and its line breaks are copied. Pictures, tables, colours and exact positions are not, so check the document before you use it.'],
+      ['Why do I get a "No text was found" message?', 'Scanned PDFs are pictures of pages and contain no text. Run them through OCR PDF first, then convert the result to Word.'],
+    ]},
+  'pdf-to-excel': {
+    about: 'Put the text and tables of a PDF into an Excel (XLSX) workbook. Each line of the PDF becomes a row, and text separated by a wide gap goes into the next column, so most simple tables land in proper columns. Numbers are saved as numbers.',
+    faq: [
+      ['Will my table come out perfect?', 'Tables with clear gaps between columns usually do. Tables with merged cells, wrapped text or no space between columns may need some fixing in Excel.'],
+      ['Can I get all pages in one sheet?', 'Yes. Choose "All pages in one sheet". By default every page gets its own sheet.'],
+    ]},
+  'pdf-repair': {
+    about: 'Try to fix a damaged PDF that will not open or shows errors. NEXORA first rebuilds the structure of the file, which keeps text and pictures. If that is not possible, it rebuilds the PDF from every page it can still read.',
+    faq: [
+      ['Can every PDF be repaired?', 'No. If too much of the file is missing or broken, no readable pages can be found and NEXORA tells you so.'],
+      ['Why can I not select text in my repaired PDF?', 'When the structure could not be rebuilt, the readable pages were saved as pictures. The message under the result tells you which kind of repair was done.'],
+    ]},
+  'docx-to-rtf': {
+    about: 'Turn Word (DOCX) documents into RTF (Rich Text Format), which almost every word processor can open. Text, line breaks, bold, italic and underline are kept, and Urdu text stays right-to-left.',
+    faq: [
+      ['Are pictures and tables copied?', 'No. Only the text and its bold, italic and underline styles are copied.'],
+      ['Can I convert old .doc files?', 'No. Only DOCX files are supported.'],
+    ]},
+  'rtf-to-docx': {
+    about: 'Turn RTF documents into Word (DOCX). Text, paragraphs, bold, italic and underline are kept, including Urdu and other languages.',
+    faq: [
+      ['Is the page layout kept?', 'No. Margins, columns, pictures and tables are not copied. Choose the font and size the new document should use.'],
+    ]},
+  'odt-to-docx': {
+    about: 'Turn OpenDocument text files (ODT, made by LibreOffice or OpenOffice) into Word (DOCX). The text, paragraphs, headings and tabs are kept.',
+    faq: [
+      ['Is the formatting kept?', 'No. Bold, colours, pictures and page layout are not copied; only the text and its paragraphs are.'],
+    ]},
+  'html-to-pdf': {
+    about: 'Turn a saved web page (an HTML file) into a PDF with its text in reading order. Headings, paragraphs and lists keep their own lines, and code such as scripts and styles is left out.',
+    faq: [
+      ['Does the PDF look like the web page?', 'No. The text is kept, but pictures, colours and the page design are not. Save a web page as HTML first, then choose that file here.'],
+      ['Can I paste a web address?', 'No. NEXORA does not go online to fetch pages; choose an HTML file that is on your device.'],
+    ]},
+  'protect-pdf': {
+    about: 'Lock a PDF with a password using strong 256-bit AES encryption. Nobody can open the file without the password. You can also choose whether printing, copying text and editing are allowed.',
+    faq: [
+      ['What if I forget the password?', 'NEXORA does not save your password and cannot recover it. Keep a copy of the original file, or write the password down somewhere safe.'],
+      ['Do the printing and copying limits always work?', 'Most PDF apps respect them, but some apps ignore them. The password to open the file always works.'],
+      ['Is my password sent anywhere?', 'No. The PDF is locked on your device and the password is never stored or uploaded.'],
+    ]},
+  'unlock-pdf': {
+    about: 'Remove the password from a PDF when you know the password, so it opens without asking next time. Works with PDFs locked with 40-bit or 128-bit RC4, 128-bit AES and 256-bit AES.',
+    faq: [
+      ['Can NEXORA unlock a PDF without the password?', 'No. You must type the password of the PDF. NEXORA does not guess or break passwords.'],
+      ['Which password should I type?', 'Either the password that opens the file, or its owner password, works.'],
+    ]},
+  'pdf-to-pptx': {
+    about: 'Turn a PDF into a PowerPoint (PPTX) presentation with one slide per page. Each slide shows the page as a sharp picture, so the slides look exactly like the PDF. The slide size matches the first page.',
+    faq: [
+      ['Can I edit the text on the slides?', 'No. Each page is placed as a picture. You can add new text boxes on top of it in PowerPoint.'],
+      ['How do I make the file smaller?', 'Choose Normal picture quality, or convert only the pages you need.'],
+    ]},
+  'image-to-gif': {
+    about: 'Turn one picture into a GIF, or several pictures into an animated GIF that plays them in order. Choose how long each picture shows, how large the GIF is, and whether it repeats.',
+    faq: [
+      ['Why do my photos look slightly grainy?', 'A GIF can only show 256 colours per picture, so smooth colour changes in photos get small steps. Graphics, logos and screenshots look clean.'],
+      ['Can I change the order of the pictures?', 'Yes. The pictures play in the order of the list, which you can change before making the GIF.'],
+    ]},
+  'ocr-image': {
+    about: 'Read the text in a photo, screenshot or scan and save it as a TXT file you can copy and edit. Works on your device for English and Urdu text, without uploading the picture.',
+    faq: [
+      ['How do I get the best result?', 'Use a sharp, well-lit picture with the text straight. Choose the language of the text. Rotate the picture first if the text is sideways.'],
+      ['Can it read handwriting?', 'Printed text works best. Neat handwriting is sometimes read, but often with mistakes.'],
+      ['Why does it take a moment to start?', 'The text reader is loaded the first time you use it. After that it starts faster.'],
+    ]},
+  'ocr-pdf': {
+    about: 'Make a scanned PDF searchable. NEXORA reads the text on each page and hides it behind the page, so the pages look exactly the same but the text can be found, selected and copied. Works for English and Urdu.',
+    faq: [
+      ['Will my PDF look different?', 'No. The pages stay the same; only invisible text is added behind them.'],
+      ['Which pages are read?', 'All pages, or the ones you choose. Pages that already have text are skipped unless you turn that option off.'],
+      ['Can I also get the text as a file?', 'Yes. Turn on "Also save the text as a TXT file".'],
     ]},
 };

@@ -4,17 +4,19 @@ All-in-one file conversion app: PDF, image, spreadsheet, document and utility to
 
 The same app runs on the web and on Android.
 
-## Tools (45)
+## Tools (59)
 
-**PDF:** Image to PDF, JPG to PDF, PNG to PDF, Merge PDF, Split PDF, Rotate PDF, Delete pages, Extract pages, Reorder pages, Add watermark (text or image), Add page numbers, PDF to JPG, PDF to PNG, Extract text, PDF metadata viewer, Extract images from PDF
+**PDF:** Image to PDF, JPG to PDF, PNG to PDF, Merge PDF, Split PDF, Rotate PDF, Delete pages, Extract pages, Reorder pages, Add watermark (text or image), Add page numbers, PDF to JPG, PDF to PNG, Extract text, PDF metadata viewer, Extract images from PDF, Compress PDF, PDF to Word, PDF to Excel, PDF to PowerPoint, Repair PDF, Protect PDF (256-bit AES password), Unlock PDF (with the password), OCR PDF (makes scans searchable)
 
-**Image:** JPG to PNG, PNG to JPG, JPG to WEBP, PNG to WEBP, WEBP to JPG, WEBP to PNG, Image format converter (JPG, PNG, WEBP, BMP), Image compressor, Image resizer, Image cropper, Image rotator / flip
+**Image:** JPG to PNG, PNG to JPG, JPG to WEBP, PNG to WEBP, WEBP to JPG, WEBP to PNG, Image format converter (JPG, PNG, WEBP, BMP), Image compressor, Image resizer, Image cropper, Image rotator / flip, Images to GIF (still or animated), Image to text (OCR)
 
 **Excel & spreadsheet:** XLSX to CSV, CSV to XLSX, XLS to XLSX, Excel to PDF, CSV to PDF, Excel to JSON, JSON to Excel, XLSX to HTML
 
-**Word & document:** DOCX to TXT, TXT to DOCX, TXT to PDF
+**Word & document:** DOCX to TXT, TXT to DOCX, TXT to PDF, DOCX to RTF, RTF to DOCX, ODT to DOCX, HTML to PDF
 
 **Utilities:** Word counter, Text extractor (PDF, DOCX, XLSX, PPTX, ODT, RTF, HTML and more), Document metadata viewer, File size checker, File format detector, ZIP creator, ZIP extractor
+
+OCR uses Tesseract (tesseract.js 7.0.0, Apache-2.0) with English and Urdu data in `app/vendor/ocr/` (the language files are gzip files named `*.traineddata.gz.bin`, because the APK packer unpacks and renames files ending in `.gz`); it runs in a worker on the device and is loaded only when an OCR tool is used. The single-file build (`web/index.html`) leaves the OCR tools out, because the engine is about 8 MB. PDF passwords: Protect PDF writes standard 256-bit AES encryption; Unlock PDF reads RC4 (40/128-bit), AES-128 and AES-256 locks when the password is given. Tests for these tools are in `test/` (open the app with `?test`, load `/__test/harness.js`, then a test file; `node test/make-locked.js` makes the locked sample PDFs with Node's own crypto).
 
 Several output files can be downloaded together as one ZIP. Every tool page has a short how-to guide and FAQ, and the app includes About, Privacy Policy, Contact and Help & FAQ pages.
 

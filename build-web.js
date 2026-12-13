@@ -15,6 +15,8 @@ const worker = `<script type="text/plain" id="nx-pdf-worker">${safe(read('vendor
 // the libraries index.html loads later are inlined here, so the single file works offline
 const libs = ['vendor/pdf-lib.min.js', 'vendor/pdf.min.js', 'vendor/fflate.min.js', 'vendor/xlsx.full.min.js'].map(f => `<script>${safe(read(f))}</script>`).join('\n');
 swap('<script src="vendor/firebase-app-compat.js"></script>', `${worker}\n${libs}\n<script src="vendor/firebase-app-compat.js"></script>`);
+// the OCR engine (about 8 MB) is not packed into the single file, so the OCR tools are left out of it
+swap('<script src="nexora.js"></script>', '<script>window.NX_NO_OCR = true;</script>\n<script src="nexora.js"></script>');
 for (const f of ['vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'firebase-config.js', 'guides.js', 'nexora.js']) swap(`<script src="${f}"></script>`, `<script>${safe(read(f))}</script>`);
 fs.mkdirSync(path.join(__dirname, 'web'), {recursive: true});
 fs.writeFileSync(path.join(__dirname, 'web', 'index.html'), html);

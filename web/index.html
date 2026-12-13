@@ -209,7 +209,7 @@ li.it{display:flex;align-items:center;gap:10px;padding:8px}
 .opt>span{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
 .opt>span b{color:var(--plat);font-weight:600}
 .opt textarea{min-height:150px;border-radius:10px;border:1px solid var(--line);background:var(--gra);color:var(--plat);padding:10px;font-size:16px;width:100%;resize:vertical;line-height:1.5}
-select,.opt input[type=text],.opt input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--gra);color:var(--plat);padding:0 10px;font-size:16px;width:100%}
+select,.opt input[type=text],.opt input[type=password],.opt input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--gra);color:var(--plat);padding:0 10px;font-size:16px;width:100%}
 .opt input[type=range]{width:100%;accent-color:var(--sil);min-height:32px}
 .opt.ck{display:flex;align-items:center;gap:10px;cursor:pointer}
 .opt.ck input{width:22px;height:22px;accent-color:var(--sil);flex:none}
@@ -370,7 +370,7 @@ footer .brand .word{font-size:19px}
   <section id="v-home">
     <div class="hband">
       <h1>Convert, edit and organise your files</h1>
-      <p><span data-count>45</span> free tools for PDF, images, Excel and documents. Everything runs on your device, so your files are never uploaded.</p>
+      <p><span data-count>59</span> free tools for PDF, images, Excel and documents. Everything runs on your device, so your files are never uploaded.</p>
     </div>
     <div class="card dropc" id="hDrop" tabindex="0" role="button" aria-label="Choose a file">
       <div class="c"><svg class="i" data-i="upload"></svg></div>
@@ -406,7 +406,7 @@ footer .brand .word{font-size:19px}
       <h2>Browse tools</h2>
       <div class="tabs" role="tablist" aria-label="Tool categories" id="hTabs"></div>
       <div class="grid" id="popular"></div>
-      <div class="more"><a class="btn sec" href="#tools">See all <span data-count>45</span> tools</a></div>
+      <div class="more"><a class="btn sec" href="#tools">See all <span data-count>59</span> tools</a></div>
     </div>
 
     <div class="sec2">
@@ -500,7 +500,7 @@ footer .brand .word{font-size:19px}
   <section id="v-about" hidden>
     <article class="prose">
       <h1>About NEXORA</h1>
-      <p class="lead">NEXORA is a free file conversion hub: <span data-count>45</span> tools for PDF files, images, spreadsheets, documents and everyday file tasks, in one place.</p>
+      <p class="lead">NEXORA is a free file conversion hub: <span data-count>59</span> tools for PDF files, images, spreadsheets, documents and everyday file tasks, in one place.</p>
       <h2>Your files stay on your device</h2>
       <p>Every conversion runs inside your own browser or the NEXORA Android app. Your files are not uploaded to a server, so they are never stored, read or shared by anyone else. When you close the page, the files you opened are gone from NEXORA's memory.</p>
       <h2>What you can do</h2>
@@ -599,11 +599,11 @@ footer .brand .word{font-size:19px}
       <h3>Which browsers are supported?</h3>
       <p>NEXORA is tested in Google Chrome on computers and Android phones. Other up-to-date browsers such as Microsoft Edge usually work as well.</p>
       <h3>Can I open password-protected files?</h3>
-      <p>Not yet. Password-protected PDF, Excel and ZIP files cannot be opened. Remove the password in the original app first.</p>
+      <p>For PDFs, yes: if you know the password, the Unlock PDF tool removes it, and Protect PDF adds one. Password-protected Excel and ZIP files cannot be opened yet; remove the password in the original app first.</p>
       <h3>Why is the text in my PDF not selectable?</h3>
       <p>When a spreadsheet or text file contains Urdu, Hindi or other non-Latin script, NEXORA draws the pages as images so that every letter appears correctly. NEXORA tells you when this happens. Files with English text produce normal, selectable text.</p>
       <h3>Can NEXORA read text from scanned documents?</h3>
-      <p>Not yet. Scanned documents are pictures of pages, and reading text from pictures (OCR) is planned for a later version.</p>
+      <p>Yes, for English and Urdu, in the Android app and on the website. Image to text (OCR) reads the text in photos and scans, and OCR PDF makes a scanned PDF searchable. The text is read on your device; the picture is never uploaded.</p>
       <h3>Where are my converted files saved?</h3>
       <p>On the web, files go to your browser's downloads folder. In the Android app, you choose the folder each time you save. The "My files" page lists the files you created.</p>
       <h3>How do I install the Android app?</h3>
@@ -831,7 +831,7 @@ window.NX_GUIDES = {
     about: 'Join two or more PDF files into one document. Pages are copied as they are, in the order of your list, so text stays sharp and selectable.',
     faq: [
       ['Can I choose the order of the files?', 'Yes. Move files up and down with the arrows, sort them A to Z, reverse the list, or tap a file\'s number to move it to another position.'],
-      ['Can I merge password-protected PDFs?', 'Not yet. Remove the password from the PDF first, then merge it.'],
+      ['Can I merge password-protected PDFs?', 'Not directly. Remove the password with the Unlock PDF tool first, then merge the unlocked file.'],
       ['Are my original PDFs changed?', 'No. NEXORA creates a new merged PDF and leaves your original files as they are.'],
     ]},
   'split-pdf': {
@@ -889,7 +889,7 @@ window.NX_GUIDES = {
   'pdf-to-text': {
     about: 'Pull all the text out of a PDF into a plain TXT file that you can copy, edit or search. Optionally mark where each page starts.',
     faq: [
-      ['Why did I get an empty file?', 'Scanned PDFs are made of photos of pages and contain no text. Reading text from scans (OCR) is not available yet.'],
+      ['Why did I get an empty file?', 'Scanned PDFs are made of photos of pages and contain no text. Use the OCR PDF tool to read the text of scanned pages.'],
       ['Is the formatting kept?', 'No. Only the text is extracted, without fonts, colours or images.'],
     ]},
   'pdf-metadata': {
@@ -1041,8 +1041,95 @@ window.NX_GUIDES = {
       ['Can it open password-protected ZIP files?', 'Not yet. Password-protected ZIP files cannot be opened.'],
       ['Are RAR and 7z files supported?', 'No. Only ZIP files are supported.'],
     ]},
+  'compress-pdf': {
+    about: 'Make a PDF file smaller. Light compression rebuilds the file more tightly and keeps the text, links and quality. Strong compression turns every page into a picture, which makes scanned and photo-heavy PDFs much smaller.',
+    faq: [
+      ['Which compression should I choose?', 'Try Light first: nothing changes in how the PDF looks. If the file is still too big, use Strong. Strong works best for scans and PDFs full of photos.'],
+      ['Can I still copy text after Strong compression?', 'No. With Strong compression the pages become pictures, so text cannot be selected or searched. Use Light compression or the OCR PDF tool if you need the text.'],
+      ['Why did I get a message that the file could not be made smaller?', 'Some PDFs are already as small as they can be. NEXORA tells you instead of giving you a file that is the same size or bigger.'],
+    ]},
+  'pdf-to-word': {
+    about: 'Copy the text of a PDF into an editable Word (DOCX) document, line by line, with each PDF page on its own Word page. Choose the font and size, and which pages to convert.',
+    faq: [
+      ['Is the layout kept?', 'Only the text and its line breaks are copied. Pictures, tables, colours and exact positions are not, so check the document before you use it.'],
+      ['Why do I get a "No text was found" message?', 'Scanned PDFs are pictures of pages and contain no text. Run them through OCR PDF first, then convert the result to Word.'],
+    ]},
+  'pdf-to-excel': {
+    about: 'Put the text and tables of a PDF into an Excel (XLSX) workbook. Each line of the PDF becomes a row, and text separated by a wide gap goes into the next column, so most simple tables land in proper columns. Numbers are saved as numbers.',
+    faq: [
+      ['Will my table come out perfect?', 'Tables with clear gaps between columns usually do. Tables with merged cells, wrapped text or no space between columns may need some fixing in Excel.'],
+      ['Can I get all pages in one sheet?', 'Yes. Choose "All pages in one sheet". By default every page gets its own sheet.'],
+    ]},
+  'pdf-repair': {
+    about: 'Try to fix a damaged PDF that will not open or shows errors. NEXORA first rebuilds the structure of the file, which keeps text and pictures. If that is not possible, it rebuilds the PDF from every page it can still read.',
+    faq: [
+      ['Can every PDF be repaired?', 'No. If too much of the file is missing or broken, no readable pages can be found and NEXORA tells you so.'],
+      ['Why can I not select text in my repaired PDF?', 'When the structure could not be rebuilt, the readable pages were saved as pictures. The message under the result tells you which kind of repair was done.'],
+    ]},
+  'docx-to-rtf': {
+    about: 'Turn Word (DOCX) documents into RTF (Rich Text Format), which almost every word processor can open. Text, line breaks, bold, italic and underline are kept, and Urdu text stays right-to-left.',
+    faq: [
+      ['Are pictures and tables copied?', 'No. Only the text and its bold, italic and underline styles are copied.'],
+      ['Can I convert old .doc files?', 'No. Only DOCX files are supported.'],
+    ]},
+  'rtf-to-docx': {
+    about: 'Turn RTF documents into Word (DOCX). Text, paragraphs, bold, italic and underline are kept, including Urdu and other languages.',
+    faq: [
+      ['Is the page layout kept?', 'No. Margins, columns, pictures and tables are not copied. Choose the font and size the new document should use.'],
+    ]},
+  'odt-to-docx': {
+    about: 'Turn OpenDocument text files (ODT, made by LibreOffice or OpenOffice) into Word (DOCX). The text, paragraphs, headings and tabs are kept.',
+    faq: [
+      ['Is the formatting kept?', 'No. Bold, colours, pictures and page layout are not copied; only the text and its paragraphs are.'],
+    ]},
+  'html-to-pdf': {
+    about: 'Turn a saved web page (an HTML file) into a PDF with its text in reading order. Headings, paragraphs and lists keep their own lines, and code such as scripts and styles is left out.',
+    faq: [
+      ['Does the PDF look like the web page?', 'No. The text is kept, but pictures, colours and the page design are not. Save a web page as HTML first, then choose that file here.'],
+      ['Can I paste a web address?', 'No. NEXORA does not go online to fetch pages; choose an HTML file that is on your device.'],
+    ]},
+  'protect-pdf': {
+    about: 'Lock a PDF with a password using strong 256-bit AES encryption. Nobody can open the file without the password. You can also choose whether printing, copying text and editing are allowed.',
+    faq: [
+      ['What if I forget the password?', 'NEXORA does not save your password and cannot recover it. Keep a copy of the original file, or write the password down somewhere safe.'],
+      ['Do the printing and copying limits always work?', 'Most PDF apps respect them, but some apps ignore them. The password to open the file always works.'],
+      ['Is my password sent anywhere?', 'No. The PDF is locked on your device and the password is never stored or uploaded.'],
+    ]},
+  'unlock-pdf': {
+    about: 'Remove the password from a PDF when you know the password, so it opens without asking next time. Works with PDFs locked with 40-bit or 128-bit RC4, 128-bit AES and 256-bit AES.',
+    faq: [
+      ['Can NEXORA unlock a PDF without the password?', 'No. You must type the password of the PDF. NEXORA does not guess or break passwords.'],
+      ['Which password should I type?', 'Either the password that opens the file, or its owner password, works.'],
+    ]},
+  'pdf-to-pptx': {
+    about: 'Turn a PDF into a PowerPoint (PPTX) presentation with one slide per page. Each slide shows the page as a sharp picture, so the slides look exactly like the PDF. The slide size matches the first page.',
+    faq: [
+      ['Can I edit the text on the slides?', 'No. Each page is placed as a picture. You can add new text boxes on top of it in PowerPoint.'],
+      ['How do I make the file smaller?', 'Choose Normal picture quality, or convert only the pages you need.'],
+    ]},
+  'image-to-gif': {
+    about: 'Turn one picture into a GIF, or several pictures into an animated GIF that plays them in order. Choose how long each picture shows, how large the GIF is, and whether it repeats.',
+    faq: [
+      ['Why do my photos look slightly grainy?', 'A GIF can only show 256 colours per picture, so smooth colour changes in photos get small steps. Graphics, logos and screenshots look clean.'],
+      ['Can I change the order of the pictures?', 'Yes. The pictures play in the order of the list, which you can change before making the GIF.'],
+    ]},
+  'ocr-image': {
+    about: 'Read the text in a photo, screenshot or scan and save it as a TXT file you can copy and edit. Works on your device for English and Urdu text, without uploading the picture.',
+    faq: [
+      ['How do I get the best result?', 'Use a sharp, well-lit picture with the text straight. Choose the language of the text. Rotate the picture first if the text is sideways.'],
+      ['Can it read handwriting?', 'Printed text works best. Neat handwriting is sometimes read, but often with mistakes.'],
+      ['Why does it take a moment to start?', 'The text reader is loaded the first time you use it. After that it starts faster.'],
+    ]},
+  'ocr-pdf': {
+    about: 'Make a scanned PDF searchable. NEXORA reads the text on each page and hides it behind the page, so the pages look exactly the same but the text can be found, selected and copied. Works for English and Urdu.',
+    faq: [
+      ['Will my PDF look different?', 'No. The pages stay the same; only invisible text is added behind them.'],
+      ['Which pages are read?', 'All pages, or the ones you choose. Pages that already have text are skipped unless you turn that option off.'],
+      ['Can I also get the text as a file?', 'Yes. Turn on "Also save the text as a TXT file".'],
+    ]},
 };
 </script>
+<script>window.NX_NO_OCR = true;</script>
 <script>/* NEXORA shared app: runs as the web app and inside the Android APK (WebView).
    All conversion happens on the device. Libraries: pdf-lib, PDF.js, fflate. */
 (() => {
@@ -1226,6 +1313,7 @@ const F = {
   area: (k, label, ph, x) => ({type: 'area', k, label, def: '', ph, ...x}),
   rng: (k, label, def, min, max, unit, x) => ({type: 'rng', k, label, def, min, max, unit, ...x}),
   chk: (k, label, def, x) => ({type: 'chk', k, label, def, ...x}),
+  pw: (k, label, ph, x) => ({type: 'pw', k, label, def: '', ph, ...x}), // never stored
   file: (k, label, accept, x) => ({type: 'file', k, label, accept, def: null, ...x}),
 };
 const IMG_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'];
@@ -1409,7 +1497,7 @@ const TOOLS = [
         out += (ctx.o.marks ? `--- Page ${i} ---\n` : '') + t.trim() + '\n\n';
       }
       doc.destroy();
-      const note = chars ? '' : 'No text was found in this PDF. It may be a scanned (photo) PDF, which needs OCR. NEXORA does not have OCR yet.';
+      const note = chars ? '' : 'No text was found in this PDF. It may be a scanned (photo) PDF: use the OCR PDF tool to read it.';
       return {outs: [{blob: new Blob([out], {type: 'text/plain;charset=utf-8'}), name: `${base(f.name)}.txt`}], text: out, note};
     }},
   {id: 'pdf-metadata', cat: 'pdf', icon: 'info', name: 'PDF metadata viewer', desc: 'See PDF details: title, author, pages, size', ...PDF_IN, fields: [], btn: 'Show metadata',
@@ -1709,7 +1797,13 @@ function docxText(bytes, name) {
 }
 function makeDocx(text, o, title) {
   const font = ['Calibri', 'Arial', 'Times New Roman', 'Courier New'][o.font || 0], sz = [10, 11, 12, 14][o.size ?? 1] * 2;
-  const paras = String(text).replace(/\r\n?/g, '\n').split('\n').map(line => {
+  const runXml = (r, rtl) => {
+    const pr = (r.b ? '<w:b/>' : '') + (r.i ? '<w:i/>' : '') + (r.u ? '<w:u w:val="single"/>' : '') + (rtl ? '<w:rtl/>' : ''), rp = pr ? `<w:rPr>${pr}</w:rPr>` : '';
+    return r.t.split(/(\t|\n)/).map(seg => seg === '\t' ? `<w:r>${rp}<w:tab/></w:r>` : seg === '\n' ? `<w:r>${rp}<w:br/></w:r>` : seg ? `<w:r>${rp}<w:t xml:space="preserve">${xmlEsc(seg)}</w:t></w:r>` : '').join('');
+  };
+  const paras = Array.isArray(text) ? text.map(runs => { const rtl = isRtl(runs.map(r => r.t).join('')); return `<w:p>${rtl ? '<w:pPr><w:bidi/></w:pPr>' : ''}${runs.map(r => runXml(r, rtl)).join('')}</w:p>`; }).join('')
+  : String(text).replace(/\r\n?/g, '\n').split('\n').map(line => {
+    if (line === '\f') return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     const rtl = isRtl(line), rp = rtl ? '<w:rPr><w:rtl/></w:rPr>' : '';
     const runs = line.split('\t').map((seg, i) => (i ? '<w:r><w:tab/></w:r>' : '') + (seg ? `<w:r>${rp}<w:t xml:space="preserve">${xmlEsc(seg)}</w:t></w:r>` : '')).join('');
     return `<w:p>${rtl ? '<w:pPr><w:bidi/></w:pPr>' : ''}${runs}</w:p>`;
@@ -2214,6 +2308,683 @@ TOOLS.push(
     }},
 );
 
+// =========================================================== PHASE 3 (part 1)
+// Compress, repair and convert PDFs (to Word and Excel), and more document formats. All on the device.
+
+// Text of a PDF page as lines: pdf.js items grouped by their baseline, left to right.
+async function pdfLines(page) {
+  const tc = await page.getTextContent(), rows = [];
+  for (const it of tc.items) {
+    if (!it.str || !it.str.trim()) continue; // pdf.js fills gaps with space items; the gaps themselves mark spaces and columns
+    const x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10;
+    let r = rows.find(q => Math.abs(q.y - y) < Math.max(q.h, h) * 0.5);
+    if (!r) rows.push(r = {y, h, items: []});
+    r.items.push({x, w: it.width || 0, s: it.str, h});
+  }
+  rows.sort((a, b) => b.y - a.y);
+  rows.forEach(r => r.items.sort((a, b) => a.x - b.x));
+  return rows;
+}
+function rowText(r) {
+  let s = '', end = null;
+  for (const it of r.items) {
+    if (end !== null && it.x - end > it.h * 0.15 && !/\s$/.test(s) && !/^\s/.test(it.s)) s += ' ';
+    s += it.s; end = it.x + it.w;
+  }
+  return s.replace(/\s+$/, '');
+}
+// A wide gap between pieces of text on one line starts a new cell; cells line up into columns by where they start.
+function rowCells(r) {
+  const cells = []; let cur = null, end = null;
+  for (const it of r.items) {
+    const gap = end === null ? Infinity : it.x - end;
+    if (!cur || gap > Math.max(it.h * 1.2, 8)) cells.push(cur = {x: it.x, s: it.s});
+    else cur.s += (gap > it.h * 0.15 && !/\s$/.test(cur.s) && !/^\s/.test(it.s) ? ' ' : '') + it.s;
+    end = it.x + it.w;
+  }
+  return cells.map(c => ({x: c.x, s: c.s.trim()})).filter(c => c.s);
+}
+function tableOf(rows) {
+  const all = rows.map(rowCells), xs = all.flat().map(c => c.x).sort((a, b) => a - b), cols = [];
+  for (const x of xs) if (!cols.length || x - cols[cols.length - 1] > 12) cols.push(x);
+  return all.filter(c => c.length).map(cells => {
+    const row = [];
+    for (const c of cells) { let k = 0; for (let j = 0; j < cols.length; j++) if (cols[j] <= c.x + 6) k = j; while (row[k] !== undefined) k++; row[k] = c.s; }
+    return Array.from(row, v => v === undefined ? '' : /^-?\d+(\.\d+)?$/.test(v) ? +v : v);
+  });
+}
+const NO_TEXT = 'No text was found in this PDF. It may be a scanned (photo) PDF: use the OCR PDF tool first.';
+const pageList = (o, n) => String(o.pages || '').trim() ? parseRanges(o.pages, n) : [...Array(n).keys()];
+
+// Word runs (bold, italic, underline) from a DOCX, paragraph by paragraph.
+function docxRuns(bytes, name) {
+  const z = unzip(bytes, name, f => f.name === 'word/document.xml');
+  if (!z['word/document.xml']) fail(`"${name}" does not look like a valid DOCX (old .doc files are not supported).`);
+  const body = byLocal(parseXml(fromU8(z['word/document.xml'])), 'body')[0], paras = [];
+  if (!body) return paras;
+  for (const p of byLocal(body, 'p')) {
+    const runs = [];
+    for (const r of byLocal(p, 'r')) {
+      const pr = byLocal(r, 'rPr')[0], tag = n => pr && byLocal(pr, n)[0];
+      const on = n => { const e = tag(n); return !!e && !['0', 'false', 'none'].includes(e.getAttribute('w:val')); };
+      let t = '';
+      for (const c of r.childNodes) { if (c.nodeType !== 1) continue; const n = c.localName; if (n === 't') t += c.textContent; else if (n === 'tab') t += '\t'; else if (n === 'br' || n === 'cr') t += '\n'; }
+      if (t) runs.push({t, b: on('b'), i: on('i'), u: on('u')});
+    }
+    paras.push(runs);
+  }
+  return paras;
+}
+const rtfEsc = s => Array.from(s).map(ch => {
+  const c = ch.codePointAt(0);
+  if (ch === '\\' || ch === '{' || ch === '}') return '\\' + ch;
+  if (ch === '\t') return '\\tab ';
+  if (ch === '\n') return '\\line ';
+  if (c < 128) return ch;
+  if (c < 0x10000) return `\\u${c > 32767 ? c - 65536 : c}?`;
+  const h = 0xD800 + ((c - 0x10000) >> 10), l = 0xDC00 + ((c - 0x10000) & 1023);
+  return `\\u${h - 65536}?\\u${l - 65536}?`;
+}).join('');
+function makeRtf(paras) {
+  return '{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1{\\fonttbl{\\f0\\fswiss Calibri;}}\\f0\\fs22\n'
+    + paras.map(runs => (isRtl(runs.map(r => r.t).join('')) ? '\\pard\\rtlpar ' : '\\pard ')
+      + runs.map(r => `{${r.b ? '\\b ' : ''}${r.i ? '\\i ' : ''}${r.u ? '\\ul ' : ''}${rtfEsc(r.t)}}`).join('') + '\\par\n').join('') + '}';
+}
+// Reads the text of an RTF file, keeping bold, italic and underline.
+function rtfParse(s) {
+  if (!/^\s*\{\\rtf/.test(s)) fail('This file is not an RTF document.');
+  const paras = [[]], stack = [], DEST = new Set(['fonttbl', 'colortbl', 'stylesheet', 'info', 'pict', 'object', 'header', 'footer', 'headerl', 'headerr', 'headerf', 'footerl', 'footerr', 'footerf', 'footnote', 'fldinst', 'themedata', 'colorschememapping', 'latentstyles', 'datastore', 'xmlnstbl', 'listtable', 'listoverridetable', 'rsidtbl', 'generator', 'shppict', 'nonshppict', 'filetbl', 'revtbl', 'listtext', 'pntext']);
+  let st = {b: false, i: false, u: false, skip: false, uc: 1}, i = 0, skipN = 0, dec = new TextDecoder('windows-1252');
+  const add = t => {
+    if (st.skip || !t) return;
+    const p = paras[paras.length - 1], last = p[p.length - 1];
+    if (last && last.b === st.b && last.i === st.i && last.u === st.u) last.t += t; else p.push({t, b: st.b, i: st.i, u: st.u});
+  };
+  const para = () => { if (!st.skip) paras.push([]); };
+  const WORDS = {line: '\n', tab: '\t', cell: '\t', emdash: '—', endash: '–', bullet: '•', lquote: '‘', rquote: '’', ldblquote: '“', rdblquote: '”', emspace: ' ', enspace: ' '};
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === '{') { stack.push({...st}); i++; continue; }
+    if (ch === '}') { st = stack.pop() || st; i++; continue; }
+    if (ch === '\r' || ch === '\n') { i++; continue; }
+    if (ch !== '\\') { if (skipN) skipN--; else add(ch); i++; continue; }
+    const nx = s[i + 1];
+    if (nx === '\\' || nx === '{' || nx === '}') { if (skipN) skipN--; else add(nx); i += 2; continue; }
+    if (nx === "'") { const h = parseInt(s.substr(i + 2, 2), 16); if (skipN) skipN--; else if (!isNaN(h)) add(dec.decode(Uint8Array.of(h))); i += 4; continue; }
+    if (nx === '*') { st.skip = true; i += 2; continue; }
+    if (nx === '~') { add(' '); i += 2; continue; }
+    if (nx === '_') { add('-'); i += 2; continue; }
+    if (nx === '\n' || nx === '\r') { para(); i += 2; continue; }
+    const m = /^([a-zA-Z]+)(-?\d+)? ?/.exec(s.slice(i + 1, i + 48));
+    if (!m) { i += 2; continue; }
+    i += 1 + m[0].length;
+    const w = m[1], n = m[2] === undefined ? null : +m[2];
+    if (w === 'par' || w === 'sect' || w === 'row' || w === 'page') para();
+    else if (WORDS[w]) add(WORDS[w]);
+    else if (w === 'b') st.b = n !== 0; else if (w === 'i') st.i = n !== 0;
+    else if (w === 'ul') st.u = n !== 0; else if (w === 'ulnone') st.u = false;
+    else if (w === 'plain') st.b = st.i = st.u = false;
+    else if (w === 'u' && n !== null) { add(String.fromCharCode(n < 0 ? n + 65536 : n)); skipN = st.uc; }
+    else if (w === 'uc') st.uc = n ?? 1;
+    else if (w === 'ansicpg' && n) { try { dec = new TextDecoder('windows-' + n); } catch (e) {} }
+    else if (DEST.has(w)) st.skip = true;
+  }
+  while (paras.length > 1 && !paras[paras.length - 1].length) paras.pop();
+  return paras;
+}
+const runsText = paras => paras.map(r => r.map(x => x.t).join('')).join('\n');
+
+TOOLS.push(
+  {id: 'compress-pdf', cat: 'pdf', icon: 'compress', name: 'Compress PDF', desc: 'Make a PDF file smaller', kw: 'reduce size shrink', ...PDF_IN,
+    fields: [F.sel('level', 'Compression', ['Light: keeps text and quality', 'Strong: pages become images (smallest)'], 0),
+      F.sel('img', 'Image quality (Strong only)', ['Good (150 DPI)', 'Smaller (110 DPI)', 'Smallest (80 DPI)'], 0)],
+    run: async ctx => {
+      const f = ctx.files[0], bytes = new Uint8Array(await f.file.arrayBuffer()); let blob;
+      if (ctx.o.level === 0) {
+        ctx.progress(.3, 'Rebuilding the file');
+        const d = await plLoad(bytes); blob = pdfBlob(await d.save({useObjectStreams: true}));
+      } else {
+        const doc = await pjLoad(bytes), n = doc.numPages, dpi = [150, 110, 80][ctx.o.img], q = [.72, .62, .5][ctx.o.img], pages = [];
+        for (let i = 0; i < n; i++) {
+          ctx.progress(i / n, `Page ${i + 1} / ${n}`);
+          const vp = (await doc.getPage(i + 1)).getViewport({scale: 1}), c = await renderPage(doc, i, dpi / 72, '#ffffff');
+          const jpg = new Uint8Array(await (await encode(c, 'jpg', q)).arrayBuffer());
+          pages.push({jpg, w: c.width, h: c.height, pw: vp.width, ph: vp.height, dw: vp.width, dh: vp.height, x: 0, y: 0}); c.width = c.height = 0;
+        }
+        doc.destroy(); blob = buildImagePdf(pages);
+      }
+      const saved = f.file.size - blob.size;
+      if (saved <= 0) fail(ctx.o.level === 0 ? 'Light compression could not make this PDF smaller; it is already compact. Try Strong compression.' : 'Strong compression did not make this PDF smaller; it is already small.');
+      return {outs: [{blob, name: `${base(f.name)}_compressed.pdf`}],
+        note: `${human(f.file.size)} → ${human(blob.size)} (${Math.max(1, Math.round(saved / f.file.size * 100))}% smaller).` + (ctx.o.level === 1 ? ' The pages are now pictures, so the text cannot be selected or searched.' : '')};
+    }},
+  {id: 'pdf-to-word', cat: 'pdf', icon: 'doc', name: 'PDF to Word', desc: 'Turn the text of a PDF into an editable Word (DOCX) file', kw: 'docx doc editable', ...PDF_IN,
+    fields: [F.sel('font', 'Font', ['Calibri', 'Arial', 'Times New Roman', 'Courier New'], 0), F.sel('size', 'Size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1), PAGESTR],
+    run: async ctx => {
+      const f = ctx.files[0], doc = await pjLoad(new Uint8Array(await f.file.arrayBuffer())), n = doc.numPages, idx = pageList(ctx.o, n);
+      let text = '', chars = 0;
+      for (let k = 0; k < idx.length; k++) {
+        ctx.progress(k / idx.length, `Page ${idx[k] + 1} / ${n}`);
+        const rows = await pdfLines(await doc.getPage(idx[k] + 1)); let t = '', prev = null;
+        for (const r of rows) { if (prev && prev.y - r.y > Math.max(prev.h, r.h) * 1.9) t += '\n'; t += rowText(r) + '\n'; prev = r; }
+        chars += t.trim().length; text += (k ? '\f\n' : '') + t;
+      }
+      doc.destroy();
+      if (!chars) fail(NO_TEXT);
+      return {outs: [{blob: makeDocx(text.replace(/\n+$/, ''), ctx.o, base(f.name)), name: `${base(f.name)}.docx`}],
+        note: 'The text was copied line by line, one PDF page per Word page. Pictures, tables, fonts and exact layout are not copied, so check the document before you use it.'};
+    }},
+  {id: 'pdf-to-excel', cat: 'pdf', icon: 'sheet', name: 'PDF to Excel', desc: 'Put the text and tables of a PDF into an Excel (XLSX) sheet', kw: 'xlsx table spreadsheet', ...PDF_IN,
+    fields: [F.sel('sheets', 'Sheets', ['One sheet per page', 'All pages in one sheet'], 0), PAGESTR],
+    run: async ctx => {
+      const f = ctx.files[0], doc = await pjLoad(new Uint8Array(await f.file.arrayBuffer())), n = doc.numPages, idx = pageList(ctx.o, n);
+      const wb = XLSX.utils.book_new(), all = []; let cells = 0;
+      for (let k = 0; k < idx.length; k++) {
+        ctx.progress(k / idx.length, `Page ${idx[k] + 1} / ${n}`);
+        const t = tableOf(await pdfLines(await doc.getPage(idx[k] + 1)));
+        cells += t.flat().filter(v => v !== '').length;
+        if (ctx.o.sheets === 0) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(t.length ? t : [['']]), `Page ${idx[k] + 1}`);
+        else all.push(...t, []);
+      }
+      doc.destroy();
+      if (!cells) fail(NO_TEXT);
+      if (ctx.o.sheets === 1) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(all), 'PDF');
+      return {outs: [{blob: writeXlsx(wb), name: `${base(f.name)}.xlsx`}],
+        note: 'Each line of text became a row, and text after a wide gap went into the next column. Tables with merged cells or without clear gaps may need some fixing.'};
+    }},
+  {id: 'pdf-repair', cat: 'pdf', icon: 'check', name: 'Repair PDF', desc: 'Try to fix a damaged PDF that will not open', kw: 'fix broken corrupt recover', ...PDF_IN, fields: [],
+    run: async ctx => {
+      const f = ctx.files[0], bytes = new Uint8Array(await f.file.arrayBuffer());
+      try {
+        ctx.progress(.2, 'Rebuilding the file');
+        const d = await PDFLib.PDFDocument.load(bytes, {updateMetadata: false, throwOnInvalidObject: false});
+        if (!d.getPageCount()) throw new Error('no pages');
+        return {outs: [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_repaired.pdf`}], note: 'The structure of the PDF was rebuilt. Text, pictures and links are kept.'};
+      } catch (e) {
+        if (/encrypt/i.test((e && e.message) || '')) fail('This PDF is password-protected. NEXORA cannot repair protected PDFs.');
+      }
+      let doc;
+      try { doc = await pdfjsLib.getDocument({data: bytes.slice(0), isEvalSupported: false, stopAtErrors: false}).promise; }
+      catch (e) { fail(e && e.name === 'PasswordException' ? 'This PDF is password-protected. NEXORA cannot repair protected PDFs.' : 'This PDF is too damaged to repair. NEXORA could not find any readable pages in it.'); }
+      const n = doc.numPages, pages = [];
+      for (let i = 0; i < n; i++) {
+        ctx.progress(i / n, `Page ${i + 1} / ${n}`);
+        try {
+          const vp = (await doc.getPage(i + 1)).getViewport({scale: 1}), c = await renderPage(doc, i, 150 / 72, '#ffffff');
+          pages.push({jpg: new Uint8Array(await (await encode(c, 'jpg', .85)).arrayBuffer()), w: c.width, h: c.height, pw: vp.width, ph: vp.height, dw: vp.width, dh: vp.height, x: 0, y: 0}); c.width = c.height = 0;
+        } catch (e) {}
+      }
+      doc.destroy();
+      if (!pages.length) fail('This PDF is too damaged to repair. NEXORA could not find any readable pages in it.');
+      return {outs: [{blob: buildImagePdf(pages), name: `${base(f.name)}_repaired.pdf`}],
+        note: `The PDF was rebuilt from its readable pages (${pages.length} of ${n}) as pictures, so the text cannot be selected.`};
+    }},
+  {id: 'docx-to-rtf', cat: 'doc', icon: 'doc', name: 'DOCX to RTF', desc: 'Turn a Word (DOCX) file into RTF, keeping bold, italic and underline', kw: 'word rich text', exts: ['docx'], label: 'DOCX', multi: true, browse: 'Browse Word', fields: [],
+    run: async ctx => {
+      const outs = [];
+      for (let i = 0; i < ctx.files.length; i++) { const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name); outs.push({blob: new Blob([makeRtf(docxRuns(new Uint8Array(await f.file.arrayBuffer()), f.name))], {type: MIME.rtf}), name: `${base(f.name)}.rtf`}); }
+      return {outs, note: 'Text, line breaks, bold, italic and underline were kept. Pictures, tables and page layout are not copied.'};
+    }},
+  {id: 'rtf-to-docx', cat: 'doc', icon: 'doc', name: 'RTF to DOCX', desc: 'Turn an RTF document into Word (DOCX), keeping bold, italic and underline', kw: 'word rich text', exts: ['rtf'], label: 'RTF', multi: true, browse: 'Browse RTF',
+    fields: [F.sel('font', 'Font', ['Calibri', 'Arial', 'Times New Roman', 'Courier New'], 0), F.sel('size', 'Size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1)],
+    run: async ctx => {
+      const outs = []; let preview = '';
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const paras = rtfParse(new TextDecoder('latin1').decode(new Uint8Array(await f.file.arrayBuffer())));
+        if (!preview) preview = runsText(paras);
+        outs.push({blob: makeDocx(paras, ctx.o, base(f.name)), name: `${base(f.name)}.docx`});
+      }
+      return {outs, text: preview, note: 'Text, bold, italic and underline were kept. Pictures, tables and page layout are not copied.'};
+    }},
+  {id: 'odt-to-docx', cat: 'doc', icon: 'doc', name: 'ODT to DOCX', desc: 'Turn an OpenDocument text (ODT) file into Word (DOCX)', kw: 'libreoffice openoffice word', exts: ['odt'], label: 'ODT', multi: true, browse: 'Browse ODT',
+    fields: [F.sel('font', 'Font', ['Calibri', 'Arial', 'Times New Roman', 'Courier New'], 0), F.sel('size', 'Size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1)],
+    run: async ctx => {
+      const outs = []; let preview = '';
+      for (let i = 0; i < ctx.files.length; i++) {
+        const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
+        const t = odfText(new Uint8Array(await f.file.arrayBuffer()), f.name);
+        if (!preview) preview = t;
+        outs.push({blob: makeDocx(t.replace(/\n+$/, ''), ctx.o, base(f.name)), name: `${base(f.name)}.docx`});
+      }
+      return {outs, text: preview, note: 'The text, paragraphs and tabs were kept. Formatting, pictures and page layout are not copied.'};
+    }},
+  {id: 'html-to-pdf', cat: 'doc', icon: 'code', name: 'HTML to PDF', desc: 'Turn the text of a web page (HTML file) into a PDF', kw: 'web page htm', exts: ['html', 'htm'], label: 'HTML', browse: 'Browse HTML',
+    fields: [F.sel('page', 'Page size', ['A4', 'Letter'], 0), F.sel('size', 'Text size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1), F.chk('nums', 'Page numbers at the bottom', true)],
+    run: async ctx => {
+      const f = ctx.files[0], text = htmlText(await readText(f.file));
+      if (!text.trim()) fail('No text was found in this HTML file.');
+      const L = await textToPdf(text, ctx.o, base(f.name));
+      await renderOps(L.doc, L.M, L.pages, L.W, L.H, ctx.progress);
+      return {outs: [{blob: pdfBlob(await L.doc.save()), name: `${base(f.name)}.pdf`}],
+        note: 'The text of the page was kept in order. Pictures, colours and the page design are not copied.' + (L.M.latin ? '' : ' This text has letters such as Urdu or Hindi, so pages were saved as images (text cannot be selected).')};
+    }},
+);
+
+// ------------------------------------------------ PDF passwords (AES-256 lock, RC4/AES unlock)
+const cat = (...a) => { const r = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of a) { r.set(x, o); o += x.length; } return r; };
+const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const EMPTY = new Uint8Array(0), ZERO16 = new Uint8Array(16);
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const toHex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+function md5(d) {
+  const K = [], S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+  const n = ((d.length + 8 >> 6) + 1) * 64, m = new Uint8Array(n); m.set(d); m[d.length] = 0x80;
+  const bits = d.length * 8; for (let i = 0; i < 4; i++) m[n - 8 + i] = bits >>> 8 * i & 255; m[n - 4] = Math.floor(d.length / 536870912) & 255;
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  for (let o = 0; o < n; o += 64) {
+    const M = []; for (let i = 0; i < 16; i++) M[i] = m[o + i * 4] | m[o + i * 4 + 1] << 8 | m[o + i * 4 + 2] << 16 | m[o + i * 4 + 3] << 24;
+    let A = a0, B = b0, C = c0, D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F, g;
+      if (i < 16) { F = B & C | ~B & D; g = i; } else if (i < 32) { F = D & B | ~D & C; g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; } else { F = C ^ (B | ~D); g = 7 * i % 16; }
+      F = F + A + K[i] + M[g] | 0; A = D; D = C; C = B;
+      const s = S[(i >> 4) * 4 + i % 4]; B = B + (F << s | F >>> 32 - s) | 0;
+    }
+    a0 = a0 + A | 0; b0 = b0 + B | 0; c0 = c0 + C | 0; d0 = d0 + D | 0;
+  }
+  const r = new Uint8Array(16); [a0, b0, c0, d0].forEach((v, i) => { for (let j = 0; j < 4; j++) r[i * 4 + j] = v >>> 8 * j & 255; });
+  return r;
+}
+function rc4(key, data) {
+  const s = new Uint8Array(256).map((_, i) => i), out = new Uint8Array(data.length);
+  for (let i = 0, j = 0; i < 256; i++) { j = j + s[i] + key[i % key.length] & 255; const t = s[i]; s[i] = s[j]; s[j] = t; }
+  for (let k = 0, i = 0, j = 0; k < data.length; k++) { i = i + 1 & 255; j = j + s[i] & 255; const t = s[i]; s[i] = s[j]; s[j] = t; out[k] = data[k] ^ s[s[i] + s[j] & 255]; }
+  return out;
+}
+const sha = async (alg, b) => new Uint8Array(await crypto.subtle.digest(alg, b));
+async function aes(key, iv, data, enc, pad = true) {
+  const k = await crypto.subtle.importKey('raw', key, 'AES-CBC', false, ['encrypt', 'decrypt']);
+  if (enc) { const r = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-CBC', iv}, k, data)); return pad ? r : r.subarray(0, data.length); }
+  if (!pad) { // add one valid padding block so the browser accepts data that has none
+    const last = data.length ? data.subarray(data.length - 16) : iv;
+    data = cat(data, new Uint8Array(await crypto.subtle.encrypt({name: 'AES-CBC', iv: last}, k, new Uint8Array(16).fill(16))).subarray(0, 16));
+  }
+  return new Uint8Array(await crypto.subtle.decrypt({name: 'AES-CBC', iv}, k, data));
+}
+const PAD32 = Uint8Array.of(0x28, 0xBF, 0x4E, 0x5E, 0x4E, 0x75, 0x8A, 0x41, 0x64, 0x00, 0x4E, 0x56, 0xFF, 0xFA, 0x01, 0x08, 0x2E, 0x2E, 0x00, 0xB6, 0xD0, 0x68, 0x3E, 0x80, 0x2F, 0x0C, 0xA9, 0xFE, 0x64, 0x53, 0x69, 0x7A);
+const pwUtf8 = s => new TextEncoder().encode(String(s).normalize('NFKC')).subarray(0, 127);
+const pwLatin = s => Uint8Array.from(Array.from(String(s)).slice(0, 32), c => c.charCodeAt(0) & 255);
+// ISO 32000-2 hash (algorithm 2.B) used by 256-bit AES; revision 5 used plain SHA-256.
+async function hash2B(pw, salt, udata, r) {
+  let K = await sha('SHA-256', cat(pw, salt, udata));
+  if (r === 5) return K;
+  for (let round = 0; ; round++) {
+    const one = cat(pw, K, udata), K1 = new Uint8Array(one.length * 64);
+    for (let i = 0; i < 64; i++) K1.set(one, i * one.length);
+    const E = await aes(K.subarray(0, 16), K.subarray(16, 32), K1, true, false);
+    let m = 0; for (let i = 0; i < 16; i++) m += E[i];
+    K = await sha(['SHA-256', 'SHA-384', 'SHA-512'][m % 3], E);
+    if (round >= 63 && E[E.length - 1] <= round - 31) break;
+  }
+  return K.subarray(0, 32);
+}
+const pdfBytes = o => o && o.asBytes ? o.asBytes() : EMPTY;
+function readEncrypt(doc) {
+  const t = doc.context.trailerInfo; if (!t.Encrypt) return null;
+  const P = PDFLib, e = doc.context.lookup(t.Encrypt, P.PDFDict), get = n => e.get(P.PDFName.of(n)), num = n => { const v = get(n); return v instanceof P.PDFNumber ? v.asNumber() : undefined; };
+  const filt = get('Filter'); if (filt && filt.toString() !== '/Standard') fail('This PDF is locked with a certificate, not a password. NEXORA cannot unlock it.');
+  const V = num('V') || 0, R = num('R') || 2, cf = n => {
+    const name = get(n); if (!name || V < 4) return 'RC4';
+    if (name.toString() === '/Identity') return 'None';
+    const all = e.lookup(P.PDFName.of('CF')), d = all && all.lookup(name), m = d && d.get(P.PDFName.of('CFM'));
+    return !m ? 'None' : {'/V2': 'RC4', '/AESV2': 'AESV2', '/AESV3': 'AESV3'}[m.toString()] || 'None';
+  };
+  const em = get('EncryptMetadata'), ids = t.ID && doc.context.lookup(t.ID);
+  return {ref: t.Encrypt, V, R, len: (num('Length') || 40) / 8, O: pdfBytes(get('O')), U: pdfBytes(get('U')), OE: pdfBytes(get('OE')), UE: pdfBytes(get('UE')), P: num('P') | 0,
+    em: !(em && em.toString() === 'false'), stm: cf('StmF'), str: cf('StrF'), id0: ids && ids.get ? pdfBytes(ids.get(0)) : EMPTY};
+}
+async function fileKey(enc, pw) {
+  if (enc.R >= 5) {
+    const p = pwUtf8(pw), U = enc.U.subarray(0, 48), O = enc.O;
+    if (same(await hash2B(p, O.subarray(32, 40), U, enc.R), O.subarray(0, 32))) return aes(await hash2B(p, O.subarray(40, 48), U, enc.R), ZERO16, enc.OE, false, false);
+    if (same(await hash2B(p, U.subarray(32, 40), EMPTY, enc.R), U.subarray(0, 32))) return aes(await hash2B(p, U.subarray(40, 48), EMPTY, enc.R), ZERO16, enc.UE, false, false);
+    return null;
+  }
+  const n = enc.R === 2 ? 5 : enc.len, padPw = p => cat(p.subarray(0, 32), PAD32.subarray(0, 32 - Math.min(32, p.length)));
+  const pb = Uint8Array.of(enc.P & 255, enc.P >> 8 & 255, enc.P >> 16 & 255, enc.P >>> 24);
+  const userKey = up => { let k = md5(cat(padPw(up), enc.O, pb, enc.id0, enc.R >= 4 && !enc.em ? Uint8Array.of(255, 255, 255, 255) : EMPTY)); if (enc.R >= 3) for (let i = 0; i < 50; i++) k = md5(k.subarray(0, n)); return k.subarray(0, n); };
+  const xk = (k, i) => k.map(b => b ^ i);
+  const check = k => { if (enc.R === 2) return same(rc4(k, PAD32), enc.U.subarray(0, 32)); let x = rc4(k, md5(cat(PAD32, enc.id0))); for (let i = 1; i < 20; i++) x = rc4(xk(k, i), x); return same(x, enc.U.subarray(0, 16)); };
+  let k = userKey(pwLatin(pw)); if (check(k)) return k;
+  let ok = md5(padPw(pwLatin(pw))); if (enc.R >= 3) for (let i = 0; i < 50; i++) ok = md5(ok); ok = ok.subarray(0, n);
+  let up = enc.O; if (enc.R === 2) up = rc4(ok, up); else for (let i = 19; i >= 0; i--) up = rc4(xk(ok, i), up);
+  k = userKey(up); return check(k) ? k : null;
+}
+const refBytes = ref => Uint8Array.of(ref.objectNumber & 255, ref.objectNumber >> 8 & 255, ref.objectNumber >> 16 & 255, ref.generationNumber & 255, ref.generationNumber >> 8 & 255);
+async function decryptWith(key, data, ref, method) {
+  if (method === 'None') return data;
+  if (method === 'AESV3' || method === 'AESV2') {
+    const k = method === 'AESV3' ? key : md5(cat(key, refBytes(ref), Uint8Array.of(0x73, 0x41, 0x6C, 0x54))).subarray(0, Math.min(key.length + 5, 16));
+    if (data.length < 32 || data.length % 16) return data.length < 16 ? EMPTY : data;
+    try { return await aes(k, data.subarray(0, 16), data.subarray(16), false); } catch (e) { return aes(k, data.subarray(0, 16), data.subarray(16), false, false); }
+  }
+  return rc4(md5(cat(key, refBytes(ref))).subarray(0, Math.min(key.length + 5, 16)), data);
+}
+// Runs fn over every string and stream of the document's objects (not the Encrypt dictionary itself).
+// Strings of objects that were packed in object streams are plain already (their stream was encrypted).
+async function cryptObjects(doc, fn, skip, packed) {
+  const P = PDFLib, list = doc.context.enumerateIndirectObjects();
+  const visit = async (o, ref) => {
+    if (o instanceof P.PDFString || o instanceof P.PDFHexString) return P.PDFHexString.of(toHex(await fn(o.asBytes(), ref, 'str')));
+    if (o instanceof P.PDFDict) { for (const [k, v] of o.entries()) { const n = await visit(v, ref); if (n) o.set(k, n); } }
+    else if (o instanceof P.PDFArray) { for (let i = 0; i < o.size(); i++) { const n = await visit(o.get(i), ref); if (n) o.set(i, n); } }
+    return null;
+  };
+  for (let i = 0; i < list.length; i++) {
+    const [ref, obj] = list[i];
+    if (skip && ref === skip) continue;
+    if (obj instanceof P.PDFRawStream) {
+      const type = obj.dict.get(P.PDFName.of('Type'));
+      if (type && type.toString() === '/XRef') continue;
+      await visit(obj.dict, ref);
+      if (!(type && type.toString() === '/Metadata' && fn.keepMeta)) obj.contents = await fn(obj.contents, ref, 'stm');
+    } else if (!(packed && packed.has(ref.toString()))) await visit(obj, ref);
+    if (i % 200 === 199) await sleep0();
+  }
+}
+async function unlockPdf(bytes, pw) {
+  const P = PDFLib, OSP = P.PDFObjectStreamParser, PP = P.PDFParser.prototype, origFor = OSP.forStream, origHdr = PP.parseIndirectObjectHeader;
+  const held = new Map(); let last = null, swap = null;
+  PP.parseIndirectObjectHeader = function () { return last = origHdr.call(this); };
+  OSP.forStream = function (raw, tick) {
+    const k = last && last.toString();
+    if (swap) { if (swap.has(k)) raw.contents = swap.get(k); return origFor.call(this, raw, tick); }
+    held.set(k, {raw, ref: last}); return {parseIntoContext: async () => {}};
+  };
+  const opts = {ignoreEncryption: true, updateMetadata: false, throwOnInvalidObject: false};
+  try {
+    let doc;
+    try { doc = await P.PDFDocument.load(bytes, opts); } catch (e) { fail('The PDF could not be opened. The file is damaged or is not a PDF.'); }
+    const enc = readEncrypt(doc);
+    if (!enc) fail('This PDF has no password. It is already unlocked.');
+    if (enc.R > 6) fail('This PDF uses a kind of lock NEXORA cannot open.');
+    const key = await fileKey(enc, pw);
+    if (!key) fail(pw ? 'The password is wrong. Check it and try again. Passwords are case-sensitive.' : 'Type the password of this PDF first.');
+    const dec = (data, ref, kind) => decryptWith(key, data, ref, kind === 'str' ? enc.str : enc.stm);
+    dec.keepMeta = !enc.em;
+    let packed = null;
+    if (held.size) { // objects inside compressed object streams: decrypt those streams, then read the file again
+      const before = new Set(doc.context.enumerateIndirectObjects().map(([r]) => r.toString()));
+      swap = new Map(); for (const [k, {raw, ref}] of held) swap.set(k, await dec(raw.contents, ref, 'stm'));
+      doc = await P.PDFDocument.load(bytes, opts);
+      packed = new Set(doc.context.enumerateIndirectObjects().map(([r]) => r.toString()).filter(k => !before.has(k)));
+    }
+    await cryptObjects(doc, dec, enc.ref, packed);
+    doc.context.delete(enc.ref);
+    delete doc.context.trailerInfo.Encrypt;
+    return doc;
+  } finally { OSP.forStream = origFor; PP.parseIndirectObjectHeader = origHdr; }
+}
+async function lockPdf(doc, userPw, ownerPw, perm) {
+  const P = PDFLib, up = pwUtf8(userPw), op = pwUtf8(ownerPw), FK = rand(32);
+  const uvs = rand(8), uks = rand(8), U = cat(await hash2B(up, uvs, EMPTY, 6), uvs, uks);
+  const UE = await aes(await hash2B(up, uks, EMPTY, 6), ZERO16, FK, true, false);
+  const ovs = rand(8), oks = rand(8), O = cat(await hash2B(op, ovs, U, 6), ovs, oks);
+  const OE = await aes(await hash2B(op, oks, U, 6), ZERO16, FK, true, false);
+  const Pv = (0xFFFFF0C0 | perm | 512) | 0;
+  const perms = cat(Uint8Array.of(Pv & 255, Pv >> 8 & 255, Pv >> 16 & 255, Pv >>> 24, 255, 255, 255, 255, 0x54, 0x61, 0x64, 0x62), rand(4));
+  const Perms = await aes(FK, ZERO16, perms, true, false);
+  await cryptObjects(doc, async data => { const iv = rand(16); return cat(iv, await aes(FK, iv, data, true)); });
+  const ctx = doc.context, H = b => P.PDFHexString.of(toHex(b));
+  const dict = ctx.obj({Filter: 'Standard', V: 5, R: 6, Length: 256, P: Pv, EncryptMetadata: true, StmF: 'StdCF', StrF: 'StdCF',
+    CF: {StdCF: {Type: 'CryptFilter', AuthEvent: 'DocOpen', CFM: 'AESV3', Length: 32}}});
+  dict.set(P.PDFName.of('O'), H(O)); dict.set(P.PDFName.of('U'), H(U)); dict.set(P.PDFName.of('OE'), H(OE)); dict.set(P.PDFName.of('UE'), H(UE)); dict.set(P.PDFName.of('Perms'), H(Perms));
+  ctx.trailerInfo.Encrypt = ctx.register(dict);
+  const id = H(rand(16)); ctx.trailerInfo.ID = ctx.obj([id, id]);
+  return new Uint8Array(await doc.save({useObjectStreams: false, updateFieldAppearances: false}));
+}
+
+// ------------------------------------------------------ PDF to PowerPoint
+function makePptx(slides, sw, sh) {
+  const E = v => Math.round(v * 12700), cx = E(sw), cy = E(sh), z = {};
+  const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  const rels = list => `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([id, type, target]) => `<Relationship Id="${id}" Type="${type.startsWith('http') ? type : REL + type}" Target="${target}"/>`).join('')}</Relationships>`;
+  const grp = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+  const put = (k, v) => z[k] = typeof v === 'string' ? u8(v) : v;
+  put('[Content_Types].xml', `${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>${slides.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join('')}</Types>`);
+  put('_rels/.rels', rels([['rId1', 'officeDocument', 'ppt/presentation.xml'], ['rId2', 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', 'docProps/core.xml']]));
+  put('docProps/core.xml', `${X}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>NEXORA</dc:creator></cp:coreProperties>`);
+  put('ppt/presentation.xml', `${X}<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 3}"/>`).join('')}</p:sldIdLst><p:sldSz cx="${cx}" cy="${cy}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`);
+  put('ppt/_rels/presentation.xml.rels', rels([['rId1', 'slideMaster', 'slideMasters/slideMaster1.xml'], ['rId2', 'theme', 'theme/theme1.xml'], ...slides.map((_, i) => [`rId${i + 3}`, 'slide', `slides/slide${i + 1}.xml`])]));
+  put('ppt/slideMasters/slideMaster1.xml', `${X}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg><p:spTree>${grp}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>`);
+  put('ppt/slideMasters/_rels/slideMaster1.xml.rels', rels([['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml'], ['rId2', 'theme', '../theme/theme1.xml']]));
+  put('ppt/slideLayouts/slideLayout1.xml', `${X}<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>${grp}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`);
+  put('ppt/slideLayouts/_rels/slideLayout1.xml.rels', rels([['rId1', 'slideMaster', '../slideMasters/slideMaster1.xml']]));
+  const clr = (n, v) => `<a:${n}><a:srgbClr val="${v}"/></a:${n}>`, solid = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>', ln = w => `<a:ln w="${w}">${solid}</a:ln>`;
+  put('ppt/theme/theme1.xml', `${X}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="NEXORA"><a:themeElements><a:clrScheme name="NEXORA"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>${clr('dk2', '1F2328')}${clr('lt2', 'E7E9EC')}${clr('accent1', '5B6470')}${clr('accent2', '7D8794')}${clr('accent3', '9AA3AE')}${clr('accent4', '3E444C')}${clr('accent5', 'B8BEC6')}${clr('accent6', '2B3036')}${clr('hlink', '3E444C')}${clr('folHlink', '5B6470')}</a:clrScheme><a:fontScheme name="NEXORA"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="NEXORA"><a:fillStyleLst>${solid}${solid}${solid}</a:fillStyleLst><a:lnStyleLst>${ln(6350)}${ln(12700)}${ln(19050)}</a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst>${solid}${solid}${solid}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`);
+  slides.forEach((s, i) => {
+    const k = Math.min(cx / s.w, cy / s.h), w = Math.round(s.w * k), h = Math.round(s.h * k);
+    put(`ppt/media/image${i + 1}.jpeg`, s.jpg);
+    put(`ppt/slides/slide${i + 1}.xml`, `${X}<p:sld ${NS}><p:cSld><p:spTree>${grp}<p:pic><p:nvPicPr><p:cNvPr id="2" name="Page ${i + 1}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${(cx - w) >> 1}" y="${(cy - h) >> 1}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`);
+    put(`ppt/slides/_rels/slide${i + 1}.xml.rels`, rels([['rId1', 'slideLayout', '../slideLayouts/slideLayout1.xml'], ['rId2', 'image', `../media/image${i + 1}.jpeg`]]));
+  });
+  return new Blob([fflate.zipSync(z, {level: 6})], {type: MIME.pptx});
+}
+
+// ------------------------------------------------------------ GIF encoder
+// Median-cut palette (up to 255 colours plus one transparent), LZW-compressed frames.
+function gifPalette(px, n) {
+  const pts = [], step = Math.max(1, Math.floor(px.length / 4 / 60000));
+  for (let i = 0; i < px.length; i += 4 * step) if (px[i + 3] >= 128) pts.push((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+  if (!pts.length) pts.push(0);
+  const boxes = [pts];
+  while (boxes.length < n) {
+    let bi = -1, br = 0, bc = 0;
+    boxes.forEach((b, i) => { if (b.length < 2) return; for (let c = 0; c < 3; c++) { let lo = 255, hi = 0; for (const p of b) { const v = p >> (16 - 8 * c) & 255; if (v < lo) lo = v; if (v > hi) hi = v; } if (hi - lo > br) { br = hi - lo; bi = i; bc = c; } } });
+    if (bi < 0) break;
+    const sh = 16 - 8 * bc, b = boxes[bi].sort((x, y) => (x >> sh & 255) - (y >> sh & 255)), mid = b.length >> 1;
+    boxes.splice(bi, 1, b.slice(0, mid), b.slice(mid));
+  }
+  return boxes.map(b => { let r = 0, g = 0, bl = 0; for (const p of b) { r += p >> 16 & 255; g += p >> 8 & 255; bl += p & 255; } return [r / b.length | 0, g / b.length | 0, bl / b.length | 0]; });
+}
+function gifIndex(px, pal, trans) {
+  const cache = new Map(), idx = new Uint8Array(px.length / 4);
+  for (let i = 0, j = 0; j < idx.length; i += 4, j++) {
+    if (px[i + 3] < 128) { idx[j] = trans; continue; }
+    const key = (px[i] >> 2 << 12) | (px[i + 1] >> 2 << 6) | (px[i + 2] >> 2);
+    let k = cache.get(key);
+    if (k === undefined) { let bd = Infinity; for (let p = 0; p < pal.length; p++) { const dr = pal[p][0] - px[i], dg = pal[p][1] - px[i + 1], db = pal[p][2] - px[i + 2], d = 2 * dr * dr + 4 * dg * dg + 3 * db * db; if (d < bd) { bd = d; k = p; } } cache.set(key, k); }
+    idx[j] = k;
+  }
+  return idx;
+}
+function lzw(idx, minSize) {
+  const out = [], clear = 1 << minSize, eoi = clear + 1; let size = minSize + 1, next = eoi + 1, dict = new Map(), acc = 0, nb = 0;
+  const emit = c => { acc |= c << nb; nb += size; while (nb >= 8) { out.push(acc & 255); acc >>>= 8; nb -= 8; } };
+  emit(clear); let cur = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const k = idx[i], key = cur * 256 + k, f = dict.get(key);
+    if (f !== undefined) { cur = f; continue; }
+    emit(cur);
+    if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; }
+    else { emit(clear); dict = new Map(); size = minSize + 1; next = eoi + 1; }
+    cur = k;
+  }
+  emit(cur); emit(eoi); if (nb > 0) out.push(acc & 255);
+  return out;
+}
+function encodeGif(frames, w, h, delayCs, loop) {
+  const b = [], w16 = v => b.push(v & 255, v >> 8 & 255), str = s => b.push(...Array.from(s, c => c.charCodeAt(0)));
+  str('GIF89a'); w16(w); w16(h); b.push(0x70, 0, 0);
+  if (frames.length > 1) { b.push(0x21, 0xFF, 11); str('NETSCAPE2.0'); b.push(3, 1); w16(loop ? 0 : 1); b.push(0); }
+  for (const f of frames) {
+    const pal = gifPalette(f, 255), trans = pal.length, idx = gifIndex(f, pal, trans), hasT = idx.includes(trans);
+    b.push(0x21, 0xF9, 4, hasT ? 0x09 : 0x08); w16(frames.length > 1 ? delayCs : 0); b.push(hasT ? trans : 0, 0);
+    b.push(0x2C); w16(0); w16(0); w16(w); w16(h); b.push(0x87);
+    for (let i = 0; i < 256; i++) { const c = pal[i] || [0, 0, 0]; b.push(c[0], c[1], c[2]); }
+    b.push(8); const data = lzw(idx, 8);
+    for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); b.push(n); for (let j = 0; j < n; j++) b.push(data[i + j]); }
+    b.push(0);
+  }
+  b.push(0x3B);
+  return new Blob([new Uint8Array(b)], {type: 'image/gif'});
+}
+
+TOOLS.push(
+  {id: 'protect-pdf', cat: 'pdf', icon: 'lock', name: 'Protect PDF', desc: 'Lock a PDF with a password (256-bit AES)', kw: 'password encrypt secure lock', ...PDF_IN,
+    fields: [F.pw('pw', 'Password to open the PDF', 'Type a password'), F.pw('pw2', 'Type the password again', 'Same password again'),
+      F.chk('print', 'Allow printing', true), F.chk('copy', 'Allow copying text', true), F.chk('edit', 'Allow editing and comments', false)],
+    run: async ctx => {
+      const o = ctx.o, f = ctx.files[0];
+      if (!o.pw) fail('Type a password first.');
+      if (o.pw !== o.pw2) fail('The two passwords are not the same. Type them again.');
+      if (!window.crypto || !crypto.subtle) fail('This browser cannot lock PDFs. Open NEXORA in a newer browser.');
+      ctx.progress(.1, 'Reading the PDF');
+      const doc = await plLoad(new Uint8Array(await f.file.arrayBuffer()));
+      ctx.progress(.4, 'Locking');
+      const all = o.print && o.copy && o.edit, owner = all ? o.pw : toHex(rand(16));
+      const perm = (o.print ? 4 | 2048 : 0) | (o.copy ? 16 : 0) | (o.edit ? 8 | 32 | 256 | 1024 : 0);
+      const out = await lockPdf(doc, o.pw, owner, perm);
+      return {outs: [{blob: pdfBlob(out), name: `${base(f.name)}_protected.pdf`}],
+        note: 'Keep your password safe. NEXORA does not save it, and the PDF cannot be opened without it.' + (all ? '' : ' The limits you chose (printing, copying, editing) are respected by most PDF apps.')};
+    }},
+  {id: 'unlock-pdf', cat: 'pdf', icon: 'lock', name: 'Unlock PDF', desc: 'Remove the password from a PDF when you know the password', kw: 'password decrypt remove unlock', ...PDF_IN,
+    fields: [F.pw('pw', 'PDF password', 'Type the password of this PDF')],
+    run: async ctx => {
+      const f = ctx.files[0];
+      if (!window.crypto || !crypto.subtle) fail('This browser cannot unlock PDFs. Open NEXORA in a newer browser.');
+      ctx.progress(.2, 'Checking the password');
+      const doc = await unlockPdf(new Uint8Array(await f.file.arrayBuffer()), ctx.o.pw || '');
+      ctx.progress(.7, 'Saving');
+      const out = await doc.save({useObjectStreams: false, updateFieldAppearances: false});
+      let ok = false; try { const d = await pdfjsLib.getDocument({data: out.slice(0), isEvalSupported: false}).promise; ok = d.numPages > 0; d.destroy(); } catch (e) {}
+      if (!ok) fail('The password was right, but NEXORA could not rebuild this PDF without its lock.');
+      return {outs: [{blob: pdfBlob(out), name: `${base(f.name)}_unlocked.pdf`}], note: 'The password was removed. Anyone with this file can now open it.'};
+    }},
+  {id: 'pdf-to-pptx', cat: 'pdf', icon: 'swap', name: 'PDF to PowerPoint', desc: 'Turn each PDF page into a PowerPoint (PPTX) slide', kw: 'pptx ppt slides presentation powerpoint', ...PDF_IN,
+    fields: [F.sel('q', 'Picture quality', ['Normal (smaller file)', 'High', 'Very high (big file)'], 1), PAGESTR],
+    run: async ctx => {
+      const f = ctx.files[0], doc = await pjLoad(new Uint8Array(await f.file.arrayBuffer())), n = doc.numPages, idx = pageList(ctx.o, n), slides = [];
+      const dpi = [110, 150, 220][ctx.o.q], first = (await doc.getPage(idx[0] + 1)).getViewport({scale: 1});
+      for (let k = 0; k < idx.length; k++) {
+        ctx.progress(k / idx.length, `Page ${idx[k] + 1} / ${n}`);
+        const c = await renderPage(doc, idx[k], dpi / 72, '#ffffff');
+        slides.push({jpg: new Uint8Array(await (await encode(c, 'jpg', .88)).arrayBuffer()), w: c.width, h: c.height}); c.width = c.height = 0;
+      }
+      doc.destroy();
+      return {outs: [{blob: makePptx(slides, first.width, first.height), name: `${base(f.name)}.pptx`}],
+        note: 'Each page became one slide showing the page as a picture, so it looks the same as the PDF. The text on the slides cannot be edited.'};
+    }},
+  {id: 'image-to-gif', cat: 'image', icon: 'image', name: 'Images to GIF', desc: 'Turn one image into a GIF, or several images into an animated GIF', kw: 'png to gif jpg to gif animation animated', exts: IMG_EXTS, label: IMG_LABEL, multi: true, order: true,
+    fields: [F.sel('delay', 'Time per picture (animation)', ['0.2 seconds', '0.5 seconds', '1 second', '2 seconds'], 1), F.sel('size', 'Largest side', ['320 px', '480 px', '800 px', 'Keep size (up to 1200 px)'], 1), F.chk('loop', 'Play the animation again and again', true)],
+    run: async ctx => {
+      const n = ctx.files.length, max = [320, 480, 800, 1200][ctx.o.size], frames = [];
+      let W, H;
+      for (let i = 0; i < n; i++) {
+        ctx.progress(i / (n + 1), `Picture ${i + 1} / ${n}`);
+        const src = await decodeImage(ctx.files[i].file), [w, h] = dims(src);
+        if (!i) { const s = Math.min(1, max / Math.max(w, h)); W = Math.max(1, Math.round(w * s)); H = Math.max(1, Math.round(h * s)); }
+        const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', {willReadFrequently: true});
+        const k = Math.min(W / w, H / h); g.drawImage(src, (W - w * k) / 2, (H - h * k) / 2, w * k, h * k);
+        frames.push(g.getImageData(0, 0, W, H).data); if (src.close) src.close();
+        await sleep0();
+      }
+      ctx.progress(n / (n + 1), 'Making the GIF');
+      const blob = encodeGif(frames, W, H, [20, 50, 100, 200][ctx.o.delay], ctx.o.loop);
+      return {outs: [{blob, name: n > 1 ? `NEXORA_${stamp()}.gif` : `${base(ctx.files[0].name)}.gif`}],
+        note: (n > 1 ? `Animated GIF with ${n} pictures, ${W} × ${H} px.` : `GIF, ${W} × ${H} px.`) + ' A GIF can show at most 256 colours, so photos may look slightly grainy.'};
+    }},
+);
+
+// ---------------------------------------------------------------- OCR (Tesseract, on the device)
+// The engine and the language files are read by this page and handed to the worker, so the worker itself loads nothing.
+const OCR_LANG = F.sel('lang', 'Language of the text', ['English', 'Urdu', 'English and Urdu'], 0);
+const OCR_CODES = [['eng'], ['urd'], ['eng', 'urd']];
+let ocrBase = null;
+const getBytes = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return new Uint8Array(await r.arrayBuffer()); };
+function ocrEngine() {
+  // language files end in .gz.bin because the APK packer unpacks and renames files that end in .gz
+  if (!ocrBase) ocrBase = (async () => {
+    const simd = WebAssembly.validate(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11));
+    const txt = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.text(); };
+    if (!window.Tesseract) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/ocr/tesseract.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const [core, worker] = await Promise.all([txt(`vendor/ocr/tesseract-core-${simd ? 'simd-' : ''}lstm.wasm.js`), txt('vendor/ocr/worker.min.js')]);
+    // tesseract.js 7.0.0 passes a language object's data instead of its code to the engine; use the code
+    const BUG = 'return"string"==typeof t?t:t.data}))', fixed = worker.replace(BUG, 'return"string"==typeof t?t:t.code}))');
+    if (fixed === worker) throw new Error('worker');
+    return {url: URL.createObjectURL(new Blob([core, '\n;\n', fixed], {type: 'text/javascript'})), langs: {}};
+  })().catch(e => { ocrBase = null; throw e; });
+  return ocrBase;
+}
+async function ocrWorker(lang, onProgress) {
+  if (typeof WebAssembly !== 'object') fail('This browser cannot run the text reader. Open NEXORA in a newer browser.');
+  let eng;
+  try {
+    eng = await ocrEngine();
+    for (const c of OCR_CODES[lang]) if (!eng.langs[c]) eng.langs[c] = await getBytes(`vendor/ocr/lang/${c}.traineddata.gz.bin`);
+  } catch (e) { fail('The text reader could not be loaded. Check your connection and try again.'); }
+  try {
+    return await new Promise((ok, no) => {
+      const t = setTimeout(() => no(new Error('timeout')), 120000);
+      Tesseract.createWorker(OCR_CODES[lang].map(c => ({code: c, data: eng.langs[c].slice()})), 1, {
+        workerPath: eng.url, workerBlobURL: false, cacheMethod: 'none', gzip: true, errorHandler: e => { clearTimeout(t); no(e); },
+        logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress || 0); }}).then(w => { clearTimeout(t); ok(w); }, e => { clearTimeout(t); no(e); });
+    });
+  } catch (e) { fail('The text reader could not start on this device.'); }
+}
+// Draws an image or canvas upright and large enough for reading; small pictures are enlarged.
+function ocrCanvas(src, rot) {
+  const [w, h] = dims(src), m = Math.max(w, h), s = m < 1200 ? Math.min(3, 1800 / m) : Math.min(1, 4000 / m);
+  return draw(src, {w: w * s, h: h * s, rot: rot || 0, bg: '#ffffff'});
+}
+
+TOOLS.push(
+  {id: 'ocr-image', cat: 'image', icon: 'scan', name: 'Image to text (OCR)', desc: 'Read the text in a photo or scan and save it as a TXT file', kw: 'ocr scan photo picture text recognize read extract', exts: IMG_EXTS, label: IMG_LABEL, multi: true, rot: true,
+    fields: [OCR_LANG],
+    run: async ctx => {
+      const n = ctx.files.length, outs = []; let all = '', found = 0, k = 0;
+      ctx.progress(0, 'Starting the text reader');
+      const w = await ocrWorker(ctx.o.lang, p => ctx.progress((k + p) / n, `Reading picture ${k + 1} / ${n}`));
+      try {
+        for (; k < n; k++) {
+          const it = ctx.files[k], src = await decodeImage(it.file), c = ocrCanvas(src, it.rot); if (src.close) src.close();
+          ctx.progress(k / n, `Reading picture ${k + 1} / ${n}`);
+          const t = ((await w.recognize(c)).data.text || '').replace(/[ \t]+\n/g, '\n').trim(); c.width = c.height = 0;
+          if (t) found++;
+          all += (n > 1 ? `--- ${it.name} ---\n` : '') + t + '\n\n';
+          outs.push({blob: textBlob(t + '\n'), name: `${base(it.name)}.txt`});
+        }
+      } finally { await w.terminate(); }
+      if (!found) fail('No text was found. Use a sharp, well-lit picture, and choose the right language.');
+      return {outs, text: all.trim() + '\n', note: found < n ? `No text was found in ${n - found} of the ${n} pictures.` : 'Check the text before you use it: reading can make mistakes, especially with handwriting or blurry photos.'};
+    }},
+  {id: 'ocr-pdf', cat: 'pdf', icon: 'scan', name: 'OCR PDF', desc: 'Make a scanned PDF searchable, so its text can be found, selected and copied', kw: 'ocr scan scanned searchable text recognize', ...PDF_IN,
+    fields: [OCR_LANG, F.chk('skip', 'Skip pages that already have text', true), F.chk('txt', 'Also save the text as a TXT file', false), PAGESTR],
+    run: async ctx => {
+      const f = ctx.files[0], bytes = new Uint8Array(await f.file.arrayBuffer()), out = await plLoad(bytes), doc = await pjLoad(bytes);
+      const n = doc.numPages, idx = pageList(ctx.o, n); let text = '', done = 0, k = 0;
+      ctx.progress(0, 'Starting the text reader');
+      const w = await ocrWorker(ctx.o.lang, p => ctx.progress((k + p) / idx.length, `Reading page ${idx[k] + 1} / ${n}`));
+      try {
+        for (; k < idx.length; k++) {
+          const i = idx[k], page = await doc.getPage(i + 1);
+          ctx.progress(k / idx.length, `Reading page ${i + 1} / ${n}`);
+          const old = (await page.getTextContent()).items.map(x => x.str).join(' ').trim();
+          if (ctx.o.skip && old.replace(/\s/g, '').length >= 50) { text += `--- Page ${i + 1} ---\n${old}\n\n`; continue; }  // short stamps such as "Scanned with CamScanner" do not count
+          const c = await renderPage(doc, i, 300 / 72, '#ffffff');
+          const {data} = await w.recognize(c, {pdfTitle: base(f.name), pdfTextOnly: true}, {text: true, pdf: true}); c.width = c.height = 0;
+          text += `--- Page ${i + 1} ---\n${(data.text || '').trim()}\n\n`;
+          if (!(data.text || '').trim()) continue;
+          const layer = await PDFLib.PDFDocument.load(new Uint8Array(data.pdf)), [emb] = await out.embedPdf(layer, [0]);
+          const pg = out.getPage(i), box = pg.getCropBox(), rot = ((pg.getRotation().angle % 360) + 360) % 360;
+          const W = rot % 180 ? box.height : box.width, H = rot % 180 ? box.width : box.height;
+          const at = {0: [box.x, box.y], 90: [box.x + box.width, box.y], 180: [box.x + box.width, box.y + box.height], 270: [box.x, box.y + box.height]}[rot] || [box.x, box.y];
+          pg.drawPage(emb, {x: at[0], y: at[1], width: W, height: H, rotate: PDFLib.degrees(rot)});
+          done++;
+        }
+      } finally { await w.terminate(); doc.destroy(); }
+      if (!done) fail(ctx.o.skip && text.trim() ? 'These pages already have text, so they can be searched already. Turn off "Skip pages that already have text" to read them again.' : 'No text was found. The scan may be too blurry, or the language may be wrong.');
+      const outs = [{blob: pdfBlob(await out.save()), name: `${base(f.name)}_searchable.pdf`}];
+      if (ctx.o.txt) outs.push({blob: textBlob(text), name: `${base(f.name)}.txt`});
+      return {outs, text, note: `Text was added to ${done} page${done === 1 ? '' : 's'}. The pages look exactly the same; the text is hidden behind them so you can search, select and copy it. Reading can make mistakes, so check important text.`};
+    }},
+);
+
+if (window.NX_NO_OCR) for (let i = TOOLS.length - 1; i >= 0; i--) if (/^ocr-/.test(TOOLS[i].id)) TOOLS.splice(i, 1);
 const TOOL = Object.fromEntries(TOOLS.map(t => [t.id, t]));
 const CATS = [['pdf', 'PDF tools'], ['image', 'Image tools'], ['excel', 'Excel & spreadsheet tools'], ['doc', 'Word & document tools'], ['util', 'Utilities']];
 const POPULAR = ['image-to-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-jpg', 'image-compressor', 'xlsx-to-pdf'];
@@ -2257,7 +3028,7 @@ function loadOpts(t) {
     else if (fld.type === 'num' || fld.type === 'rng') { v = parseFloat(v); o[fld.k] = isFinite(v) ? v : fld.def; }
     else if (fld.type === 'chk') o[fld.k] = v === null ? fld.def : v === '1';
     else if (fld.type === 'txt') o[fld.k] = v ?? fld.def;
-    else if (fld.type === 'area') o[fld.k] = '';
+    else if (fld.type === 'area' || fld.type === 'pw') o[fld.k] = '';
     else o[fld.k] = null;
   }
   return o;
@@ -2272,6 +3043,7 @@ function renderOpts(el, t, o, onChange) {
     if (f.type === 'rng') return `<label class="opt" for="${id}"><span>${esc(f.label)}<b>${o[f.k]}${f.unit || ''}</b></span><input type="range" id="${id}" data-k="${f.k}" min="${f.min}" max="${f.max}" value="${o[f.k]}"></label>`;
     if (f.type === 'num') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><input type="number" inputmode="numeric" id="${id}" data-k="${f.k}" min="${f.min}" max="${f.max}" value="${o[f.k]}"></label>`;
     if (f.type === 'txt') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><input type="text" id="${id}" data-k="${f.k}" value="${esc(o[f.k])}" placeholder="${esc(f.ph || '')}"></label>`;
+    if (f.type === 'pw') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><input type="password" id="${id}" data-k="${f.k}" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="${esc(f.ph || '')}"></label>`;
     if (f.type === 'area') return `<label class="opt" for="${id}"><span>${esc(f.label)}</span><textarea id="${id}" data-k="${f.k}" rows="7" placeholder="${esc(f.ph || '')}">${esc(o[f.k])}</textarea></label>`;
     if (f.type === 'chk') return `<label class="opt ck" for="${id}"><input type="checkbox" id="${id}" data-k="${f.k}"${o[f.k] ? ' checked' : ''}><span>${esc(f.label)}</span></label>`;
     return `<div class="opt"><span>${esc(f.label)}</span><div style="display:flex;gap:8px;align-items:center"><button class="btn sec sm" data-file="${f.k}">${ic('image')}Choose image</button><small class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o[f.k] ? esc(o[f.k].name) : 'No image'}</small></div></div>`;
@@ -2279,9 +3051,9 @@ function renderOpts(el, t, o, onChange) {
   el.oninput = el.onchange = e => {
     const k = e.target.dataset && e.target.dataset.k; if (!k) return;
     const f = t.fields.find(x => x.k === k), tg = e.target;
-    const v = f.type === 'chk' ? tg.checked : (f.type === 'txt' || f.type === 'area') ? tg.value : f.type === 'sel' ? parseInt(tg.value) : parseFloat(tg.value);
-    if (f.type !== 'txt' && f.type !== 'area' && f.type !== 'chk' && !isFinite(v)) return;
-    o[k] = v; if (f.type !== 'area') store(optKey(t, f), f.type === 'chk' ? (v ? '1' : '0') : String(v));
+    const v = f.type === 'chk' ? tg.checked : (f.type === 'txt' || f.type === 'area' || f.type === 'pw') ? tg.value : f.type === 'sel' ? parseInt(tg.value) : parseFloat(tg.value);
+    if (f.type !== 'txt' && f.type !== 'area' && f.type !== 'pw' && f.type !== 'chk' && !isFinite(v)) return;
+    o[k] = v; if (f.type !== 'area' && f.type !== 'pw') store(optKey(t, f), f.type === 'chk' ? (v ? '1' : '0') : String(v));
     if (f.type === 'rng') { const b = tg.closest('.opt').querySelector('b'); if (b) b.textContent = v + (f.unit || ''); }
     if (e.type === 'change' && (f.type === 'sel' || f.type === 'chk')) renderOpts(el, t, o, onChange);
     onChange && onChange(k);
@@ -2435,7 +3207,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.5') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.6') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -2646,7 +3418,8 @@ const BTN = {'image-to-pdf': 'Convert to PDF', 'jpg-to-pdf': 'Convert to PDF', '
   'extract-images-pdf': 'Extract images', 'xlsx-to-csv': 'Convert to CSV', 'csv-to-xlsx': 'Convert to XLSX', 'xls-to-xlsx': 'Convert to XLSX',
   'xlsx-to-pdf': 'Convert to PDF', 'csv-to-pdf': 'Convert to PDF', 'excel-to-json': 'Convert to JSON', 'json-to-excel': 'Convert to Excel',
   'xlsx-to-html': 'Convert to HTML', 'docx-to-txt': 'Convert to TXT', 'txt-to-docx': 'Convert to DOCX', 'txt-to-pdf': 'Convert to PDF',
-  'text-extractor': 'Extract text', 'zip-extractor': 'Extract files'};
+  'text-extractor': 'Extract text', 'zip-extractor': 'Extract files', 'compress-pdf': 'Compress PDF', 'pdf-to-word': 'Convert to Word',
+  'pdf-to-excel': 'Convert to Excel', 'pdf-repair': 'Repair PDF', 'docx-to-rtf': 'Convert to RTF', 'rtf-to-docx': 'Convert to DOCX', 'odt-to-docx': 'Convert to DOCX', 'html-to-pdf': 'Convert to PDF', 'protect-pdf': 'Protect PDF', 'unlock-pdf': 'Unlock PDF', 'pdf-to-pptx': 'Convert to PowerPoint', 'image-to-gif': 'Make GIF', 'ocr-image': 'Read text', 'ocr-pdf': 'Make searchable'};
 // ...and the "do it again" button after a result says the same job.
 const AGAIN = {'image-to-pdf': 'Convert more images', 'jpg-to-pdf': 'Convert more images', 'png-to-pdf': 'Convert more images',
   'merge-pdf': 'Merge more PDFs', 'split-pdf': 'Split another PDF', 'rotate-pdf': 'Rotate another PDF', 'delete-pages': 'Delete pages from another PDF',
@@ -2655,7 +3428,8 @@ const AGAIN = {'image-to-pdf': 'Convert more images', 'jpg-to-pdf': 'Convert mor
   'pdf-metadata': 'Check another PDF', 'image-converter': 'Convert more images', 'image-compressor': 'Compress more images', 'image-resizer': 'Resize more images',
   'image-cropper': 'Crop another image', 'image-rotator': 'Rotate more images', 'extract-images-pdf': 'Extract images from another PDF',
   'word-counter': 'Count words in another file', 'text-extractor': 'Extract text from another file', 'doc-metadata': 'Check another file',
-  'file-size-checker': 'Check more files', 'format-detector': 'Detect another file', 'zip-creator': 'Create another ZIP', 'zip-extractor': 'Extract another ZIP'};
+  'file-size-checker': 'Check more files', 'format-detector': 'Detect another file', 'zip-creator': 'Create another ZIP', 'zip-extractor': 'Extract another ZIP', 'compress-pdf': 'Compress another PDF',
+  'pdf-to-word': 'Convert another PDF', 'pdf-to-excel': 'Convert another PDF', 'pdf-repair': 'Repair another PDF', 'protect-pdf': 'Protect another PDF', 'unlock-pdf': 'Unlock another PDF', 'pdf-to-pptx': 'Convert another PDF', 'image-to-gif': 'Make another GIF', 'ocr-image': 'Read another image', 'ocr-pdf': 'OCR another PDF'};
 TOOLS.forEach(t => { t.again = AGAIN[t.id] || (/-to-(png|jpg|webp)$/.test(t.id) && t.cat === 'image' ? 'Convert more images' : 'Convert another file'); });
 TOOLS.forEach(t => { if (BTN[t.id]) t.btn = BTN[t.id]; else if (!t.btn && /-to-(png|jpg|webp)$/.test(t.id)) t.btn = 'Convert to ' + t.id.split('-to-')[1].toUpperCase(); });
 
