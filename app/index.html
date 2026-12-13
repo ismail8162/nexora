@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXORA</title>
+<meta name="claude:search" content="NEXORA is an all-in-one file conversion app in a dark titanium-silver style that works offline in the browser. PDF tools merge, split, rotate, delete, extract and reorder pages, add watermarks and page numbers, convert PDF to JPG or PNG, extract text and show metadata; image tools convert JPG, PNG, WEBP and BMP, compress, resize, crop and rotate images, and turn images into a PDF.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* NEXORA tokens: Titanium Silver. No blue / cyan / teal / purple. */
+:root{color-scheme:dark;--obs:#090B0F;--gra:#171A20;--panel:#1F232A;--steel:#343A43;--line:#2C3139;--sil:#C0C6CE;--plat:#F4F6F8;--mut:#9AA1AA;--dim:#5C636D;--r:14px;--head:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--gra);color:var(--plat);font:16px/1.55 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.08}
+h1{font-size:clamp(30px,4.6vw,46px);font-weight:700}
+h2{font-size:19px;font-weight:500}
+p{margin:0}
+.mut{color:var(--mut)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--plat);outline-offset:3px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+header{background:var(--obs);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand svg{width:36px;height:36px}
+.word{font:700 22px/1 var(--head);letter-spacing:.12em;background:linear-gradient(180deg,#F4F6F8,#C0C6CE 55%,#8A929C);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav.top{margin-left:auto;display:flex;gap:4px}
+nav a{display:flex;align-items:center;gap:8px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;padding:10px 14px;border-radius:12px;min-height:44px}
+nav a:hover{color:var(--plat)}
+nav a[aria-current]{color:var(--plat);background:var(--steel)}
+nav.bot{display:none}
+@media(max-width:760px){
+  nav.top{display:none}
+  nav.bot{display:flex;position:fixed;inset:auto 0 0 0;background:var(--obs);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+  nav.bot a{flex:1;flex-direction:column;gap:3px;font-size:12px;padding:6px 0;min-height:52px}
+  nav.bot a svg{padding:4px 17px;box-sizing:content-box;border-radius:15px}
+  nav.bot a[aria-current]{background:none}
+  nav.bot a[aria-current] svg{background:var(--steel)}
+  main{padding-bottom:84px}
+}
+main{padding-block:22px 48px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:var(--r);font-weight:600;font-size:15px;cursor:pointer;border:1px solid transparent;color:var(--plat);text-decoration:none;transition:filter .18s ease-out,border-color .18s ease-out;white-space:nowrap}
+.pri{background:linear-gradient(135deg,#F4F6F8,#C0C6CE 55%,#A3AAB3);color:var(--gra)}
+.pri:hover{filter:brightness(1.06)}
+.sec{background:var(--steel);border-color:rgba(192,198,206,.4)}
+.sec:hover{border-color:var(--sil)}
+.gho{background:none;border-color:rgba(192,198,206,.6)}
+.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.tile{width:48px;height:48px;border-radius:12px;background:var(--steel);display:grid;place-items:center;flex:none;color:var(--plat)}
+.ib{width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--sil);display:grid;place-items:center;cursor:pointer;padding:0;flex:none;text-decoration:none}
+.ib:hover:not(:disabled){background:var(--steel)}
+.ib:disabled{color:var(--dim);cursor:default}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:26px 2px 10px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin:30px 0 12px}
+.sh a{color:var(--sil);font-weight:600;font-size:14px;text-decoration:none;display:flex;align-items:center;gap:2px;padding:8px 0}
+.sh a svg{width:16px;height:16px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,#22262E,var(--obs) 70%);padding:clamp(22px,4vw,48px);overflow:hidden}
+.hero p{margin:12px 0 24px;color:var(--mut);max-width:46ch}
+.hero .art{position:relative;display:grid;place-items:center;min-height:220px}
+.hero .art svg{width:min(240px,70%);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.hero .art::before{content:"";position:absolute;inset:-40% -30% -40% 20%;background:linear-gradient(115deg,transparent 42%,rgba(244,246,248,.12) 48%,rgba(192,198,206,.05) 54%,transparent 60%)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .art{order:-1;min-height:130px}.hero .art svg{width:110px}.hero .btn{width:100%}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.tool{display:flex;align-items:center;gap:14px;padding:14px;text-decoration:none;color:inherit;transition:border-color .18s ease-out}
+.tool:hover{border-color:var(--sil)}
+.tool b{font:500 16px/1.25 var(--head);display:block}
+.tool span span{font-size:13.5px;color:var(--mut);display:block;margin-top:2px}
+.tool>svg:last-child{margin-left:auto;color:var(--mut)}
+.search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 14px;margin-top:18px;max-width:560px}
+.search input{flex:1;background:none;border:0;color:var(--plat);min-height:48px;font-size:16px;outline:0}
+.search:focus-within{border-color:var(--sil)}
+.list{display:grid;gap:8px}
+.file{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 12px}
+.file .t{flex:1}
+.file b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file small{font-size:13px;color:var(--mut)}
+.empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:30px 20px}
+
+.bar{display:flex;align-items:center;gap:4px;margin:-8px 0 6px}
+.bar h2{flex:1;text-align:center;font-size:20px}
+.tdesc{text-align:center;color:var(--mut);font-size:14px;margin:0 auto 18px;max-width:60ch}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:900px){.tl{grid-template-columns:1fr}}
+.side{position:sticky;top:16px}
+@media(max-width:900px){.side{position:static}}
+.drop{border:1.5px dashed rgba(192,198,206,.6);background:var(--obs);border-radius:16px;padding:32px 20px;text-align:center;display:grid;justify-items:center;gap:6px;cursor:pointer;transition:border-color .18s ease-out}
+.drop.over{border-color:var(--plat);background:#0E1116}
+.drop .c{width:64px;height:64px;border-radius:50%;background:var(--steel);display:grid;place-items:center;margin-bottom:8px}
+.drop .c svg{width:28px;height:28px}
+.drop .btn{margin-top:12px}
+.drop small{color:var(--mut);font-size:13px;margin-top:10px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.head h3{flex:1;font-size:18px;font-weight:500;min-width:140px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.acts .btn{padding:0 8px;min-height:44px}
+.hint{font-size:13px;color:var(--mut);margin:10px 2px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.it{display:flex;align-items:center;gap:10px;padding:8px}
+.num{width:30px;height:44px;border:0;background:none;color:var(--sil);font:700 17px var(--head);cursor:pointer;flex:none;padding:0}
+.th{width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--steel);flex:none;display:grid;place-items:center;color:var(--plat)}
+.th img{width:100%;height:100%;object-fit:cover;transition:transform .18s ease-out}
+.it .r{flex:1}
+.it .nm{font-size:14px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 4px}
+.it small{font-size:13px;color:var(--mut);padding:0 4px}
+.it .row{display:flex}
+@media(min-width:620px){.it .r{display:flex;align-items:center}.it .nm{flex:1}}
+
+/* page grid */
+.pbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pbar input{flex:1 1 140px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--obs);color:var(--plat);padding:0 10px;font-size:16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.pc{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;justify-items:center;cursor:pointer}
+.pc.sel{border-color:var(--plat)}
+.pc .pv{width:100%;aspect-ratio:3/4;background:var(--obs);border-radius:6px;display:grid;place-items:center;overflow:hidden;color:var(--dim);font:600 15px var(--head)}
+.pc .pv img{max-width:100%;max-height:100%;background:#fff}
+.pc span{font-size:13px;color:var(--mut)}
+.pc .ck{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--sil);background:rgba(9,11,15,.7);display:grid;place-items:center;color:var(--gra)}
+.pc.sel .ck{background:var(--plat);border-color:var(--plat)}
+.pc .ck svg{width:16px;height:16px;stroke-width:2.6;opacity:0}
+.pc.sel .ck svg{opacity:1}
+.pc .mv{display:flex;gap:2px}
+.pc .mv .ib{width:40px;height:40px}
+
+/* crop */
+.cropbox{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none;line-height:0}
+.cropbox img{max-width:100%;max-height:62vh;display:block}
+.crect{position:absolute;border:2px solid var(--plat);box-shadow:0 0 0 9999px rgba(9,11,15,.6);cursor:move}
+.crect i{position:absolute;width:26px;height:26px;background:var(--plat);border-radius:50%;border:3px solid var(--gra)}
+.crect i::after{content:"";position:absolute;inset:-12px}
+.crect i[data-h=nw]{left:-14px;top:-14px;cursor:nwse-resize}.crect i[data-h=ne]{right:-14px;top:-14px;cursor:nesw-resize}
+.crect i[data-h=sw]{left:-14px;bottom:-14px;cursor:nesw-resize}.crect i[data-h=se]{right:-14px;bottom:-14px;cursor:nwse-resize}
+.cropwrap{overflow:hidden;text-align:center;background:var(--obs);border-radius:16px;padding:14px;border:1px solid var(--line)}
+
+/* options */
+.opts{padding:4px 0}
+.opt{display:grid;gap:6px;padding:10px 14px}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt>span{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.opt>span b{color:var(--plat);font-weight:600}
+select,.opt input[type=text],.opt input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--gra);color:var(--plat);padding:0 10px;font-size:16px;width:100%}
+.opt input[type=range]{width:100%;accent-color:var(--sil);min-height:32px}
+.opt.ck{display:flex;align-items:center;gap:10px;cursor:pointer}
+.opt.ck input{width:22px;height:22px;accent-color:var(--sil);flex:none}
+.opt.ck>span{font-size:15px;color:var(--plat)}
+.conv{width:100%;min-height:56px;font-size:16px;margin-top:14px}
+@media(max-width:900px){.dock{position:sticky;bottom:0;background:var(--gra);padding:10px 0 12px;margin-top:8px;z-index:3}}
+@media(max-width:760px){.dock{bottom:76px}}
+
+.center{display:grid;justify-items:center;text-align:center;gap:8px;max-width:620px;margin:0 auto;padding-top:10px}
+.ring{width:190px;height:190px;margin-bottom:18px}
+.ring circle{fill:none;stroke-width:10}
+.ring text{font:700 40px var(--head);fill:var(--plat)}
+.badge{width:116px;height:116px;margin-bottom:12px}
+.center>.btn{width:100%}
+.outs{width:100%;text-align:left;margin:14px 0 4px}
+.outs .file .th{width:52px;height:52px}
+.outs .st{font-size:13px;color:var(--sil)}
+.msg{font-size:14px;color:var(--mut);min-height:20px}
+.msg a{color:var(--plat);font-weight:600}
+.pre{width:100%;text-align:left;background:var(--obs);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:320px;overflow:auto;white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;color:var(--plat);margin:0}
+.kv{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.kv td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.kv td:first-child{color:var(--mut);width:38%}
+.tblwrap{width:100%;overflow-x:auto}
+
+.ov{position:fixed;inset:0;background:rgba(9,11,15,.8);display:grid;place-items:center;padding:16px;z-index:9}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(380px,100%)}
+.box h3{font-size:19px;font-weight:500;margin-bottom:8px}
+.box p{color:var(--mut);font-size:15px;margin-bottom:16px;white-space:pre-line}
+.box input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--gra);color:var(--plat);padding:0 12px;font-size:16px;margin-bottom:16px}
+.box .b{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--plat);color:var(--gra);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:10;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.help{padding:16px;display:grid;gap:10px}
+.help div{display:flex;gap:12px}
+.help b{font:700 16px var(--head);color:var(--sil);width:14px;flex:none}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+footer .wrap{display:flex;align-items:center;gap:10px;min-height:60px;flex-wrap:wrap}
+footer svg{width:22px;height:22px}
+@media(max-width:760px){footer{display:none}}
+.android footer{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#home" aria-label="NEXORA home"><svg viewBox="0 0 100 100" class="lg" aria-hidden="true"></svg><span class="word">NEXORA</span></a>
+  <nav class="top" aria-label="Main"></nav>
+</div></header>
+
+<main class="wrap">
+  <section id="v-home">
+    <div class="hero">
+      <div>
+        <h1>Your file conversion hub</h1>
+        <p id="heroP">PDF aur images ko convert, merge, split aur edit karein. Sab kaam aap ke device par hota hai, file kahin upload nahi hoti.</p>
+        <a class="btn pri" href="#image-to-pdf" data-pick="image-to-pdf"><svg class="i" data-i="upload"></svg>Choose images</a>
+      </div>
+      <div class="art"><svg viewBox="0 0 100 100" class="lg" aria-hidden="true"></svg></div>
+    </div>
+    <div class="sh"><h2>Popular tools</h2><a href="#tools">View all<svg class="i" data-i="chevron"></svg></a></div>
+    <div class="grid" id="popular"></div>
+    <div id="recentWrap" hidden>
+      <div class="sh"><h2>Recent files</h2><a href="#files">See all<svg class="i" data-i="chevron"></svg></a></div>
+      <div class="list" id="recent"></div>
+    </div>
+  </section>
+
+  <section id="v-tools" hidden>
+    <h1>All tools</h1>
+    <p class="mut" id="toolsCount" style="margin-top:8px"></p>
+    <label class="search"><svg class="i" data-i="search"></svg><input id="q" type="search" placeholder="Tool dhoondein, jaise merge, jpg, compress" aria-label="Search tools"></label>
+    <div id="toolCats"></div>
+  </section>
+
+  <section id="v-files" hidden>
+    <h1>My files</h1>
+    <p class="mut" id="filesP" style="margin:8px 0 18px"></p>
+    <div class="list" id="allFiles"></div>
+  </section>
+
+  <section id="v-options" hidden>
+    <h1>Settings</h1>
+    <div class="lbl">Image to PDF: default options</div>
+    <div class="card opts" id="defOpts" style="max-width:560px"></div>
+    <div class="lbl">Help</div>
+    <div class="card help" style="max-width:560px">
+      <div><b>1</b><span>All tools mein se tool chunein, ya search karein.</span></div>
+      <div><b>2</b><span>File select karein (computer par page par drag bhi kar sakte hain), options set karein.</span></div>
+      <div><b>3</b><span>Convert now dabayen, phir Download. Kai files hon to ek ZIP mein bhi le sakte hain.</span></div>
+    </div>
+    <div class="lbl">About</div>
+    <div class="card" style="max-width:560px;padding:16px">
+      <div style="display:flex;align-items:center;gap:12px"><svg viewBox="0 0 100 100" class="lg" style="width:40px;height:40px" aria-hidden="true"></svg><div><span class="word" style="font-size:17px">NEXORA</span><br><small class="mut" id="ver"></small></div></div>
+      <p class="mut" style="margin-top:12px;font-size:14px">Saari conversion aap ke device par offline hoti hai. Aap ki files kisi server par nahi bheji jaatin. Open-source libraries: pdf-lib (MIT), PDF.js (Apache 2.0), fflate (MIT).</p>
+    </div>
+  </section>
+
+  <section id="v-tool" hidden>
+    <div id="tEdit">
+      <div class="bar"><button class="ib" id="backBtn" aria-label="Back"><svg class="i" data-i="back"></svg></button><h2 id="tTitle"></h2><a class="ib" href="#home" aria-label="Home"><svg class="i" data-i="home"></svg></a></div>
+      <p class="tdesc" id="tDesc"></p>
+      <input type="file" id="pick" hidden>
+      <div class="tl">
+        <div>
+          <div class="drop" id="drop" tabindex="0" role="button">
+            <div class="c"><svg class="i" data-i="upload"></svg></div>
+            <h2 id="dropH"></h2>
+            <p class="mut" id="dropP"></p>
+            <span class="btn pri"><svg class="i" data-i="files"></svg><span id="dropB">Browse files</span></span>
+            <small id="dropS"></small>
+          </div>
+          <div id="fileWrap" hidden>
+            <div class="head"><h3 id="fileHead"></h3><button class="btn sec sm" id="more"><svg class="i" data-i="plus"></svg><span id="moreT">Add more</span></button></div>
+            <div class="acts" id="listActs" hidden><button class="btn sec" id="sort"><svg class="i" data-i="sort"></svg>A→Z</button><button class="btn sec" id="rev"><svg class="i" data-i="reverse"></svg>Reverse</button><button class="btn sec" id="clr"><svg class="i" data-i="close"></svg>Clear</button></div>
+            <p class="hint" id="listHint" hidden>Upar/neeche arrows se order badlein. Number dabane se file ko kisi bhi number par bhej sakte hain.</p>
+            <ol id="list"></ol>
+          </div>
+          <div id="pagesWrap" hidden>
+            <div class="lbl" id="pagesLbl"></div>
+            <div class="pbar" id="pSelBar"><button class="btn sec sm" id="pAll">Sab chunein</button><button class="btn sec sm" id="pNone">Koi nahi</button><input id="pRange" placeholder="Jaise 1-3, 5, 8" aria-label="Page range"><button class="btn sec sm" id="pApply">Chunein</button></div>
+            <div class="pgrid" id="pgrid"></div>
+          </div>
+          <div id="cropWrap" hidden>
+            <div class="lbl">Crop area drag karein, konon (corners) se size badlein</div>
+            <div class="cropwrap"><div class="cropbox" id="cropBox"><img id="cropImg" alt="Image to crop"><div class="crect" id="crect"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+            <p class="hint" id="cropInfo"></p>
+          </div>
+        </div>
+        <div class="side">
+          <div class="lbl" style="margin-top:0">Conversion options</div>
+          <div class="card opts" id="optCard"></div>
+          <div class="dock"><button class="btn pri conv" id="make"><svg class="i" data-i="check"></svg><span>Convert now</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tProg" hidden>
+      <div class="bar"><span class="ib"></span><h2>Conversion progress</h2><span class="ib"></span></div>
+      <div class="center" role="status" aria-live="polite">
+        <svg class="ring" viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset="1" stop-color="#8A929C"/></linearGradient></defs><circle cx="100" cy="100" r="86" stroke="#343A43"/><circle id="arc" cx="100" cy="100" r="86" stroke="url(#rg)" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540.35" stroke-dashoffset="540.35"/><text id="pct" x="100" y="114" text-anchor="middle">0%</text></svg>
+        <h2 id="progH">Converting…</h2>
+        <p class="mut" id="progT"></p>
+        <small class="mut">Yeh screen band na karein.</small>
+      </div>
+    </div>
+
+    <div id="tDone" hidden>
+      <div class="bar"><button class="ib" id="doneBack" aria-label="Back"><svg class="i" data-i="back"></svg></button><h2>Conversion complete</h2><a class="ib" href="#home" aria-label="Home"><svg class="i" data-i="home"></svg></a></div>
+      <div class="center">
+        <svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="bgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".55" stop-color="#C0C6CE"/><stop offset="1" stop-color="#7D858F"/></linearGradient></defs><circle cx="60" cy="60" r="57" fill="none" stroke="rgba(192,198,206,.35)" stroke-width="2"/><circle cx="60" cy="60" r="48" fill="url(#bgd)"/><path d="M40 62l13.5 13.5L81 46" fill="none" stroke="#171A20" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h1 style="font-size:28px" id="doneH">Your file is ready!</h1>
+        <p class="mut" id="doneP"></p>
+        <div class="outs list" id="outs"></div>
+        <div id="extra" style="width:100%"></div>
+        <button class="btn pri" id="zipAll" hidden><svg class="i" data-i="download"></svg>Sab ek ZIP mein download karein</button>
+        <p class="msg" id="saveMsg"></p>
+        <button class="btn gho" id="again"><svg class="i" data-i="plus"></svg>Convert another</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><svg viewBox="0 0 100 100" class="lg" aria-hidden="true"></svg><span>NEXORA · Convert · Manage · Transform</span></div></footer>
+<nav class="bot" aria-label="Main"></nav>
+
+<div class="ov" id="dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><input id="dIn" type="number" inputmode="numeric" hidden><div class="b"><button class="btn sec" id="dNo">Cancel</button><button class="btn pri" id="dYes">OK</button></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/fflate.min.js"></script>
+<script src="nexora.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+/* Bundled fonts (SIL OFL) so the app looks right offline (APK) */
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(fonts/Inter-Regular.ttf) format("truetype")}
+@font-face{font-family:"Inter";font-weight:600;font-display:swap;src:url(fonts/Inter-SemiBold.ttf) format("truetype")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/SpaceGrotesk-Medium.ttf) format("truetype")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/SpaceGrotesk-Bold.ttf) format("truetype")}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#171A20</item>
+        <item name="android:colorPrimaryDark">#090B0F</item>
+        <item name="android:colorAccent">#C0C6CE</item>
+        <item name="android:colorControlHighlight">#33C0C6CE</item>
+        <item name="android:textColorPrimary">#F4F6F8</item>
+        <item name="android:statusBarColor">#090B0F</item>
+        <item name="android:navigationBarColor">#090B0F</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:alertDialogTheme">@style/NexDialog</item>
+        <item name="android:windowSplashScreenBackground">#090B0F</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_fg</item>
+    </style>
+</resources>

@@ -1,0 +1,8 @@
+# Signing key: never publish (anyone with it could sign fake NEXORA updates)
+signing/
+*.jks
+*.keystore
+# Build output (APK goes to GitHub Releases instead)
+build/
+*.apk
+*.idsig
