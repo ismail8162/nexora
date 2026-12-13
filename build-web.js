@@ -12,8 +12,10 @@ const swap = (tag, rep) => { if (!html.includes(tag)) throw new Error('missing '
 swap('<link rel="stylesheet" href="fonts.css">', `<style>\n${css}</style>`);
 const worker = `<script type="text/plain" id="nx-pdf-worker">${safe(read('vendor/pdf.worker.min.js'))}</script>\n` +
   `<script>window.NX_WORKER_SRC = URL.createObjectURL(new Blob([document.getElementById('nx-pdf-worker').textContent], {type: 'text/javascript'}));</script>`;
-swap('<script src="vendor/pdf-lib.min.js"></script>', `${worker}\n<script>${safe(read('vendor/pdf-lib.min.js'))}</script>`);
-for (const f of ['vendor/pdf.min.js', 'vendor/fflate.min.js', 'vendor/xlsx.full.min.js', 'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'firebase-config.js', 'guides.js', 'nexora.js']) swap(`<script src="${f}"></script>`, `<script>${safe(read(f))}</script>`);
+// the libraries index.html loads later are inlined here, so the single file works offline
+const libs = ['vendor/pdf-lib.min.js', 'vendor/pdf.min.js', 'vendor/fflate.min.js', 'vendor/xlsx.full.min.js'].map(f => `<script>${safe(read(f))}</script>`).join('\n');
+swap('<script src="vendor/firebase-app-compat.js"></script>', `${worker}\n${libs}\n<script src="vendor/firebase-app-compat.js"></script>`);
+for (const f of ['vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'firebase-config.js', 'guides.js', 'nexora.js']) swap(`<script src="${f}"></script>`, `<script>${safe(read(f))}</script>`);
 fs.mkdirSync(path.join(__dirname, 'web'), {recursive: true});
 fs.writeFileSync(path.join(__dirname, 'web', 'index.html'), html);
 console.log('web/index.html ready:', Math.round(Buffer.byteLength(html) / 1024), 'KB');

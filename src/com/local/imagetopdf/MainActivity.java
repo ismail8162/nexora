@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
     /** The only hosts the page may reach: Firebase Authentication, for the optional account. */
     static final java.util.Set<String> AUTH_HOSTS = new java.util.HashSet<>(java.util.Arrays.asList(
-            "identitytoolkit.googleapis.com", "securetoken.googleapis.com"));
+            "identitytoolkit.googleapis.com", "securetoken.googleapis.com", "firestore.googleapis.com"));
     static final String BASE = "https://" + HOST + "/";
     private static final int REQ_PICK = 1, REQ_SAVE = 2;
 

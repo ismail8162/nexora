@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090B0F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="canonical" href="https://ismail8162.github.io/nexora/">
 <title>NEXORA – free PDF, image, Excel and document tools</title>
 <meta name="description" content="Free online tools to convert, merge, split and edit PDF, image, Excel and Word files. Everything runs on your device, and your files are never uploaded.">
 <meta name="claude:search" content="NEXORA is a free file conversion hub in a dark titanium-silver style, similar to online converters such as CloudConvert or iLovePDF, that runs entirely on the device. Drop any file on the home page to see every tool that can open it, or browse 45 PDF, image, Excel, Word and utility tools by category. Each tool page has a format pair header, a drop card with options, and a how-to guide with questions.">
@@ -294,6 +299,8 @@ footer .brand .word{font-size:19px}
 .dropc.over::after{border-color:var(--sil)}
 .dropc.over .c,.drop.over .c{transform:scale(1.12);background:var(--plat);color:var(--gra)}
 .dropc.over .c svg,.drop.over .c svg{animation-duration:.9s}
+.inst{display:grid;justify-items:center;gap:6px;margin-top:20px}.inst small{font-size:13px}
+.thero .fav{margin-top:16px}.fav.on svg{fill:currentColor}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.dropc .c svg,.drop .c svg,.dropc .c::before,.dropc .c::after,.drop .c::before,.drop .c::after{animation:none!important}.dropc.over,.drop.over{transform:none}}
 
 /* account */
@@ -371,9 +378,15 @@ footer .brand .word{font-size:19px}
       <li><svg class="i" data-i="check"></svg>All tools free</li>
       <li><svg class="i" data-i="phone"></svg>Android app</li>
     </ul>
+    <div class="inst" id="instWrap" hidden><button class="btn sec" id="instBtn"><svg class="i" data-i="download"></svg>Install the NEXORA app</button><small class="mut">Opens like an app and works without internet</small></div>
     <div id="hPick" hidden>
       <div class="sh"><h2 id="hPickH"></h2><button class="btn sec sm" id="hAgain"><svg class="i" data-i="files"></svg>Another file</button></div>
       <div class="grid" id="hTools"></div>
+    </div>
+
+    <div id="favWrap" class="sec2" hidden>
+      <h2>Your favourite tools</h2>
+      <div class="grid" id="favList"></div>
     </div>
 
     <div class="sec2">
@@ -462,6 +475,7 @@ footer .brand .word{font-size:19px}
         <p class="sub">You are logged in. Your files are still processed only on your device.</p>
         <div class="card accf">
           <div class="who"><span class="av" id="accAv"></span><div><b id="accMail"></b><small class="mut" id="accInfo"></small></div></div>
+          <p class="note" id="accSync" hidden></p>
           <p class="note" id="accMsg2" role="status" hidden></p>
           <div class="row2">
             <button class="btn sec" type="button" id="accVerify" hidden><svg class="i" data-i="check"></svg>Resend verification email</button>
@@ -509,14 +523,14 @@ footer .brand .word{font-size:19px}
       </ul>
       <p>This information never leaves your device. You can remove items from "My files" at any time, or clear it completely by clearing your browser's site data or the app's data.</p>
       <h2>Optional account</h2>
-      <p>You can use every NEXORA tool without an account. If you choose to sign up, your account is managed by Google Firebase Authentication. Firebase stores your email address, a securely hashed version of your password, and when the account was created and last used. We use this only to let you log in and manage your account. Your files are never linked to your account or uploaded.</p>
-      <p>While you are logged in, Firebase keeps a login token in your browser's or the app's storage so that you stay logged in. You can log out at any time, and you can delete your account from the Account page, which removes it from Firebase. Google's handling of this data is described in the <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy information</a>.</p>
+      <p>You can use every NEXORA tool without an account. If you choose to sign up, your account is managed by Google Firebase Authentication. Firebase stores your email address, a securely hashed version of your password, and when the account was created and last used. If you mark tools as favourites while logged in, the list of favourite tools and your theme choice (System, Light or Dark) are saved with your account in Google Cloud Firestore, so they appear on every device where you log in. We use this only to let you log in, manage your account and keep these preferences. Your files are never linked to your account or uploaded.</p>
+      <p>While you are logged in, Firebase keeps a login token in your browser's or the app's storage so that you stay logged in. You can log out at any time, and you can delete your account from the Account page, which removes it and its saved preferences from Firebase. Google's handling of this data is described in the <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy information</a>.</p>
       <h2>Cookies, analytics and advertising</h2>
       <p>NEXORA does not use cookies, analytics or tracking tools, and does not show advertising. If we add advertising or analytics in the future, we will update this policy before it starts, describe which services are used and what they collect, and ask for your consent where the law requires it.</p>
       <h2>Website hosting</h2>
       <p>The NEXORA website is hosted on GitHub Pages. When you visit it, GitHub may automatically log technical information such as your IP address and browser type for security and to run the service, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Privacy Statement</a>. This information is not shared with us.</p>
       <h2>Android app</h2>
-      <p>The NEXORA Android app uses the internet only for the optional account: it connects only to Google Firebase Authentication when you sign up, log in or manage your account. Every other connection is blocked inside the app, so your files are never sent over the internet. It only opens the files you choose and saves files where you choose.</p>
+      <p>The NEXORA Android app uses the internet only for the optional account: it connects only to Google Firebase (Authentication and Cloud Firestore) when you sign up, log in, manage your account or sync your favourite tools. Every other connection is blocked inside the app, so your files are never sent over the internet. It only opens the files you choose and saves files where you choose.</p>
       <h2>Contacting us</h2>
       <p>If you contact us by email or through GitHub, we receive only what you choose to send, such as your email address and message, and we use it only to reply to you. Please do not send private files or personal documents.</p>
       <h2>Children</h2>
@@ -597,6 +611,7 @@ footer .brand .word{font-size:19px}
         <h1 id="tTitle"></h1>
         <p class="tdesc" id="tDesc"></p>
         <div class="tpair" id="tPair"></div>
+        <button class="btn sec sm fav" id="favBtn" aria-pressed="false"><svg class="i" data-i="star"></svg><span id="favT">Add to favourites</span></button>
       </div>
       <input type="file" id="pick" hidden>
       <div class="card work">
@@ -676,10 +691,6 @@ footer .brand .word{font-size:19px}
 <div class="ov" id="dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><input id="dIn" type="number" inputmode="numeric" hidden><div class="b"><button class="btn sec" id="dNo">Cancel</button><button class="btn pri" id="dYes">OK</button></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="vendor/pdf-lib.min.js"></script>
-<script src="vendor/pdf.min.js"></script>
-<script src="vendor/fflate.min.js"></script>
-<script src="vendor/xlsx.full.min.js"></script>
 <script src="vendor/firebase-app-compat.js"></script>
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>

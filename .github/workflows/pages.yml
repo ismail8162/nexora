@@ -1,4 +1,4 @@
-# Publishes the NEXORA web app (app/ folder) to GitHub Pages on every push to main.
+# Publishes the NEXORA web app (app/ folder plus a page per tool, see build-pages.js) to GitHub Pages on every push to main.
 name: Deploy web app to GitHub Pages
 on:
   push:
@@ -20,8 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - run: node build-pages.js
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

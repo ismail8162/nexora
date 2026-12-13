@@ -20,9 +20,11 @@ Several output files can be downloaded together as one ZIP. Every tool page has 
 
 Settings has an Appearance option: System (default, follows the device), Light or Dark.
 
+The website can be installed as an app (Install button on the home page, or the browser's Install option) and then works without internet; `app/sw.js` is the service worker and `app/manifest.webmanifest` the app manifest. Every tool also has its own page (for example `/nexora/merge-pdf/`) and `sitemap.xml` lists them all; `build-pages.js` makes these when GitHub Pages deploys. The big libraries (pdf-lib, PDF.js, fflate, SheetJS) load just after the page appears, so it opens faster.
+
 ## Optional account
 
-People can sign up and log in with email and password, but every tool works without an account and the app never asks for one on start. Accounts use Firebase Authentication on the free Spark plan (project `nexora-4578c`); the web config is in `app/firebase-config.js` (these values are public by design). Only Firebase Auth is loaded, no Analytics. In the Android app the INTERNET permission exists only for this: the WebView blocks every request except `identitytoolkit.googleapis.com` and `securetoken.googleapis.com`, so files can never leave the phone.
+People can sign up and log in with email and password, but every tool works without an account and the app never asks for one on start. Accounts use Firebase Authentication on the free Spark plan (project `nexora-4578c`); the web config is in `app/firebase-config.js` (these values are public by design). Only Firebase Auth is loaded, no Analytics. Tools marked as favourites (and the theme) are saved on the device and, when logged in, in one Cloud Firestore document per user, `users/{uid}`, readable and writable only by that user. In the Android app the INTERNET permission exists only for this: the WebView blocks every request except `identitytoolkit.googleapis.com`, `securetoken.googleapis.com` and `firestore.googleapis.com`, so files can never leave the phone.
 
 ## Use it
 
