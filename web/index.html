@@ -2435,7 +2435,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.4') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.5') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -2647,6 +2647,16 @@ const BTN = {'image-to-pdf': 'Convert to PDF', 'jpg-to-pdf': 'Convert to PDF', '
   'xlsx-to-pdf': 'Convert to PDF', 'csv-to-pdf': 'Convert to PDF', 'excel-to-json': 'Convert to JSON', 'json-to-excel': 'Convert to Excel',
   'xlsx-to-html': 'Convert to HTML', 'docx-to-txt': 'Convert to TXT', 'txt-to-docx': 'Convert to DOCX', 'txt-to-pdf': 'Convert to PDF',
   'text-extractor': 'Extract text', 'zip-extractor': 'Extract files'};
+// ...and the "do it again" button after a result says the same job.
+const AGAIN = {'image-to-pdf': 'Convert more images', 'jpg-to-pdf': 'Convert more images', 'png-to-pdf': 'Convert more images',
+  'merge-pdf': 'Merge more PDFs', 'split-pdf': 'Split another PDF', 'rotate-pdf': 'Rotate another PDF', 'delete-pages': 'Delete pages from another PDF',
+  'extract-pages': 'Extract pages from another PDF', 'reorder-pages': 'Reorder another PDF', 'watermark-pdf': 'Watermark another PDF',
+  'page-numbers': 'Number another PDF', 'pdf-to-jpg': 'Convert another PDF', 'pdf-to-png': 'Convert another PDF', 'pdf-to-text': 'Extract text from another PDF',
+  'pdf-metadata': 'Check another PDF', 'image-converter': 'Convert more images', 'image-compressor': 'Compress more images', 'image-resizer': 'Resize more images',
+  'image-cropper': 'Crop another image', 'image-rotator': 'Rotate more images', 'extract-images-pdf': 'Extract images from another PDF',
+  'word-counter': 'Count words in another file', 'text-extractor': 'Extract text from another file', 'doc-metadata': 'Check another file',
+  'file-size-checker': 'Check more files', 'format-detector': 'Detect another file', 'zip-creator': 'Create another ZIP', 'zip-extractor': 'Extract another ZIP'};
+TOOLS.forEach(t => { t.again = AGAIN[t.id] || (/-to-(png|jpg|webp)$/.test(t.id) && t.cat === 'image' ? 'Convert more images' : 'Convert another file'); });
 TOOLS.forEach(t => { if (BTN[t.id]) t.btn = BTN[t.id]; else if (!t.btn && /-to-(png|jpg|webp)$/.test(t.id)) t.btn = 'Convert to ' + t.id.split('-to-')[1].toUpperCase(); });
 
 // ---------------------------------------- favourites (kept on the device, synced with the optional account)
@@ -2761,6 +2771,7 @@ function openTool(id) {
   $('dropS').textContent = t.exts.includes('*') ? 'Any file type works' : `Supported: ${t.label}`;
   const p = $('pick'); p.accept = t.exts.includes('*') ? '' : t.exts.map(e => '.' + e).join(',') + ',' + [...new Set(t.exts.map(e => MIME[e]).filter(Boolean))].join(','); p.multiple = !!t.multi;
   $('make').querySelector('span').textContent = t.btn || 'Convert now';
+  $('again').innerHTML = `${ic('plus')}${esc(t.again || 'Use this tool again')}`;
   renderOpts($('optCard'), t, opts, k => { if (k === 'aspect') resetCrop(); });
   showStage('edit'); renderTool(); renderFavs();
 }
