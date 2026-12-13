@@ -1380,7 +1380,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.7') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '3.8') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -1492,6 +1492,17 @@ function setAccMode(m) {
   $('accGo').textContent = up ? 'Create account' : 'Log in';
   accNote('accMsg', '');
 }
+const VERIFY_WAIT = 60;   // seconds Firebase needs between two verification emails
+const verifyLeft = () => { const t = +(recall('vsent_' + (fbUser && fbUser.uid)) || 0); return Math.max(0, Math.ceil(VERIFY_WAIT - (Date.now() - t) / 1000)); };
+let verifyTimer = 0;
+function renderVerify() {
+  const b = $('accVerify'); clearTimeout(verifyTimer);
+  if (!fbUser || fbUser.emailVerified) { b.hidden = true; return; }
+  b.hidden = false; const left = verifyLeft();
+  b.disabled = left > 0;
+  b.innerHTML = `${ic('check')}${left > 0 ? `Resend verification email (${left}s)` : 'Resend verification email'}`;
+  if (left > 0) verifyTimer = setTimeout(renderVerify, 1000);
+}
 function renderAccount() {
   const ok = !!fbInit();
   $('accNA').hidden = ok; $('accOut').hidden = !ok || !!fbUser; $('accIn').hidden = !ok || !fbUser;
@@ -1499,7 +1510,11 @@ function renderAccount() {
   $('accAv').textContent = initial(fbUser); $('accMail').textContent = fbUser.email || '';
   const made = fbUser.metadata && fbUser.metadata.creationTime ? new Date(fbUser.metadata.creationTime).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'}) : '';
   $('accInfo').textContent = (fbUser.emailVerified ? 'Email verified' : 'Email not verified yet') + (made ? ' · Member since ' + made : '');
-  $('accVerify').hidden = !!fbUser.emailVerified;
+  renderVerify();
+  if (!fbUser.emailVerified && !renderAccount.checking) {   // pick up a verification done in the email link
+    renderAccount.checking = true;
+    fbUser.reload().then(() => { fbUser = fbAuth.currentUser; if (fbUser && fbUser.emailVerified) renderAccount(); }).catch(() => {}).finally(() => { renderAccount.checking = false; });
+  }
 }
 async function accRun(btn, fn) {
   if (accBusy) return; accBusy = true; const t = btn.innerHTML; btn.disabled = true; btn.textContent = 'Please wait…';
@@ -1519,8 +1534,10 @@ $('accForm').onsubmit = e => {
     try {
       if (up) {
         const r = await fbAuth.createUserWithEmailAndPassword(email, pass);
-        try { await r.user.sendEmailVerification(); } catch (x) {}
-        toast('Account created. We sent you a verification email.');
+        let sent = false;
+        try { await r.user.sendEmailVerification(); sent = true; store('vsent_' + r.user.uid, Date.now()); } catch (x) {}
+        toast('Account created');
+        if (sent) setTimeout(() => accNote('accMsg2', `We sent a verification email to ${email}. Open the link in it to verify your account. If you do not see it, check your spam folder.`), 0);
       } else { await fbAuth.signInWithEmailAndPassword(email, pass); toast('Logged in'); }
       $('accPass').value = $('accPass2').value = ''; fbUser = fbAuth.currentUser; renderAcctBtn(); renderAccount();
     } catch (x) { accNote('accMsg', authMsg(x)); }
@@ -1537,9 +1554,10 @@ $('accForgot').onclick = () => {
 $('accReset').onclick = () => accRun($('accReset'), async () => {
   try { await fbAuth.sendPasswordResetEmail(fbUser.email); accNote('accMsg2', `We sent an email to ${fbUser.email} with a link to set a new password.`); } catch (x) { accNote('accMsg2', authMsg(x)); }
 });
-$('accVerify').onclick = () => accRun($('accVerify'), async () => {
-  try { await fbUser.sendEmailVerification(); accNote('accMsg2', `We sent a verification email to ${fbUser.email}. Open the link in it, then log in again.`); } catch (x) { accNote('accMsg2', authMsg(x)); }
-});
+$('accVerify').onclick = () => { if (verifyLeft() > 0) return; accRun($('accVerify'), async () => {
+  try { await fbUser.sendEmailVerification(); store('vsent_' + fbUser.uid, Date.now()); accNote('accMsg2', `We sent a new verification email to ${fbUser.email}. Open the link in it to verify your account. If you do not see it, check your spam folder.`); }
+  catch (x) { if (x && x.code === 'auth/too-many-requests') { store('vsent_' + fbUser.uid, Date.now()); accNote('accMsg2', 'A verification email was sent a moment ago. Check your inbox and spam folder, or try again in a minute.'); } else accNote('accMsg2', authMsg(x)); }
+}).then(renderVerify); };
 $('accOutBtn').onclick = () => accRun($('accOutBtn'), async () => { await fbAuth.signOut(); fbUser = null; accNote('accMsg2', ''); setAccMode('login'); renderAcctBtn(); renderAccount(); toast('Logged out'); });
 $('accDel').onclick = () => dialog('Delete your account?', `This permanently deletes the NEXORA account for ${fbUser.email}. It cannot be undone. Your files and the tools are not affected.`, {okText: 'Delete account', yes: () => accRun($('accDel'), async () => {
   try { await fbUser.delete(); fbUser = null; setAccMode('login'); renderAcctBtn(); renderAccount(); toast('Your account was deleted'); }
