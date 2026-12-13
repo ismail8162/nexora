@@ -1390,7 +1390,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.1') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.2') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -1489,7 +1489,7 @@ function renderAcctBtn() {
   const b = $('acctBtn'); if (!b) return;
   b.hidden = !fbAuth;
   if (fbUser) { b.innerHTML = `<span class="av">${esc(initial(fbUser))}</span><span>Account</span>`; b.setAttribute('aria-label', 'Account: ' + fbUser.email); }
-  else { b.innerHTML = `${ic('user')}<span>Log in</span>`; b.removeAttribute('aria-label'); }
+  else { b.innerHTML = `${ic('user')}<span>Log in</span>`; b.setAttribute('aria-label', 'Log in'); }
 }
 function accNote(id, m) { const el = $(id); el.textContent = m || ''; el.hidden = !m; }
 function setAccMode(m) {

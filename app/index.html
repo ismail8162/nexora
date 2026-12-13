@@ -299,7 +299,7 @@ footer .brand .word{font-size:19px}
 .dropc.over::after{border-color:var(--sil)}
 .dropc.over .c,.drop.over .c{transform:scale(1.12);background:var(--plat);color:var(--gra)}
 .dropc.over .c svg,.drop.over .c svg{animation-duration:.9s}
-#instTop{background:none;cursor:pointer;font:inherit;font-weight:600;margin-right:8px}@media(max-width:600px){#instTop span{display:none}#instTop{padding:0 10px}}
+#instTop{background:none;cursor:pointer;font:inherit;font-weight:600;margin-left:auto;margin-right:8px}@media(max-width:600px){#instTop .ia{display:none}#instTop{padding:0 12px 0 10px;margin-right:6px}#instTop svg{width:18px;height:18px}}@media(max-width:420px){#acctBtn span:not(.av){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#acctBtn{padding:0 9px}}
 .inst{display:grid;justify-items:center;gap:6px;margin-top:20px}.inst small{font-size:13px}
 .thero .fav{margin-top:16px}.fav.on svg{fill:currentColor}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.dropc .c svg,.drop .c svg,.dropc .c::before,.dropc .c::after,.drop .c::before,.drop .c::after{animation:none!important}.dropc.over,.drop.over{transform:none}}
@@ -356,7 +356,7 @@ footer .brand .word{font-size:19px}
 <header><div class="wrap">
   <a class="brand" href="#home" aria-label="NEXORA home"><svg viewBox="0 0 100 100" class="lg" aria-hidden="true"></svg><span class="word">NEXORA</span></a>
   <nav class="top" aria-label="Main"></nav>
-  <button class="acct" id="instTop" type="button" hidden><svg class="i" data-i="download"></svg><span>Install app</span></button>
+  <button class="acct" id="instTop" type="button" hidden><svg class="i" data-i="download"></svg><span>Install<span class="ia"> app</span></span></button>
   <a class="acct" id="acctBtn" href="#account"><svg class="i" data-i="user"></svg><span id="acctT">Log in</span></a>
 </div></header>
 
