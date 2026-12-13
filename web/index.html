@@ -2910,12 +2910,17 @@ function ocrEngine() {
   })().catch(e => { ocrBase = null; throw e; });
   return ocrBase;
 }
+// Where .bin files cannot be served (the claude.ai artifact), the same gzip data comes as base64 in lang/<code>.js.
+function ocrLangScript(c) {
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = `vendor/ocr/lang/${c}.js`; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+    .then(() => { const b = atob((window.NX_LANG || {})[c] || ''); if (!b) throw new Error(c); return Uint8Array.from(b, ch => ch.charCodeAt(0)); });
+}
 async function ocrWorker(lang, onProgress) {
   if (typeof WebAssembly !== 'object') fail('This browser cannot run the text reader. Open NEXORA in a newer browser.');
   let eng;
   try {
     eng = await ocrEngine();
-    for (const c of OCR_CODES[lang]) if (!eng.langs[c]) eng.langs[c] = await getBytes(`vendor/ocr/lang/${c}.traineddata.gz.bin`);
+    for (const c of OCR_CODES[lang]) if (!eng.langs[c]) eng.langs[c] = await getBytes(`vendor/ocr/lang/${c}.traineddata.gz.bin`).catch(() => ocrLangScript(c));
   } catch (e) { fail('The text reader could not be loaded. Check your connection and try again.'); }
   try {
     return await new Promise((ok, no) => {
