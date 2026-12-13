@@ -2435,7 +2435,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.2') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.3') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -2723,9 +2723,19 @@ function route() {
   if (isTool && v !== cur) openTool(v);
   else if (isTool && stage === 'done' && !result) showStage('edit');
   if (!isTool) cur = null;
+  if (v !== navNow) { navPrev = navNow; navNow = v; }
   scrollTo({top: 0});
 }
 addEventListener('hashchange', route);
+// Tapping the menu item or the account button of the page already open goes back to the page before it.
+let navNow = '', navPrev = '';
+document.addEventListener('click', e => {
+  const a = e.target.closest('header a[href^="#"], nav.top a[href^="#"], nav.bot a[href^="#"]');
+  if (!a || busy || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const to = a.getAttribute('href').slice(1) || 'home';
+  if (to !== navNow || !navPrev || navPrev === navNow) return;
+  e.preventDefault(); location.hash = navPrev;
+});
 
 function openTool(id) {
   const t = TOOL[id]; cur = id; opts = loadOpts(t); files = []; result = null; crop = null; resetPages();
