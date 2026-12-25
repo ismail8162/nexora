@@ -1,7 +1,7 @@
 // NEXORA service worker: makes the website installable and lets it open without internet.
 // Pages and app code: network first, so updates show at once; the cached copy is used offline.
 // Libraries, fonts and icons: cache first. Change CACHE whenever a file in vendor/ or fonts/ changes.
-const CACHE = 'nexora-4.8';
+const CACHE = 'nexora-4.9';
 // The OCR engine and language files (about 8 MB) are kept in their own cache, filled the first time OCR is used,
 // so a new release does not download them again. Change OCR_CACHE only when vendor/ocr/ changes.
 const OCR_CACHE = 'nexora-ocr-7.0.0';

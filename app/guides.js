@@ -4,7 +4,7 @@ window.NX_GUIDES = {
   'image-to-pdf': {
     about: 'Combine photos, scans and screenshots into one PDF, one image per page, in the order you choose. You can rotate any image before converting, and choose the page size, margin and image quality.',
     faq: [
-      ['Which page size should I choose?', 'A4 (auto) turns each page to portrait or landscape to match its image. "Same as image size" makes every page exactly as big as its image, with no white border. Letter is the usual paper size in the USA.'],
+      ['Which page size should I choose?', 'A4 (auto) turns each page to portrait or landscape to match its image. "Same shape as image" makes each page the same shape as its image, filled edge to edge. Letter is the usual paper size in the USA.'],
       ['Can I change the order of the pages?', 'Yes. Each image becomes one page in the order of the list. Move images with the up and down arrows, sort them A to Z, reverse the list, or tap an image\'s number to send it to another position.'],
       ['How do I make the PDF smaller?', 'Choose Medium or Low quality. The images are compressed more, which makes the file smaller but slightly less sharp.'],
     ]},

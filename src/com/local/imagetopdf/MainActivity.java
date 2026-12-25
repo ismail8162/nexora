@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setSupportZoom(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setMediaPlaybackRequiresUserGesture(true);
         web.addJavascriptInterface(new Bridge(), "NexoraAndroid");
         web.setWebViewClient(new Client());
@@ -551,7 +552,9 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 Intent s = new Intent(Intent.ACTION_SEND);
                 s.setType(mime);
-                s.putExtra(Intent.EXTRA_STREAM, Uri.parse(uri));
+                Uri u = Uri.parse(uri);
+                s.putExtra(Intent.EXTRA_STREAM, u);
+                s.setClipData(ClipData.newRawUri("", u));
                 s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
                     startActivity(Intent.createChooser(s, "Share"));
