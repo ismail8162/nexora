@@ -16,8 +16,15 @@ const worker = `<script type="text/plain" id="nx-pdf-worker">${safe(read('vendor
 const libs = ['vendor/pdf-lib.min.js', 'vendor/pdf.min.js', 'vendor/fflate.min.js', 'vendor/xlsx.full.min.js'].map(f => `<script>${safe(read(f))}</script>`).join('\n');
 swap('<script src="vendor/firebase-app-compat.js"></script>', `${worker}\n${libs}\n<script src="vendor/firebase-app-compat.js"></script>`);
 // the OCR engine (about 8 MB) is not packed into the single file, so the OCR tools are left out of it
-swap('<script src="nexora.js"></script>', '<script>window.NX_NO_OCR = true;</script>\n<script src="nexora.js"></script>');
-for (const f of ['vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'firebase-config.js', 'guides.js', 'nexora.js']) swap(`<script src="${f}"></script>`, `<script>${safe(read(f))}</script>`);
+swap('<script src="nexora.js"></script>', '<script>window.NX_NO_OCR = true; window.NX_SINGLE_FILE = true;</script>\n<script src="nexora.js"></script>');
+// one-file build: no manifest/icon files beside it, and no account (Firebase is not inlined)
+for (const tag of ['<link rel="manifest" href="manifest.webmanifest">\n', '<link rel="apple-touch-icon" href="icon-192.png">\n'])
+  if (html.includes(tag)) html = html.replace(tag, '');
+html = html.replace('<link rel="icon" type="image/png" href="icon-192.png">',
+  `<link rel="icon" type="image/png" href="data:image/png;base64,${fs.readFileSync(A('icon-192.png')).toString('base64')}">`);
+for (const f of ['guides.js', 'nexora.js']) swap(`<script src="${f}"></script>`, `<script>${safe(read(f))}</script>`);
+for (const f of ['vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'firebase-config.js'])
+  swap(`<script src="${f}"></script>`, '');
 fs.mkdirSync(path.join(__dirname, 'web'), {recursive: true});
 fs.writeFileSync(path.join(__dirname, 'web', 'index.html'), html);
 console.log('web/index.html ready:', Math.round(Buffer.byteLength(html) / 1024), 'KB');

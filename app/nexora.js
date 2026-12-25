@@ -47,8 +47,9 @@ function libs() {
 }
 
 // --------------------------------------------------------------- dialogs
-let onYes = null;
+let onYes = null, dlgReturn = null;
 function dialog(t, p, o = {}) {
+  dlgReturn = document.activeElement;
   $('dT').textContent = t; $('dP').textContent = p || ''; $('dP').hidden = !p;
   const inp = $('dIn'); inp.hidden = o.hint == null;
   if (o.hint != null) { inp.placeholder = o.hint; inp.value = o.val ?? ''; }
@@ -56,7 +57,15 @@ function dialog(t, p, o = {}) {
   $('dYes').textContent = o.okText || (o.yes ? 'OK' : 'Close');
   $('dlg').hidden = false; (o.hint != null ? inp : $('dYes')).focus(); if (o.hint != null) inp.select();
 }
-const closeDlg = () => { $('dlg').hidden = true; onYes = null; };
+const closeDlg = () => { $('dlg').hidden = true; onYes = null; if (dlgReturn && dlgReturn.isConnected) dlgReturn.focus(); dlgReturn = null; };
+$('dlg').addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const els = [...$('dlg').querySelectorAll('button:not([hidden]), input:not([hidden])')].filter(x => !x.disabled);
+  if (!els.length) return;
+  const first = els[0], last = els[els.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 $('dNo').onclick = closeDlg;
 $('dYes').onclick = () => { const f = onYes; closeDlg(); f && f($('dIn').value); };
 $('dIn').onkeydown = e => { if (e.key === 'Enter') $('dYes').click(); };
@@ -70,7 +79,7 @@ function parseRanges(s, n) {
     if (!m) fail(`"${part}" is not a valid range. Write it like this: 1-3, 5, 8`);
     const a = +m[1], b = m[2] === undefined ? a : (m[2] === '' ? n : +m[2]);
     if (a < 1 || b > n || a > b) fail(`"${part}" is out of range. This PDF has pages 1 to ${n}.`);
-    for (let i = a; i <= b; i++) out.push(i - 1);
+    for (let i = a; i <= b; i++) if (!out.includes(i - 1)) out.push(i - 1);
   }
   return out;
 }
@@ -187,7 +196,7 @@ const F = {
 const IMG_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'];
 const IMG_LABEL = 'JPG, PNG, WEBP, GIF, BMP' + (AND ? ' · HEIC (Android 9+)' : '');
 const PDF_IN = {exts: ['pdf'], label: 'PDF'};
-const PAGE_OPTS = F.sel('page', 'Page size', ['A4 (auto portrait / landscape)', 'A4 Portrait (always)', 'Letter (auto portrait / landscape)', 'Same as image size'], 0, {g: 1});
+const PAGE_OPTS = F.sel('page', 'Page size', ['A4 (auto portrait / landscape)', 'A4 Portrait (always)', 'Letter (auto portrait / landscape)', 'Same shape as image (full page)'], 0, {g: 1});
 const MARGIN_OPTS = F.sel('margin', 'Margin', ['No margin', 'Small margin', 'Large margin'], 1, {g: 1});
 const QUALITY_OPTS = F.sel('quality', 'Quality', ['High quality', 'Medium (smaller file)', 'Low (smallest file)'], 0, {g: 1});
 const DPI = F.sel('dpi', 'Resolution', ['72 DPI (smaller file)', '150 DPI (normal)', '300 DPI (print quality)'], 1);
@@ -204,20 +213,34 @@ function imgConv(id, name, inExts, inLabel, fmt, desc) {
     })};
 }
 async function perImage(ctx, fn) {
-  const outs = [];
+  const outs = [], bad = [];
   for (let i = 0; i < ctx.files.length; i++) {
     const f = ctx.files[i];
     ctx.progress(i / ctx.files.length, `Image ${i + 1} / ${ctx.files.length}`);
-    const src = await decodeImage(f.file);
-    const o = await fn(src, f);
-    if (src.close) src.close();
-    o.thumb = true; o.inSize = f.file.size;
-    outs.push(o);
+    try {
+      const src = await decodeImage(f.file);
+      let o;
+      try { o = await fn(src, f); } finally { if (src.close) src.close(); }
+      o.thumb = true; o.inSize = f.file.size;
+      if (extOf(f.name) === 'gif' && !o.note) o.note = 'Animated GIF: only the first picture was used';
+      outs.push(o);
+    } catch (e) { if (ctx.files.length === 1) throw e; bad.push(f.name); }
     await sleep0();
   }
-  return outs;
+  if (!outs.length) fail(`None of the files could be opened: ${bad.join(', ')}`);
+  return bad.length ? {outs, note: `${bad.length} file${bad.length > 1 ? 's were' : ' was'} skipped because ${bad.length > 1 ? 'they' : 'it'} could not be opened: ${bad.join(', ')}`} : outs;
 }
 
+function copyMeta(src, out) {
+  try {
+    if (src.getTitle()) out.setTitle(src.getTitle());
+    if (src.getAuthor()) out.setAuthor(src.getAuthor());
+    if (src.getSubject()) out.setSubject(src.getSubject());
+    if (src.getKeywords()) out.setKeywords(src.getKeywords().split(/[,;]/).map(x => x.trim()).filter(Boolean));
+    if (src.getCreator()) out.setCreator(src.getCreator());
+  } catch (e) {}
+  return out;
+}
 const TOOLS = [
   // ------------------------------------------------------------------ PDF
   {id: 'image-to-pdf', cat: 'pdf', icon: 'image', name: 'Image to PDF', desc: 'Combine images into one PDF, in the order you choose', exts: IMG_EXTS, label: IMG_LABEL, multi: true, order: true, rot: true,
@@ -233,6 +256,7 @@ const TOOLS = [
         ctx.progress(i / ctx.files.length, `File ${i + 1} / ${ctx.files.length}`);
         let src; try { src = await plLoad(await ctx.files[i].file.arrayBuffer()); } catch (e) { fail(`"${ctx.files[i].name}": ${e.message}`); }
         (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
+        if (!i) copyMeta(src, out);
       }
       return [{blob: pdfBlob(await out.save()), name: `NEXORA_merged_${stamp()}.pdf`}];
     }},
@@ -245,12 +269,12 @@ const TOOLS = [
       let groups;
       if (o.mode === 0) groups = [...Array(n).keys()].map(i => [i]);
       else if (o.mode === 1) groups = String(o.ranges).split(',').filter(s => s.trim()).map(s => parseRanges(s, n));
-      else { const k = Math.max(1, Math.floor(o.every) || 1); groups = []; for (let i = 0; i < n; i += k) groups.push([...Array(Math.min(k, n - i)).keys()].map(j => i + j)); }
+      else { const k = Math.floor(o.every); if (!(k >= 1)) fail('Pages per file must be at least 1.'); groups = []; for (let i = 0; i < n; i += k) groups.push([...Array(Math.min(k, n - i)).keys()].map(j => i + j)); }
       if (!groups.length) fail('Enter at least one range.');
       const outs = [];
       for (let g = 0; g < groups.length; g++) {
         ctx.progress(g / groups.length, `File ${g + 1} / ${groups.length}`);
-        const d = await PDFLib.PDFDocument.create();
+        const d = copyMeta(src, await PDFLib.PDFDocument.create());
         (await d.copyPages(src, groups[g])).forEach(p => d.addPage(p));
         const nm = groups[g].length === 1 ? `${base(f.name)}_page${groups[g][0] + 1}.pdf` : `${base(f.name)}_pages${groups[g][0] + 1}-${groups[g][groups[g].length - 1] + 1}.pdf`;
         outs.push({blob: pdfBlob(await d.save()), name: nm});
@@ -277,7 +301,7 @@ const TOOLS = [
       const f = ctx.files[0], src = await plLoad(await f.file.arrayBuffer()), sel = [...ctx.sel].sort((a, b) => a - b);
       const groups = ctx.o.each ? sel.map(i => [i]) : [sel], outs = [];
       for (const g of groups) {
-        const d = await PDFLib.PDFDocument.create();
+        const d = copyMeta(src, await PDFLib.PDFDocument.create());
         (await d.copyPages(src, g)).forEach(p => d.addPage(p));
         outs.push({blob: pdfBlob(await d.save()), name: g.length === 1 ? `${base(f.name)}_page${g[0] + 1}.pdf` : `${base(f.name)}_extract.pdf`});
       }
@@ -285,7 +309,7 @@ const TOOLS = [
     }},
   {id: 'reorder-pages', cat: 'pdf', icon: 'order', name: 'Reorder PDF pages', desc: 'Change the order of pages', ...PDF_IN, pages: 'order', fields: [],
     run: async ctx => {
-      const f = ctx.files[0], src = await plLoad(await f.file.arrayBuffer()), d = await PDFLib.PDFDocument.create();
+      const f = ctx.files[0], src = await plLoad(await f.file.arrayBuffer()), d = copyMeta(src, await PDFLib.PDFDocument.create());
       (await d.copyPages(src, ctx.order)).forEach(p => d.addPage(p));
       return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_reordered.pdf`}];
     }},
@@ -314,17 +338,25 @@ const TOOLS = [
       const pages = d.getPages();
       pages.forEach((p, i) => {
         ctx.progress(i / pages.length, `Page ${i + 1} / ${pages.length}`);
-        const {width: W, height: H} = p.getSize(), diag = o.pos === 0;
+        const box = p.getCropBox(), rot = ((p.getRotation().angle % 360) + 360) % 360, side = rot % 180 !== 0;
+        const W = side ? box.height : box.width, H = side ? box.width : box.height, diag = o.pos === 0;
+        // (x, y) in viewed page coordinates -> PDF coordinates, honouring /Rotate
+        const pt = (x, y) => rot === 90 ? [box.x + box.width - y, box.y + x] : rot === 180 ? [box.x + box.width - x, box.y + box.height - y] : rot === 270 ? [box.x + y, box.y + box.height - x] : [box.x + x, box.y + y];
         if (font) {
-          const size = o.size, tw = font.widthOfTextAtSize(text, size), th = font.heightAtSize(size) * .7;
+          let size = o.size;
+          const fit = diag ? Math.hypot(W, H) * .92 : W * .92;
+          while (size > 8 && font.widthOfTextAtSize(text, size) > fit) size -= 2;
+          const tw = font.widthOfTextAtSize(text, size), th = font.heightAtSize(size) * .7;
           const ang = diag ? Math.atan2(H, W) : 0, cs = Math.cos(ang), sn = Math.sin(ang);
           const cx = W / 2, cy = o.pos === 2 ? H - 40 - th : o.pos === 3 ? 40 : H / 2;
-          const x = cx - (tw / 2 * cs - th / 2 * sn), y = cy - (tw / 2 * sn + th / 2 * cs);
-          p.drawText(text, {x, y, size, font, color: col, opacity: op, rotate: PDFLib.degrees(ang * 180 / Math.PI)});
+          const [x, y] = pt(cx - (tw / 2 * cs - th / 2 * sn), cy - (tw / 2 * sn + th / 2 * cs));
+          p.drawText(text, {x, y, size, font, color: col, opacity: op, rotate: PDFLib.degrees(rot + ang * 180 / Math.PI)});
         } else {
           const w = W * o.scale / 100, h = w * img.height / img.width;
           const y = o.pos === 2 ? H - 30 - h : o.pos === 3 ? 30 : (H - h) / 2;
-          p.drawImage(img, {x: (W - w) / 2, y, width: w, height: h, opacity: op});
+          const ang = diag ? Math.atan2(H, W) : 0, cs = Math.cos(ang), sn = Math.sin(ang);
+          const [x, yy] = pt(W / 2 - (w / 2 * cs - h / 2 * sn), (y + h / 2) - (w / 2 * sn + h / 2 * cs));
+          p.drawImage(img, {x, y: yy, width: w, height: h, opacity: op, rotate: PDFLib.degrees(rot + ang * 180 / Math.PI)});
         }
       });
       return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_watermark.pdf`}];
@@ -336,18 +368,23 @@ const TOOLS = [
       F.chk('skip', 'Skip the first page (cover)', false)],
     run: async ctx => {
       const f = ctx.files[0], d = await plLoad(await f.file.arrayBuffer()), o = ctx.o;
+      if (!(Math.floor(o.start) >= 0)) fail('Start numbering at 0 or more.');
       const font = await d.embedFont(PDFLib.StandardFonts.Helvetica), pages = d.getPages();
       const count = pages.length - (o.skip ? 1 : 0), start = Math.floor(o.start) || 0, last = start + count - 1;
       pages.forEach((p, i) => {
         if (o.skip && i === 0) return;
         const n = start + i - (o.skip ? 1 : 0);
         const t = [`${n}`, `Page ${n}`, `Page ${n} of ${last}`, `${n} / ${last}`][o.fmt];
-        const {width: W, height: H} = p.getSize(), tw = font.widthOfTextAtSize(t, o.size), m = 28;
+        const box = p.getCropBox(), rot = ((p.getRotation().angle % 360) + 360) % 360, side = rot % 180 !== 0;
+        const W = side ? box.height : box.width, H = side ? box.width : box.height;
+        const tw = font.widthOfTextAtSize(t, o.size), m = 28;
         const col = o.pos % 3, top = o.pos >= 3;
-        const x = col === 0 ? (W - tw) / 2 : col === 1 ? W - m - tw : m;
-        p.drawText(t, {x, y: top ? H - m - o.size : m, size: o.size, font, color: PDFLib.rgb(0, 0, 0)});
+        const vx = col === 0 ? (W - tw) / 2 : col === 1 ? W - m - tw : m, vy = top ? H - m - o.size : m;
+        const [x, y] = rot === 90 ? [box.x + box.width - vy, box.y + vx] : rot === 180 ? [box.x + box.width - vx, box.y + box.height - vy] : rot === 270 ? [box.x + vy, box.y + box.height - vx] : [box.x + vx, box.y + vy];
+        p.drawText(t, {x, y, size: o.size, font, color: PDFLib.rgb(0, 0, 0), rotate: PDFLib.degrees(rot)});
       });
-      return [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_numbered.pdf`}];
+      return {outs: [{blob: pdfBlob(await d.save()), name: `${base(f.name)}_numbered.pdf`}],
+        note: o.skip && pages.length === 1 ? 'The only page was skipped as the cover, so no number was added.' : ''};
     }},
   {id: 'pdf-to-jpg', cat: 'pdf', icon: 'image', name: 'PDF to JPG', desc: 'Save every PDF page as a JPG image', ...PDF_IN,
     fields: [DPI, F.rng('q', 'JPG quality', 85, 40, 100, '%'), PAGESTR], run: ctx => pdfToImages(ctx, 'jpg')},
@@ -399,8 +436,8 @@ const TOOLS = [
     run: ctx => perImage(ctx, async (src, f) => {
       const fmt = ['jpg', 'webp'][ctx.o.fmt], lim = [0, 3840, 2560, 1920, 1280, 1024, 800][ctx.o.max];
       const [W, H] = dims(src), s = lim ? Math.min(1, lim / Math.max(W, H)) : 1;
-      const blob = await encode(draw(src, {w: W * s, h: H * s, bg: '#ffffff'}), fmt, ctx.o.q / 100);
-      return {blob, name: outName(f.name, '_compressed', fmt), note: blob.size >= f.file.size ? 'Not smaller than the original; try a lower quality' : `${Math.round(100 - blob.size / f.file.size * 100)}% smaller`};
+      const blob = await encode(draw(src, {w: W * s, h: H * s, bg: bgFor(fmt)}), fmt, ctx.o.q / 100);
+      return {blob, name: outName(f.name, '_compressed', fmt), note: blob.size >= f.file.size ? 'Not smaller than the original; try a lower quality' : `${Math.min(99, Math.round(100 - blob.size / f.file.size * 100))}% smaller`};
     })},
   {id: 'image-resizer', cat: 'image', icon: 'resize', name: 'Image resizer', desc: 'Change image width and height (pixels)', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
     fields: [F.sel('mode', 'Resize by', ['Percentage', 'Pixels (width × height)'], 0),
@@ -410,17 +447,21 @@ const TOOLS = [
     run: ctx => perImage(ctx, async (src, f) => {
       const [W, H] = dims(src), o = ctx.o; let w, h;
       if (o.mode === 0) { w = W * o.pct / 100; h = H * o.pct / 100; }
-      else { w = +o.w || W; h = o.keep ? w * H / W : (+o.h || H); }
+      else {
+        if (!(+o.w >= 1) || (!o.keep && !(+o.h >= 1))) fail('Width and height must be at least 1 px.');
+        w = +o.w; h = o.keep ? w * H / W : +o.h;
+      }
+      w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
       if (w * h > 1e8) fail('That size is too large. Choose a smaller size.');
       const fmt = keepFmt(f.name);
-      return {blob: await encode(draw(src, {w, h, bg: bgFor(fmt)}), fmt, .92), name: outName(f.name, `_${Math.round(w)}x${Math.round(h)}`, fmt)};
+      return {blob: await encode(draw(src, {w, h, bg: bgFor(fmt)}), fmt, .92), name: outName(f.name, `_${w}x${h}`, fmt)};
     })},
   {id: 'image-cropper', cat: 'image', icon: 'crop', name: 'Image cropper', desc: 'Cut out the part of an image you need', exts: IMG_EXTS, label: IMG_LABEL, crop: true,
     fields: [F.sel('aspect', 'Shape', ['Free', '1:1 (square)', '4:3', '3:4', '16:9', '9:16'], 0)],
     run: async ctx => {
       const f = ctx.files[0], src = await decodeImage(f.file), fmt = keepFmt(f.name), r = ctx.crop;
       const blob = await encode(draw(src, {crop: r, bg: bgFor(fmt)}), fmt, .92);
-      return [{blob, name: outName(f.name, '_cropped', fmt), thumb: true}];
+      return [{blob, name: outName(f.name, '_cropped', fmt), thumb: true, note: extOf(f.name) === 'gif' ? 'Animated GIF: only the first picture was used' : ''}];
     }},
   {id: 'image-rotator', cat: 'image', icon: 'rotate', name: 'Image rotator', desc: 'Rotate or flip images', exts: IMG_EXTS, label: IMG_LABEL, multi: true,
     fields: [F.sel('angle', 'Rotate', ['90° right', '180°', '90° left', 'No rotation'], 0), F.sel('flip', 'Flip', ['No', 'Horizontal (mirror)', 'Vertical'], 0)],
@@ -438,7 +479,12 @@ async function readText(file) {
   if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u.subarray(2));
   if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u.subarray(2));
   try { return new TextDecoder('utf-8', {fatal: true}).decode(u).replace(/^﻿/, ''); }
-  catch (e) { return new TextDecoder('windows-1252').decode(u); }
+  catch (e) {
+    const t = new TextDecoder('windows-1252').decode(u);
+    const ctrl = (t.match(/[\u0000-\u0008\u000B\u000E-\u001F\u007F]/g) || []).length;
+    if (t.length > 20 && ctrl / t.length > .02) fail('This file does not look like a text file. It may be damaged or in a different format.');
+    return t;
+  }
 }
 const textBlob = (s, type = 'text/plain') => new Blob([s], {type: type + ';charset=utf-8'});
 const RTL_RE = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
@@ -470,12 +516,28 @@ async function readBook(f, o = {}) {
   needXlsx();
   const ext = extOf(f.name);
   try {
+    let wb;
     if (['csv', 'tsv', 'txt'].includes(ext)) {
+      if (!f.file.size) fail(`"${f.name}" is empty.`);
       const t = await readText(f.file);
       const FS = o.sep ? SEPS[o.sep - 1] : (ext === 'tsv' ? '\t' : detectSep(t));
-      return XLSX.read(t, {type: 'string', raw: !o.types, FS, cellDates: true});
+      wb = XLSX.read(t, {type: 'string', raw: !o.types, FS, cellDates: true});
+    } else {
+      const h = new Uint8Array(await f.file.arrayBuffer());
+      const zip = h[0] === 0x50 && h[1] === 0x4B && h[2] === 0x03 && h[3] === 0x04;
+      const ole = h[0] === 0xD0 && h[1] === 0xCF && h[2] === 0x11 && h[3] === 0xE0;
+      if (!h.length || (ext === 'xls' ? !(ole || zip) : !zip))
+        fail(`"${f.name}" could not be opened. The file is damaged or is not a valid Excel file.`);
+      wb = XLSX.read(h, o.styles ? {type: 'array', cellDates: false, cellNF: true, cellStyles: true} : {type: 'array', cellDates: true});
     }
-    return XLSX.read(new Uint8Array(await f.file.arrayBuffer()), o.styles ? {type: 'array', cellDates: false, cellNF: true, cellStyles: true} : {type: 'array', cellDates: true});
+    for (const name of wb.SheetNames) {
+      const ws = wb.Sheets[name];
+      if (!ws || !ws['!ref']) continue;
+      const r = XLSX.utils.decode_range(ws['!ref']);
+      if ((r.e.r - r.s.r + 1) * (r.e.c - r.s.c + 1) > 2000000)
+        fail(`The sheet "${name}" in "${f.name}" is too large to convert on this device (over 2 million cells). Split it into smaller sheets and try again.`);
+    }
+    return wb;
   } catch (e) {
     if (e instanceof UserError) throw e;
     if (/password|encrypt/i.test(e.message || '')) fail(`"${f.name}" is password-protected. Remove the password in Excel and save it first.`);
@@ -485,6 +547,14 @@ async function readBook(f, o = {}) {
 const sheetsOf = (wb, which) => { const n = wb.SheetNames.filter(s => wb.Sheets[s]); if (!n.length) fail('No sheets were found in this file.'); return which === 1 ? n.slice(0, 1) : n; };
 function sheetRows(ws) {
   const rows = XLSX.utils.sheet_to_json(ws, {header: 1, raw: false, defval: '', blankrows: false}).map(r => r.map(c => c == null ? '' : String(c)));
+  if (ws['!ref']) {  // dates as ISO (2026-01-15), not ambiguous US m/d/yy
+    const rg = XLSX.utils.decode_range(ws['!ref']);
+    for (let r = rg.s.r; r <= rg.e.r && r - rg.s.r < rows.length; r++)
+      for (let c = rg.s.c; c <= rg.e.c; c++) {
+        const cell = ws[XLSX.utils.encode_cell({r, c})];
+        if (cell && cell.t === 'd' && cell.v instanceof Date && rows[r - rg.s.r]) rows[r - rg.s.r][c - rg.s.c] = localStamp(cell.v);
+      }
+  }
   let w = 0; rows.forEach(r => { for (let i = r.length - 1; i >= 0; i--) if (r[i].trim() !== '') { w = Math.max(w, i + 1); break; } });
   return rows.map(r => { const x = r.slice(0, w); while (x.length < w) x.push(''); return x; }).filter(r => r.some(c => c.trim() !== ''));
 }
@@ -505,14 +575,14 @@ const FONT_STACK = '"Inter","Segoe UI","Noto Sans","Noto Naskh Arabic","Noto Nas
 async function makeMeasurer(doc, strings) {
   const reg = await doc.embedFont(PDFLib.StandardFonts.Helvetica), bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
   let latin = true;
-  for (const s of strings) { if (!s) continue; try { reg.encodeText(s); } catch (e) { latin = false; break; } }
-  if (latin) return {latin, reg, bold, w: (s, size, b) => s ? (b ? bold : reg).widthOfTextAtSize(s, size) : 0};
+  for (const s of strings) { if (!s) continue; try { reg.encodeText(clean(s).replace(/\n/g, ' ')); } catch (e) { latin = false; break; } }
+  if (latin) return {latin, reg, bold, w: (s, size, b) => s ? (b ? bold : reg).widthOfTextAtSize(clean(s).replace(/\n/g, ' '), size) : 0};
   const g = document.createElement('canvas').getContext('2d');
   return {latin, w: (s, size, b) => { if (!s) return 0; g.font = `${b ? 600 : 400} ${size}px ${FONT_STACK}`; return g.measureText(s).width; }};
 }
-const clean = s => String(s).replace(/\t/g, '    ').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '');
+const clean = s => String(s).replace(/\t/g, '    ').replace(/[\u0000-\u0008\u000B\u000E-\u001F\u007F]/g, '');
 function wrapText(s, maxW, size, bold, M) {
-  s = clean(s);
+  s = clean(s).replace(/\s*\n\s*/g, ' ');
   if (M.w(s, size, bold) <= maxW) return [s];
   const out = []; let line = '';
   for (const tok of s.split(/(\s+)/)) {
@@ -540,7 +610,7 @@ async function renderOps(doc, M, pages, W, H, progress) {
         if (op.t === 'rect') page.drawRectangle({x: op.x, y: H - op.y - op.h, width: op.w, height: op.h, color: op.fill != null ? gray(op.fill) : undefined, borderColor: op.stroke != null ? gray(op.stroke) : undefined, borderWidth: op.stroke != null ? (op.lw || .5) : 0});
         else if (op.t === 'text') {
           const w = M.w(op.s, op.size, op.bold), x = op.align === 'right' ? op.x - w : op.align === 'center' ? op.x - w / 2 : op.x;
-          page.drawText(op.s, {x, y: H - op.y, size: op.size, font: op.bold ? M.bold : M.reg, color: gray(op.c ?? 0)});
+          page.drawText(clean(op.s).replace(/\n/g, ' '), {x, y: H - op.y, size: op.size, font: op.bold ? M.bold : M.reg, color: gray(op.c ?? 0)});
         }
       }
     } else {
@@ -572,12 +642,17 @@ async function textToPdf(text, o, title) {
   const M = await makeMeasurer(doc, paras);
   const pages = []; let ops = [], y = m + size;
   const newPage = () => { pages.push(ops); ops = []; y = m + size; };
-  for (const p of paras) {
+  for (const p0 of paras) {
+    const parts = p0.split('\f');
+    for (let pi = 0; pi < parts.length; pi++) {
+    if (pi) newPage();
+    const p = parts[pi];
     const rtl = isRtl(p);
     for (const line of wrapText(p, W - 2 * m, size, false, M)) {
       if (y > H - m) newPage();
       if (line) ops.push({t: 'text', s: line, x: rtl ? W - m : m, y, size, align: rtl ? 'right' : 'left', rtl});
       y += lh;
+    }
     }
   }
   pages.push(ops);
@@ -640,8 +715,11 @@ async function tablesToPdf(sheets, o, title, progress) {
 
 // ---------------------------------------------------------- DOCX helpers
 function docxText(bytes, name) {
-  const z = unzip(bytes, name, f => f.name === 'word/document.xml');
+  const z = unzip(bytes, name, f => f.name === 'word/document.xml' || f.name === 'word/_rels/document.xml.rels' || /^word\/(header|footer)\d*\.xml$/.test(f.name));
   if (!z['word/document.xml']) fail(`"${name}" does not look like a valid DOCX (old .doc files are not supported).`);
+  const rels = {};
+  if (z['word/_rels/document.xml.rels']) for (const r of byLocal(parseXml(fromU8(z['word/_rels/document.xml.rels'])), 'Relationship'))
+    rels[r.getAttribute('Id')] = r.getAttribute('Target');
   const doc = parseXml(fromU8(z['word/document.xml'])), body = byLocal(doc, 'body')[0];
   if (!body) return '';
   const SKIP = new Set(['rPr', 'pPr', 'tblPr', 'trPr', 'tcPr', 'sectPr', 'delText', 'instrText', 'Fallback', 'fldChar', 'tblGrid', 'bookmarkStart', 'bookmarkEnd', 'proofErr']);
@@ -654,6 +732,7 @@ function docxText(bytes, name) {
       else if (n === 'tab') s += '\t';
       else if (n === 'br' || n === 'cr') s += '\n';
       else if (n === 'noBreakHyphen') s += '-';
+      else if (n === 'hyperlink') { const t = walk(c), url = rels[c.getAttribute('r:id')]; s += t + (url && /^https?:/i.test(url) && !t.includes(url) ? ` (${url})` : ''); }
       else if (n === 'p') s += walk(c) + '\n';
       else if (n === 'tbl') s += byLocal(c, 'tr').filter(tr => tr.parentNode === c || tr.parentNode.parentNode === c)
         .map(tr => Array.from(tr.childNodes).filter(tc => tc.localName === 'tc').map(tc => walk(tc).trim().replace(/\s*\n\s*/g, ' ')).join('\t')).join('\n') + '\n';
@@ -661,7 +740,13 @@ function docxText(bytes, name) {
     }
     return s;
   };
-  return walk(body).replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+  let out = walk(body);
+  for (const part of Object.keys(z).filter(k => /^word\/(header|footer)\d*\.xml$/.test(k)).sort()) {
+    const hb = byLocal(parseXml(fromU8(z[part])), 'body')[0] || parseXml(fromU8(z[part])).documentElement;
+    const t = hb ? walk(hb).trim() : '';
+    if (t) out += `\n--- ${part.includes('header') ? 'Header' : 'Footer'} ---\n${t}\n`;
+  }
+  return out.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 function makeDocx(text, o, title) {
   const font = ['Calibri', 'Arial', 'Times New Roman', 'Courier New'][o.font || 0], sz = [10, 11, 12, 14][o.size ?? 1] * 2;
@@ -691,10 +776,14 @@ function makeDocx(text, o, title) {
 
 // ------------------------------------------------------ text extraction
 function pptxText(bytes, name) {
-  const z = unzip(bytes, name, f => /^ppt\/slides\/slide\d+\.xml$/.test(f.name));
-  const slides = Object.keys(z).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
+  const z = unzip(bytes, name, f => /^ppt\/(slides\/slide|notesSlides\/notesSlide)\d+\.xml$/.test(f.name));
+  const slides = Object.keys(z).filter(k => k.includes('/slides/')).sort((a, b) => parseInt(a.match(/\d+/)[0]) - parseInt(b.match(/\d+/)[0]));
   if (!slides.length) fail(`"${name}" does not look like a valid PPTX.`);
-  return slides.map((k, i) => `--- Slide ${i + 1} ---\n` + byLocal(parseXml(fromU8(z[k])), 'p').map(p => byLocal(p, 't').map(t => t.textContent).join('')).filter(s => s.trim()).join('\n')).join('\n\n') + '\n';
+  const txt = k => byLocal(parseXml(fromU8(z[k])), 'p').map(p => byLocal(p, 't').map(t => t.textContent).join('')).filter(s => s.trim()).join('\n');
+  return slides.map((k, i) => {
+    const notes = z[`ppt/notesSlides/notesSlide${k.match(/\d+/)[0]}.xml`] ? txt(`ppt/notesSlides/notesSlide${k.match(/\d+/)[0]}.xml`) : '';
+    return `--- Slide ${i + 1} ---\n` + txt(k) + (notes ? `\nNotes: ${notes}` : '');
+  }).join('\n\n') + '\n';
 }
 function odfText(bytes, name) {
   const z = unzip(bytes, name, f => f.name === 'content.xml');
@@ -706,10 +795,13 @@ function odfText(bytes, name) {
 function htmlText(html) {
   const d = new DOMParser().parseFromString(html, 'text/html');
   d.querySelectorAll('script,style,noscript,template').forEach(e => e.remove());
+  d.querySelectorAll('img[alt]').forEach(e => { if (e.alt.trim()) e.replaceWith(`[Image: ${e.alt.trim()}]`); });
+  d.querySelectorAll('a[href]').forEach(e => { const h = e.getAttribute('href'); if (h && /^https?:/i.test(h) && !e.textContent.includes(h)) e.append(` (${h})`); });
+  d.querySelectorAll('pre').forEach(e => e.replaceWith('\n' + e.textContent.replace(/\n+$/, '') + '\n'));
   d.querySelectorAll('br').forEach(e => e.replaceWith('\n'));
   d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,tr,section,article,header,footer,pre,blockquote,table,ul,ol').forEach(e => e.append('\n'));
   d.querySelectorAll('td,th').forEach(e => e.append('\t'));
-  return (d.body ? d.body.textContent : '').split('\n').map(l => l.replace(/[  ]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  return (d.body ? d.body.textContent : '').split('\n').map(l => /^ {2,}\S/.test(l) ? l.trimEnd() : l.replace(/[ \u00a0]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '') + '\n';
 }
 function rtfText(rtf) {
   let out = '', i = 0, depth = 0; const skipAt = [];  // depth at which a skipped group started
@@ -821,14 +913,14 @@ async function sniff(file) {
   if (b(0, 0x00, 0x01, 0x00, 0x00) || s(0, 'OTTO')) return ['Font (TTF/OTF)', 'ttf'];
   if (s(0, '{\\rtf')) return ['RTF document', 'rtf'];
   if (b(0, 0x50, 0x4B, 0x03, 0x04) || b(0, 0x50, 0x4B, 0x05, 0x06)) {
-    let names = [];
-    try { const z = fflate.unzipSync(new Uint8Array(await file.arrayBuffer()), {filter: f => { names.push(f.name); return f.name === 'mimetype'; }}); if (z.mimetype) { const mt = fromU8(z.mimetype); if (mt.includes('opendocument.text')) return ['OpenDocument text (ODT)', 'odt']; if (mt.includes('opendocument.spreadsheet')) return ['OpenDocument spreadsheet (ODS)', 'ods']; if (mt.includes('opendocument.presentation')) return ['OpenDocument presentation (ODP)', 'odp']; if (mt.includes('epub')) return ['EPUB e-book', 'epub']; } } catch (e) {}
+    let names = [], zipErr = false;
+    try { const z = fflate.unzipSync(new Uint8Array(await file.arrayBuffer()), {filter: f => { names.push(f.name); return f.name === 'mimetype'; }}); if (z.mimetype) { const mt = fromU8(z.mimetype); if (mt.includes('opendocument.text')) return ['OpenDocument text (ODT)', 'odt']; if (mt.includes('opendocument.spreadsheet')) return ['OpenDocument spreadsheet (ODS)', 'ods']; if (mt.includes('opendocument.presentation')) return ['OpenDocument presentation (ODP)', 'odp']; if (mt.includes('epub')) return ['EPUB e-book', 'epub']; } } catch (e) { zipErr = true; }
     if (names.some(n => n.startsWith('word/'))) return ['Word document (DOCX)', 'docx'];
     if (names.some(n => n.startsWith('xl/'))) return ['Excel workbook (XLSX)', 'xlsx'];
     if (names.some(n => n.startsWith('ppt/'))) return ['PowerPoint (PPTX)', 'pptx'];
     if (names.includes('AndroidManifest.xml')) return ['Android app (APK)', 'apk'];
     if (names.includes('META-INF/MANIFEST.MF')) return ['Java archive (JAR)', 'jar'];
-    return ['ZIP archive', 'zip'];
+    return zipErr ? ['Damaged ZIP archive', 'zip'] : ['ZIP archive', 'zip'];
   }
   // text based
   let txt; try { txt = new TextDecoder('utf-8', {fatal: true}).decode(head.length === 4096 ? head.subarray(0, 4000) : head); } catch (e) { txt = null; }
@@ -906,7 +998,7 @@ async function pdfImages(ctx) {
         img = await new Promise(r => { try { store.get(img, r); } catch (e) { r(null); } });
       }
       if (!img || !img.width) continue;
-      if (img.width < min || img.height < min) { small++; continue; }
+      if (img.width < min && img.height < min) { small++; continue; }
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
       const g = c.getContext('2d');
       if (img.bitmap) g.drawImage(img.bitmap, 0, 0);
@@ -952,7 +1044,15 @@ TOOLS.push(
         const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
         const wb = await readBook(f), names = sheetsOf(wb, ctx.o.sheets);
         for (const s of names) {
-          const csv = XLSX.utils.sheet_to_csv(wb.Sheets[s], {FS: SEPS[ctx.o.sepOut || 0], blankrows: false});
+          const ws = wb.Sheets[s];
+          for (const addr of Object.keys(ws)) {  // ISO dates; neutralise CSV formula injection
+            if (addr[0] === '!') continue;
+            const cell = ws[addr];
+            if (cell.t === 'd' && cell.v instanceof Date) { cell.t = 's'; cell.v = localStamp(cell.v); delete cell.w; }
+            else if (cell.f && typeof cell.v !== 'number') { cell.t = 's'; cell.v = "'=" + cell.f; delete cell.f; delete cell.w; }
+            else if (cell.t === 's' && /^[=+\-@\t\r]/.test(cell.v)) { cell.v = "'" + cell.v; delete cell.w; }
+          }
+          const csv = XLSX.utils.sheet_to_csv(ws, {FS: SEPS[ctx.o.sepOut || 0], blankrows: false});
           outs.push({blob: textBlob((ctx.o.bom ? '﻿' : '') + csv, 'text/csv'), name: names.length > 1 ? `${base(f.name)}_${safeName(s)}.csv` : `${base(f.name)}.csv`});
         }
       }
@@ -964,7 +1064,16 @@ TOOLS.push(
       const outs = [], all = XLSX.utils.book_new();
       for (let i = 0; i < ctx.files.length; i++) {
         const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
-        const wb = await readBook(f, {sep: ctx.o.sep, types: ctx.o.types}), ws = autoWidth(wb.Sheets[wb.SheetNames[0]]);
+        const wb = await readBook(f, {sep: ctx.o.sep, types: ctx.o.types}), ws = wb.Sheets[wb.SheetNames[0]];
+        if (ctx.o.types) {  // keep codes like 00123 and +923001234567 as text, not numbers
+          const raw = await readBook(f, {sep: ctx.o.sep, types: false}), rws = raw.Sheets[raw.SheetNames[0]];
+          for (const addr of Object.keys(rws)) {
+            if (addr[0] === '!' || !ws[addr]) continue;
+            const v = rws[addr].v;
+            if (typeof v === 'string' && (/^0\d/.test(v.trim()) || /^\+\d/.test(v.trim()))) ws[addr] = {t: 's', v: v.trim()};
+          }
+        }
+        autoWidth(ws);
         if (ctx.o.combine === 1 || ctx.files.length === 1) { const one = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(one, ws, uniqueSheet(one, base(f.name))); outs.push({blob: writeXlsx(one), name: `${base(f.name)}.xlsx`}); }
         else XLSX.utils.book_append_sheet(all, ws, uniqueSheet(all, base(f.name)));
       }
@@ -1004,9 +1113,11 @@ TOOLS.push(
       for (let i = 0; i < ctx.files.length; i++) {
         const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
         const wb = await readBook(f, {types: true}), names = sheetsOf(wb, ctx.o.sheets);
-        const conv = s => ctx.o.shape === 1 ? XLSX.utils.sheet_to_json(wb.Sheets[s], {header: 1, defval: null, blankrows: false}) : XLSX.utils.sheet_to_json(wb.Sheets[s], {defval: null});
+        const conv = s => { const rows = XLSX.utils.sheet_to_json(wb.Sheets[s], ctx.o.shape === 1 ? {header: 1, defval: null, blankrows: true} : {defval: null, blankrows: true});
+          while (rows.length && Object.values(rows[rows.length - 1]).every(v => v == null || v === '')) rows.pop();
+          return rows; };
         const data = names.length === 1 ? conv(names[0]) : Object.fromEntries(names.map(s => [s, conv(s)]));
-        const fixDates = v => v instanceof Date ? localStamp(v) : Array.isArray(v) ? v.map(fixDates) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fixDates(x)])) : v;
+        const fixDates = v => v instanceof Date ? localStamp(v) : v === '' ? null : Array.isArray(v) ? v.map(fixDates) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fixDates(x)])) : v;
         const json = JSON.stringify(fixDates(data), null, ctx.o.pretty ? 2 : 0);
         if (!preview) preview = json;
         outs.push({blob: textBlob(json, 'application/json'), name: `${base(f.name)}.json`});
@@ -1017,7 +1128,7 @@ TOOLS.push(
     run: async ctx => {
       needXlsx();
       const outs = [];
-      const flat = (o, p = '', r = {}) => { for (const [k, v] of Object.entries(o)) { const key = p ? p + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Date)) flat(v, key, r); else r[key] = Array.isArray(v) ? (v.every(x => x === null || typeof x !== 'object') ? v.join(', ') : JSON.stringify(v)) : v; } return r; };
+      const flat = (o, p = '', r = Object.create(null)) => { for (const [k, v] of Object.entries(o)) { const key = p ? p + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Date)) flat(v, key, r); else r[key] = Array.isArray(v) ? (v.every(x => x === null || typeof x !== 'object') ? v.join(', ') : JSON.stringify(v)) : v; } return r; };
       const toSheet = arr => {
         if (!Array.isArray(arr)) arr = [arr];
         if (arr.every(Array.isArray)) return XLSX.utils.aoa_to_sheet(arr.map(r => r.map(c => c && typeof c === 'object' ? JSON.stringify(c) : c)));
@@ -1041,7 +1152,7 @@ TOOLS.push(
       for (let i = 0; i < ctx.files.length; i++) {
         const f = ctx.files[i]; ctx.progress(i / ctx.files.length, f.name);
         const wb = await readBook(f), names = sheetsOf(wb, ctx.o.sheets);
-        const body = names.map(s => `<section>${names.length > 1 ? `<h2>${esc(s)}</h2>` : ''}${XLSX.utils.sheet_to_html(wb.Sheets[s], {header: '', footer: ''})}</section>`).join('\n');
+        const body = names.map(s => `<section>${names.length > 1 ? `<h2>${esc(s)}</h2>` : ''}${XLSX.utils.sheet_to_html(wb.Sheets[s], {header: '', footer: ''}).replace(/href="(?!https?:|mailto:|#)[^"]*"/gi, 'href="#"')}</section>`).join('\n');
         const html = `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(base(f.name))}</title><style>body{font-family:Arial,Helvetica,sans-serif;margin:24px;color:#1b1e23}h1{font-size:20px}h2{font-size:17px;margin:28px 0 8px}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #c9ced6;padding:4px 8px;vertical-align:top}tr:first-child td{background:#eef0f3;font-weight:bold}section{overflow-x:auto}</style></head><body><h1>${esc(base(f.name))}</h1>\n${body}\n</body></html>\n`;
         outs.push({blob: textBlob(html, 'text/html'), name: `${base(f.name)}.html`});
       }
@@ -1135,7 +1246,7 @@ TOOLS.push(
       const lim = Math.max(0, +ctx.o.limit || 0) * 1048576, total = ctx.files.reduce((a, f) => a + f.file.size, 0);
       const rows = ctx.files.map((f, i) => { const sz = f.file.size, over = lim && sz > lim; const r = [String(i + 1), f.name, human(sz), sz.toLocaleString(), lim ? (over ? 'Over limit' : 'OK') : '—']; r.flag = over; r.bytes = sz; return r; });
       const over = rows.filter(r => r.flag).length;
-      const csv = '﻿' + [['#', 'File', 'Size', 'Bytes', 'Status'], ...rows.map(r => [r[0], r[1], r[2], r.bytes, r[4]])].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n') + `\r\n"","Total","${human(total)}","${total}",""\r\n`;
+      const csv = '﻿' + [['#', 'File', 'Size', 'Bytes', 'Status'], ...rows.map(r => [r[0], r[1], r[2], r.bytes, r[4]])].map(r => r.map(c => `"${String(c).replace(/"/g, '""').replace(/^[=+\-@\t\r]/, "'$&")}"`).join(',')).join('\r\n') + `\r\n"","Total","${human(total)}","${total}",""\r\n`;
       return {outs: [{blob: textBlob(csv, 'text/csv'), name: `NEXORA_file_sizes_${stamp()}.csv`}], title: `Total ${human(total)}`, note: `${ctx.files.length} files${lim ? ` · ${over ? over + ' over the limit' : 'all within the limit'}` : ''}`,
         grid: {head: ['#', 'File', 'Size', 'Bytes', 'Status'], rows}};
     }},
@@ -1162,17 +1273,56 @@ TOOLS.push(
       }
       ctx.progress(.7, 'Creating ZIP…'); await sleep0();
       const zip = fflate.zipSync(data, {level: [6, 9, 0][ctx.o.level || 0]});
-      const name = safeName(String(ctx.o.zname || '').trim() || 'NEXORA_files').replace(/\.zip$/i, '') + '.zip', total = ctx.files.reduce((a, f) => a + f.file.size, 0);
+      const name = (safeName(String(ctx.o.zname || '').trim() || 'NEXORA_files').replace(/^[._]+/, '') || 'NEXORA_files').replace(/\.zip$/i, '') + '.zip', total = ctx.files.reduce((a, f) => a + f.file.size, 0);
       return {outs: [{blob: new Blob([zip], {type: MIME.zip}), name, note: `${ctx.files.length} files · original ${human(total)}`}]};
     }},
   {id: 'zip-extractor', cat: 'util', icon: 'zip', name: 'ZIP extractor', desc: 'Open a ZIP file and save the files inside it', kw: 'unzip archive open', exts: ['zip'], label: 'ZIP', btn: 'Extract', browse: 'Browse ZIP', fields: [],
     run: async ctx => {
       const f = ctx.files[0]; ctx.progress(.3, 'Opening ZIP…'); await sleep0();
-      let z; try { z = fflate.unzipSync(new Uint8Array(await f.file.arrayBuffer())); } catch (e) { fail(`"${f.name}" could not be opened. The ZIP is damaged, password-protected, or uses unsupported compression.`); }
-      const ents = Object.entries(z).filter(([n]) => !n.endsWith('/') && !n.startsWith('__MACOSX/') && !/(^|\/)\.DS_Store$/.test(n));
-      if (!ents.length) fail('This ZIP has no files.');
-      const outs = ents.map(([path, d]) => { const nm = path.split('/').pop(), e = extOf(nm); return {blob: new Blob([d], {type: MIME[e] || 'application/octet-stream'}), name: path.replace(/\//g, '_'), show: path, thumb: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(e)}; });
-      return {outs, noZip: true, note: `${outs.length} files · total ${human(outs.reduce((a, o) => a + o.blob.size, 0))}`};
+      const bytes = new Uint8Array(await f.file.arrayBuffer());
+      // Read the central directory first: total size (zip bombs), encryption flags, symlinks.
+      const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let total = 0, encrypted = 0; const links = new Set();
+      for (let p = bytes.length - 22; p >= 0 && bytes.length - p <= 65558; p--) {
+        if (dv.getUint32(p, true) !== 0x06054b50) continue;
+        const count = dv.getUint16(p + 10, true); let cd = dv.getUint32(p + 16, true);
+        for (let k = 0; k < count && cd + 46 <= bytes.length && dv.getUint32(cd, true) === 0x02014b50; k++) {
+          const flags = dv.getUint16(cd + 8, true), size = dv.getUint32(cd + 24, true);
+          const nl = dv.getUint16(cd + 28, true), xl = dv.getUint16(cd + 30, true), cl = dv.getUint16(cd + 32, true);
+          const mode = dv.getUint32(cd + 38, true) >>> 16;
+          const nm = new TextDecoder().decode(bytes.subarray(cd + 46, cd + 46 + nl));
+          total += size; if (flags & 1) encrypted++;
+          if ((mode & 0o170000) === 0o120000) links.add(nm);
+          cd += 46 + nl + xl + cl;
+        }
+        break;
+      }
+      if (encrypted) fail(`"${f.name}" is password-protected. NEXORA cannot open password-protected ZIP files.`);
+      if (total > 500 * 1048576) fail(`This ZIP expands to ${human(total)}, which is too large to open safely on this device.`);
+      const ents = [];
+      try {
+        const uz = new fflate.Unzip(); uz.register(fflate.UnzipInflate);
+        let zerr = null;
+        uz.onfile = file => {
+          const chunks = [];
+          file.ondata = (err, data, fin) => { if (err) zerr = err; else { chunks.push(data); if (fin) ents.push([file.name, chunks]); } };
+          file.start();
+        };
+        uz.push(bytes, true);
+        if (zerr) throw zerr;
+      } catch (e) { fail(`"${f.name}" could not be opened. The ZIP is damaged or uses unsupported compression.`); }
+      const files = ents.filter(([n]) => !n.endsWith('/') && !n.startsWith('__MACOSX/') && !/(^|\/)\.DS_Store$/.test(n) && !links.has(n));
+      if (!files.length) fail(ents.length ? 'This ZIP has no files.' : `"${f.name}" could not be opened. The ZIP is damaged.`);
+      const seen = {}, outs = files.map(([path, chunks]) => {
+        const data = new Uint8Array(chunks.reduce((a, c) => a + c.length, 0));
+        let off = 0; for (const c of chunks) { data.set(c, off); off += c.length; }
+        let nm = safeName(path).replace(/^[._]+/, '') || 'file';
+        const e = extOf(nm); let k = 2;
+        while (seen[nm.toLowerCase()]) nm = `${base(safeName(path))} (${k++})${e ? '.' + e : ''}`;
+        seen[nm.toLowerCase()] = 1;
+        return {blob: new Blob([data], {type: MIME[e] || 'application/octet-stream'}), name: nm, show: path, thumb: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(e)};
+      });
+      return {outs, noZip: true, note: `${outs.length} files · total ${human(outs.reduce((a, o) => a + o.blob.size, 0))}` + (links.size ? ` · ${links.size} link(s) inside were skipped for safety` : '')};
     }},
 );
 
@@ -1302,6 +1452,99 @@ function rtfParse(s) {
 }
 const runsText = paras => paras.map(r => r.map(x => x.t).join('')).join('\n');
 
+// When the lost tail held the catalogue and page tree (common: many writers put them last),
+// rebuild pages from the content streams that survived, with a standard font standing in.
+async function salvageContentStreams(str, objs, name) {
+  try {
+    const contents = [];
+    for (const [num, off] of objs) {
+      const end = str.indexOf('endobj', off), seg = str.slice(off, end);
+      const sm = seg.indexOf('stream\n'); if (sm < 0) continue;
+      const em = seg.lastIndexOf('\nendstream'); if (em < sm) continue;
+      let data = Uint8Array.from(seg.slice(sm + 7, em), c => c.charCodeAt(0) & 255);
+      if (/FlateDecode/.test(seg.slice(0, sm))) { try { data = fflate.decompressSync(data); } catch (e) { continue; } }
+      const text = new TextDecoder('latin1').decode(data);
+      if (/\bBT\b/.test(text) && /\b(Tj|TJ)\b/.test(text)) contents.push({data, text});
+    }
+    if (!contents.length) return null;
+    const doc = await PDFLib.PDFDocument.create();
+    const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+    let kept = 0;
+    for (const c of contents) {
+      try {
+        const page = doc.addPage([595, 842]);
+        const fonts = {};
+        for (const m of c.text.matchAll(/\/([A-Za-z0-9]+)\s+[\d.]+\s+Tf/g)) fonts[m[1]] = font.ref;
+        if (!Object.keys(fonts).length) fonts.F1 = font.ref;
+        page.node.set(PDFLib.PDFName.of('Resources'), doc.context.obj({Font: fonts}));
+        page.node.set(PDFLib.PDFName.of('Contents'), doc.context.register(doc.context.flateStream(c.data)));
+        kept++;
+      } catch (e) {}
+    }
+    if (!kept) return null;
+    const saved = await doc.save();
+    const check = await pdfjsLib.getDocument({data: saved.slice(0), isEvalSupported: false}).promise;
+    let readable = 0;
+    for (let i = 1; i <= check.numPages; i++) { const tc = await (await check.getPage(i)).getTextContent(); if (tc.items.length) readable++; }
+    check.destroy();
+    if (!readable) return null;
+    return {outs: [{blob: pdfBlob(saved), name: `${base(name || 'file')}_repaired.pdf`}],
+      note: `The file was cut short, so NEXORA rebuilt ${kept} page${kept === 1 ? '' : 's'} from the content that survived. Page sizes and fonts may differ from the original, so check the result before you use it.`};
+  } catch (e) { return null; }
+}
+
+// Salvages a truncated PDF: trims to the last complete object, rebuilds the xref table from
+// scanned object offsets, then keeps only pages that copy and reopen cleanly. Returns a tool
+// result or null. (Catalogues packed in object streams cannot be found this way.)
+async function salvageTruncated(bytes, progress, name) {
+  try {
+    let str = ''; for (let i = 0; i < bytes.length; i += 32768) str += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    const lastEnd = str.lastIndexOf('endobj');
+    if (lastEnd < 0) return null;
+    str = str.slice(0, lastEnd + 6);
+    const objs = new Map(), re = /(?:^|\n)(\d+) (\d+) obj\b/g;
+    let m;
+    while ((m = re.exec(str))) objs.set(+m[1], m.index + (str[m.index] === '\n' ? 1 : 0));
+    let root = null, info = null;
+    for (const [num, off] of objs) {
+      const seg = str.slice(off, off + 600);
+      if (!root && /\/Type\s*\/Catalog/.test(seg)) root = num;
+      if (!info && /\/Title\s*\(/.test(seg)) info = num;
+    }
+    if (!root) return salvageContentStreams(str, objs, name);
+    if (objs.size < 3) return null;
+    const max = Math.max(...objs.keys());
+    let out = str + '\n';
+    const xrefPos = out.length;
+    out += `xref\n0 ${max + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= max; i++) out += objs.has(i) ? String(objs.get(i)).padStart(10, '0') + ' 00000 n \n' : '0000000000 65535 f \n';
+    out += `trailer\n<< /Size ${max + 1} /Root ${root} 0 R${info ? ` /Info ${info} 0 R` : ''} >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+    const rebuilt = Uint8Array.from(out, c => c.charCodeAt(0) & 255);
+    const src = await PDFLib.PDFDocument.load(rebuilt, {updateMetadata: false, throwOnInvalidObject: false});
+    const total = src.getPageCount();
+    if (!total) return null;
+    const keep = [];
+    for (let i = 0; i < total; i++) {
+      progress && progress(i / total, `Recovering page ${i + 1} / ${total}`);
+      try {
+        const one = await PDFLib.PDFDocument.create();
+        const [pg] = await one.copyPages(src, [i]); one.addPage(pg);
+        const saved = await one.save();
+        const check = await pdfjsLib.getDocument({data: saved.slice(0), isEvalSupported: false}).promise;
+        const page = await check.getPage(1);
+        await page.getTextContent();
+        check.destroy();
+        keep.push(i);
+      } catch (e) {}
+    }
+    if (!keep.length) return null;
+    const doc = copyMeta(src, await PDFLib.PDFDocument.create());
+    (await doc.copyPages(src, keep)).forEach(pg => doc.addPage(pg));
+    return {outs: [{blob: pdfBlob(await doc.save()), name: `${base(name || 'file')}_repaired.pdf`}],
+      note: `The file was cut short, so NEXORA recovered the ${keep.length} complete page${keep.length === 1 ? '' : 's'} it could read${keep.length < total ? ` (of ${total})` : ''}. Check the result before you use it.`};
+  } catch (e) { return null; }
+}
+
 TOOLS.push(
   {id: 'compress-pdf', cat: 'pdf', icon: 'compress', name: 'Compress PDF', desc: 'Make a PDF file smaller', kw: 'reduce size shrink', ...PDF_IN,
     fields: [F.sel('level', 'Compression', ['Light: keeps text and quality', 'Strong: pages become images (smallest)'], 0),
@@ -1324,7 +1567,7 @@ TOOLS.push(
       const saved = f.file.size - blob.size;
       if (saved <= 0) fail(ctx.o.level === 0 ? 'Light compression could not make this PDF smaller; it is already compact. Try Strong compression.' : 'Strong compression did not make this PDF smaller; it is already small.');
       return {outs: [{blob, name: `${base(f.name)}_compressed.pdf`}],
-        note: `${human(f.file.size)} → ${human(blob.size)} (${Math.max(1, Math.round(saved / f.file.size * 100))}% smaller).` + (ctx.o.level === 1 ? ' The pages are now pictures, so the text cannot be selected or searched.' : '')};
+        note: `${human(f.file.size)} → ${human(blob.size)} (${saved / f.file.size < .005 ? 'less than 1' : Math.min(99, Math.round(saved / f.file.size * 100))}% smaller).` + (ctx.o.level === 1 ? ' The pages are now pictures, so the text cannot be selected or searched.' : '')};
     }},
   {id: 'pdf-to-word', cat: 'pdf', icon: 'doc', name: 'PDF to Word', desc: 'Turn the text of a PDF into an editable Word (DOCX) file', kw: 'docx doc editable', ...PDF_IN,
     fields: [F.sel('font', 'Font', ['Calibri', 'Arial', 'Times New Roman', 'Courier New'], 0), F.sel('size', 'Size', ['10 pt', '11 pt', '12 pt', '14 pt'], 1), PAGESTR],
@@ -1373,7 +1616,14 @@ TOOLS.push(
       }
       let doc;
       try { doc = await pdfjsLib.getDocument({data: bytes.slice(0), isEvalSupported: false, stopAtErrors: false}).promise; }
-      catch (e) { fail(e && e.name === 'PasswordException' ? 'This PDF is password-protected. NEXORA cannot repair protected PDFs.' : 'This PDF is too damaged to repair. NEXORA could not find any readable pages in it.'); }
+      catch (e) {
+        if (e && e.name === 'PasswordException') fail('This PDF is password-protected. NEXORA cannot repair protected PDFs.');
+        // Truncated file: trim to the last complete object, rebuild the xref table by scanning
+        // object offsets, then keep only the pages that still copy and open cleanly.
+        const salvaged = await salvageTruncated(bytes, ctx.progress, f.name);
+        if (salvaged) return salvaged;
+        fail('This PDF is too damaged to repair. NEXORA could not find any readable pages in it.');
+      }
       const n = doc.numPages, pages = [];
       for (let i = 0; i < n; i++) {
         ctx.progress(i / n, `Page ${i + 1} / ${n}`);
@@ -1678,7 +1928,7 @@ function lzw(idx, minSize) {
 function encodeGif(frames, w, h, delayCs, loop) {
   const b = [], w16 = v => b.push(v & 255, v >> 8 & 255), str = s => b.push(...Array.from(s, c => c.charCodeAt(0)));
   str('GIF89a'); w16(w); w16(h); b.push(0x70, 0, 0);
-  if (frames.length > 1) { b.push(0x21, 0xFF, 11); str('NETSCAPE2.0'); b.push(3, 1); w16(loop ? 0 : 1); b.push(0); }
+  if (frames.length > 1 && loop) { b.push(0x21, 0xFF, 11); str('NETSCAPE2.0'); b.push(3, 1); w16(0); b.push(0); }
   for (const f of frames) {
     const pal = gifPalette(f, 255), trans = pal.length, idx = gifIndex(f, pal, trans), hasT = idx.includes(trans);
     b.push(0x21, 0xF9, 4, hasT ? 0x09 : 0x08); w16(frames.length > 1 ? delayCs : 0); b.push(hasT ? trans : 0, 0);
@@ -1708,7 +1958,7 @@ TOOLS.push(
       const perm = (o.print ? 4 | 2048 : 0) | (o.copy ? 16 : 0) | (o.edit ? 8 | 32 | 256 | 1024 : 0);
       const out = await lockPdf(doc, o.pw, owner, perm);
       return {outs: [{blob: pdfBlob(out), name: `${base(f.name)}_protected.pdf`}],
-        note: 'Keep your password safe. NEXORA does not save it, and the PDF cannot be opened without it.' + (all ? '' : ' The limits you chose (printing, copying, editing) are respected by most PDF apps.')};
+        note: 'Keep your password safe. NEXORA does not save it, and the PDF cannot be opened without it.' + (all ? '' : ' The limits you chose (printing, copying, editing) are respected by most PDF apps.') + (new TextEncoder().encode(o.pw.normalize('NFKC')).length > 127 ? ' Note: PDF passwords use at most the first 127 bytes, so only that part of your long password is needed to open it.' : '')};
     }},
   {id: 'unlock-pdf', cat: 'pdf', icon: 'lock', name: 'Unlock PDF', desc: 'Remove the password from a PDF when you know the password', kw: 'password decrypt remove unlock', ...PDF_IN,
     fields: [F.pw('pw', 'PDF password', 'Type the password of this PDF')],
@@ -1742,19 +1992,22 @@ TOOLS.push(
     run: async ctx => {
       const n = ctx.files.length, max = [320, 480, 800, 1200][ctx.o.size], frames = [];
       let W, H;
+      const bad = [];
       for (let i = 0; i < n; i++) {
         ctx.progress(i / (n + 1), `Picture ${i + 1} / ${n}`);
-        const src = await decodeImage(ctx.files[i].file), [w, h] = dims(src);
+        let src; try { src = await decodeImage(ctx.files[i].file); } catch (e) { if (n === 1) throw e; bad.push(ctx.files[i].name); continue; }
+        const [w, h] = dims(src);
         if (!i) { const s = Math.min(1, max / Math.max(w, h)); W = Math.max(1, Math.round(w * s)); H = Math.max(1, Math.round(h * s)); }
         const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', {willReadFrequently: true});
         const k = Math.min(W / w, H / h); g.drawImage(src, (W - w * k) / 2, (H - h * k) / 2, w * k, h * k);
         frames.push(g.getImageData(0, 0, W, H).data); if (src.close) src.close();
         await sleep0();
       }
+      if (!frames.length) fail(`None of the files could be opened: ${bad.join(', ')}`);
       ctx.progress(n / (n + 1), 'Making the GIF');
       const blob = encodeGif(frames, W, H, [20, 50, 100, 200][ctx.o.delay], ctx.o.loop);
-      return {outs: [{blob, name: n > 1 ? `NEXORA_${stamp()}.gif` : `${base(ctx.files[0].name)}.gif`}],
-        note: (n > 1 ? `Animated GIF with ${n} pictures, ${W} × ${H} px.` : `GIF, ${W} × ${H} px.`) + ' A GIF can show at most 256 colours, so photos may look slightly grainy.'};
+      return {outs: [{blob, name: frames.length > 1 ? `NEXORA_${stamp()}.gif` : `${base(ctx.files[0].name)}.gif`}],
+        note: (frames.length > 1 ? `Animated GIF with ${frames.length} pictures, ${W} × ${H} px.` : `GIF, ${W} × ${H} px.`) + ' A GIF can show at most 256 colours, so photos may look slightly grainy.' + (bad.length ? ` Skipped ${bad.length} file(s) that could not be opened: ${bad.join(', ')}.` : '')};
     }},
 );
 
@@ -1809,12 +2062,14 @@ TOOLS.push(
   {id: 'ocr-image', cat: 'image', icon: 'scan', name: 'Image to text (OCR)', desc: 'Read the text in a photo or scan and save it as a TXT file', kw: 'ocr scan photo picture text recognize read extract', exts: IMG_EXTS, label: IMG_LABEL, multi: true, rot: true,
     fields: [OCR_LANG],
     run: async ctx => {
-      const n = ctx.files.length, outs = []; let all = '', found = 0, k = 0;
+      const n = ctx.files.length, outs = [], bad = []; let all = '', found = 0, k = 0;
       ctx.progress(0, 'Starting the text reader');
       const w = await ocrWorker(ctx.o.lang, p => ctx.progress((k + p) / n, `Reading picture ${k + 1} / ${n}`));
       try {
         for (; k < n; k++) {
-          const it = ctx.files[k], src = await decodeImage(it.file), c = ocrCanvas(src, it.rot); if (src.close) src.close();
+          const it = ctx.files[k];
+          let src; try { src = await decodeImage(it.file); } catch (e) { if (n === 1) throw e; bad.push(it.name); continue; }
+          const c = ocrCanvas(src, it.rot); if (src.close) src.close();
           ctx.progress(k / n, `Reading picture ${k + 1} / ${n}`);
           const t = ((await w.recognize(c)).data.text || '').replace(/[ \t]+\n/g, '\n').trim(); c.width = c.height = 0;
           if (t) found++;
@@ -1822,14 +2077,14 @@ TOOLS.push(
           outs.push({blob: textBlob(t + '\n'), name: `${base(it.name)}.txt`});
         }
       } finally { await w.terminate(); }
-      if (!found) fail('No text was found. Use a sharp, well-lit picture, and choose the right language.');
-      return {outs, text: all.trim() + '\n', note: found < n ? `No text was found in ${n - found} of the ${n} pictures.` : 'Check the text before you use it: reading can make mistakes, especially with handwriting or blurry photos.'};
+      if (!found) fail(bad.length && bad.length === n ? `None of the files could be opened: ${bad.join(', ')}` : 'No text was found. Use a sharp, well-lit picture, and choose the right language.');
+      return {outs, text: all.trim() + '\n', note: (found < n - bad.length ? `No text was found in ${n - bad.length - found} of the ${n - bad.length} pictures. ` : '') + (bad.length ? `Skipped ${bad.length} file(s) that could not be opened: ${bad.join(', ')}. ` : '') + 'Check the text before you use it: reading can make mistakes, especially with handwriting or blurry photos.'};
     }},
   {id: 'ocr-pdf', cat: 'pdf', icon: 'scan', name: 'OCR PDF', desc: 'Make a scanned PDF searchable, so its text can be found, selected and copied', kw: 'ocr scan scanned searchable text recognize', ...PDF_IN,
     fields: [OCR_LANG, F.chk('skip', 'Skip pages that already have text', true), F.chk('txt', 'Also save the text as a TXT file', false), PAGESTR],
     run: async ctx => {
       const f = ctx.files[0], bytes = new Uint8Array(await f.file.arrayBuffer()), out = await plLoad(bytes), doc = await pjLoad(bytes);
-      const n = doc.numPages, idx = pageList(ctx.o, n); let text = '', done = 0, k = 0;
+      const n = doc.numPages, idx = pageList(ctx.o, n); let text = '', done = 0, skipped = 0, k = 0;
       ctx.progress(0, 'Starting the text reader');
       const w = await ocrWorker(ctx.o.lang, p => ctx.progress((k + p) / idx.length, `Reading page ${idx[k] + 1} / ${n}`));
       try {
@@ -1837,7 +2092,7 @@ TOOLS.push(
           const i = idx[k], page = await doc.getPage(i + 1);
           ctx.progress(k / idx.length, `Reading page ${i + 1} / ${n}`);
           const old = (await page.getTextContent()).items.map(x => x.str).join(' ').trim();
-          if (ctx.o.skip && old.replace(/\s/g, '').length >= 50) { text += `--- Page ${i + 1} ---\n${old}\n\n`; continue; }  // short stamps such as "Scanned with CamScanner" do not count
+          if (ctx.o.skip && old.replace(/\s/g, '').length >= 50) { skipped++; text += `--- Page ${i + 1} ---\n${old}\n\n`; continue; }  // short stamps such as "Scanned with CamScanner" do not count
           const c = await renderPage(doc, i, 300 / 72, '#ffffff');
           const {data} = await w.recognize(c, {pdfTitle: base(f.name), pdfTextOnly: true}, {text: true, pdf: true}); c.width = c.height = 0;
           text += `--- Page ${i + 1} ---\n${(data.text || '').trim()}\n\n`;
@@ -1850,7 +2105,7 @@ TOOLS.push(
           done++;
         }
       } finally { await w.terminate(); doc.destroy(); }
-      if (!done) fail(ctx.o.skip && text.trim() ? 'These pages already have text, so they can be searched already. Turn off "Skip pages that already have text" to read them again.' : 'No text was found. The scan may be too blurry, or the language may be wrong.');
+      if (!done) fail(skipped && skipped === idx.length ? 'These pages already have text, so they can be searched already. Turn off "Skip pages that already have text" to read them again.' : 'No text was found. The scan may be too blurry, or the language may be wrong.');
       const outs = [{blob: pdfBlob(await out.save()), name: `${base(f.name)}_searchable.pdf`}];
       if (ctx.o.txt) outs.push({blob: textBlob(text), name: `${base(f.name)}.txt`});
       return {outs, text, note: `Text was added to ${done} page${done === 1 ? '' : 's'}. The pages look exactly the same; the text is hidden behind them so you can search, select and copy it. Reading can make mistakes, so check important text.`};
@@ -1863,10 +2118,12 @@ const CATS = [['pdf', 'PDF tools'], ['image', 'Image tools'], ['excel', 'Excel &
 const POPULAR = ['image-to-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-jpg', 'image-compressor', 'xlsx-to-pdf'];
 
 async function imagesToPdf(ctx) {
-  const o = ctx.o, MARG = [0, 18, 36], MAXPX = [2400, 1600, 1100], JQ = [.9, .78, .62], pages = [], n = ctx.files.length;
+  const o = ctx.o, MARG = [0, 18, 36], MAXPX = [2400, 1600, 1100], JQ = [.9, .78, .62], pages = [], bad = [], n = ctx.files.length;
   for (let k = 0; k < n; k++) {
     ctx.progress(k / n, `Page ${k + 1} / ${n}`);
-    const it = ctx.files[k], src = await decodeImage(it.file), [W, H] = dims(src), s = Math.min(1, MAXPX[o.quality] / Math.max(W, H));
+    const it = ctx.files[k];
+    let src; try { src = await decodeImage(it.file); } catch (e) { if (n === 1) throw e; bad.push(it.name); continue; }
+    const [W, H] = dims(src), s = Math.min(1, MAXPX[o.quality] / Math.max(W, H));
     const c = draw(src, {w: W * s, h: H * s, rot: it.rot, bg: '#ffffff'}); if (src.close) src.close();
     const blob = await encode(c, 'jpg', JQ[o.quality]), w = c.width, h = c.height, m = MARG[o.margin], land = w > h;
     let pw, ph;
@@ -1875,7 +2132,9 @@ async function imagesToPdf(ctx) {
     const sc = Math.min((pw - 2 * m) / w, (ph - 2 * m) / h), dw = w * sc, dh = h * sc;
     pages.push({jpg: new Uint8Array(await blob.arrayBuffer()), w, h, pw, ph, dw, dh, x: (pw - dw) / 2, y: (ph - dh) / 2});
   }
-  return [{blob: buildImagePdf(pages), name: `NEXORA_${stamp()}.pdf`}];
+  if (!pages.length) fail(`None of the files could be opened: ${bad.join(', ')}`);
+  return {outs: [{blob: buildImagePdf(pages), name: `NEXORA_${stamp()}.pdf`}],
+    note: bad.length ? `Skipped ${bad.length} file(s) that could not be opened: ${bad.join(', ')}.` : ''};
 }
 async function pdfToImages(ctx, fmt) {
   const f = ctx.files[0], doc = await pjLoad(new Uint8Array(await f.file.arrayBuffer())), n = doc.numPages;
@@ -1968,10 +2227,14 @@ function renderFiles() {
   $('recentWrap').hidden = !h.length; $('recent').innerHTML = h.slice(0, 3).map(e => fileRow(e, false)).join('');
   $('filesP').textContent = AND ? 'Files made and saved with this app. Removing one from the list does not delete the file.'
     : 'Files made in this browser. After you close the page, a file has to be made again to download it again.';
-  $('allFiles').innerHTML = h.length ? h.map(e => fileRow(e, true)).join('')
+  $('allFiles').innerHTML = h.length ? `<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn sec sm" id="clearHist">${ic('trash')}Clear list</button></div>` + h.map(e => fileRow(e, true)).join('')
     : `<div class="card empty"><span class="tile" style="width:56px;height:56px">${ic('files')}</span><h2>No files yet</h2><p class="mut">Files you make will appear here.</p><a class="btn pri" href="#tools" style="margin-top:8px">${ic('tools')}Browse tools</a></div>`;
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('#clearHist')) {
+    dialog('Clear the file list?', 'This removes every entry from "My files" on this device. Files you already saved are not deleted.', {okText: 'Yes, clear', yes: () => { setHist([]); renderFiles(); toast('File list cleared'); }});
+    return;
+  }
   const b = e.target.closest('.file[data-id] [data-a]'); if (!b) return;
   const id = b.closest('.file').dataset.id, en = hist().find(x => x.id === id);
   if (b.dataset.a === 'rm') { setHist(hist().filter(x => x.id !== id)); renderFiles(); toast('Removed from the list (the file was not deleted)'); }
@@ -2080,7 +2343,7 @@ function renderCats() {
   $('toolCats').innerHTML = html || `<p class="mut" style="margin-top:22px">No tool matches "${esc(q)}".</p>`;
 }
 $('q').oninput = renderCats; renderCats();
-$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.8') + (AND ? ' (Android)' : ' (web)');
+$('ver').textContent = 'Version ' + (AND ? AND.version() : '4.9') + (AND ? ' (Android)' : ' (web)');
 $('aboutVer').textContent = 'NEXORA ' + $('ver').textContent + '.';
 document.querySelectorAll('[data-count]').forEach(e => e.textContent = TOOLS.length);
 $('aboutCats').innerHTML = CATS.map(([c, label]) => { const ts = TOOLS.filter(t => t.cat === c); return `<li><b>${esc(label)} (${ts.length}):</b> ${ts.map(t => `<a href="#${t.id}">${esc(t.name)}</a>`).join(', ')}</li>`; }).join('');
@@ -2152,6 +2415,7 @@ let crop = null;
 // person signs up, logs in or manages their account.
 let fbAuth = null, fbUser = null, accMode = 'login', accBusy = false;
 function fbInit() {
+  if (window.NX_SINGLE_FILE) return null;
   if (fbAuth) return fbAuth;
   const c = window.NX_FIREBASE;
   if (!window.firebase || !c || !c.apiKey) return null;
@@ -2368,7 +2632,7 @@ renderFavs();
 // ---------------------------------------- installable website (PWA)
 let instEv = null;
 const installed = () => AND || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-$('instTop').hidden = installed();   // "Install app" in the header corner, on every browser that is not already the app
+$('instTop').hidden = installed() || !!window.NX_SINGLE_FILE;   // "Install app" in the header corner, on every browser that is not already the app
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('instWrap').hidden = false; });
 async function install() {
   if (instEv) { instEv.prompt(); try { await instEv.userChoice; } catch (e) {} instEv = null; $('instWrap').hidden = true; return; }
@@ -2379,11 +2643,11 @@ async function install() {
 }
 $('instBtn').onclick = $('instTop').onclick = install;
 addEventListener('appinstalled', () => { $('instWrap').hidden = true; $('instTop').hidden = true; toast('NEXORA was installed'); });
-if ('serviceWorker' in navigator && !AND && (location.hostname.endsWith('github.io') || /[?&]sw\b/.test(location.search)))
+if ('serviceWorker' in navigator && !AND && !window.NX_SINGLE_FILE && (location.protocol === 'https:' || /[?&]sw\b/.test(location.search)))
   addEventListener('load', () => navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).catch(() => {}));
 
 function route() {
-  let v = location.hash.slice(1) || window.NX_START || (location.pathname.match(/\/([a-z0-9-]+)\/?$/) || [])[1] || '';   // tool pages such as /nexora/merge-pdf/, also when opened offline
+  let v = (location.hash.slice(1) || window.NX_START || (location.pathname.match(/\/([a-z0-9-]+)\/?$/) || [])[1] || '').split('?')[0].replace(/\/$/, '').toLowerCase();   // tool pages such as /nexora/merge-pdf/, also when opened offline
   if (busy) { if (v !== cur) { history.replaceState(null, '', '#' + cur); toast('A conversion is running, please wait…'); } return; }
   const isTool = !!TOOL[v];
   if (!isTool && !PAGES.includes(v)) v = 'home';
@@ -2657,6 +2921,13 @@ $('make').onclick = async () => {
 
 function showDone(t, res) {
   result = res; const outs = res.outs;
+  const seenNames = {};
+  for (const o of outs) {
+    if (!seenNames[o.name.toLowerCase()]) { seenNames[o.name.toLowerCase()] = 1; continue; }
+    let k = 2, nm;
+    do { nm = `${base(o.name)} (${k++})${extOf(o.name) ? '.' + extOf(o.name) : ''}`; } while (seenNames[nm.toLowerCase()]);
+    seenNames[nm.toLowerCase()] = 1; o.name = nm;
+  }
   outs.forEach((o, i) => { o.hid = 'f' + Date.now().toString(36) + i; blobs[o.hid] = o; addHist({id: o.hid, name: o.name, size: o.blob.size, time: Date.now(), tool: t.name}); if (o.thumb && i < 80) o.url = URL.createObjectURL(o.blob); });
   $('doneH').textContent = res.title || (outs.length > 1 ? `${outs.length} files ready!` : 'Your file is ready!');
   const total = outs.reduce((s, o) => s + o.blob.size, 0);
